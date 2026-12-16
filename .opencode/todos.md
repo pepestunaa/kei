@@ -1,5 +1,7 @@
 - [x] Baca PROMPT.md, identifikasi manifest Steam, siapkan Git dan pedoman Kei.
-- [ ] Cocokkan artefak utama dengan depot dan telusuri alur awal melalui REA.
+- [x] Cocokkan 19 artefak dengan depot, ekspor bukti REA dan tandai batas Ghidra.
+- [ ] Telusuri panggilan awal dan pisahkan bukti lokal dari dugaan jaringan.
+- [ ] Dokumentasikan Astralis, Asterism, dan keputusan tentang Arisu.
 - [ ] Siapkan dan verifikasi Zig 0.17.1 lokal untuk Kei.
 - [ ] Susun bab identifikasi, alur, daftar bukti dan progres.
 - [ ] Uji kontrak paling awal yang sudah mempunyai hasil pembanding.

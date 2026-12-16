@@ -11,9 +11,15 @@ menggunakan hasil lama. Pertahankan catatan koreksi lintas build.
 - Gunakan Windows dan PowerShell di `D:\coding\Kei`. Target awal: Blue
   Archive Steam Windows, App ID `3557620`, build `27374523`, direktori
   `D:\SteamLibrary\steamapps\common\BlueArchive`. Perlakukan instalasi,
-  log, cache dan `D:\coding\Astralis` sebagai sumber baca saja. Gunakan
-  Astralis hanya untuk pola arsitektur; sebutkan berkas/fungsi, alasan
+  log, cache, `D:\coding\Astralis` (server) dan `D:\coding\asterism`
+  (integrasi klien) sebagai sumber baca saja. Kedua proyek Stella Sora
+  hanya referensi arsitektur; sebutkan berkas/fungsi, alasan
   adaptasi dan bukti independen di klien ini. Jangan menyalin protokol.
+- Bedakan klien Blue Archive, server Kei dan calon integrasi **Arisu**.
+  Evaluasi ulang kebutuhan Arisu berdasarkan bukti per build. Bila perlu,
+  rancang di proyek terpisah dengan kontrak dan tes sendiri. Catat alasan
+  dan hipotesis di bab arsitektur, `docs/roadmap.md` dan `docs/progres.md`.
+  Remote Kei: `https://github.com/pepestunaa/kei.git`.
 - Mulai dari artefak lokal: identitas, region, format, SHA-256, konfigurasi,
   metadata, tabel, log. Gunakan skill `reverse-engineer-anything` dan MCP
   REA jika tersedia: `binary_session`, alat sesuai format, `open_binary`

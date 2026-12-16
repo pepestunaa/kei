@@ -17,6 +17,26 @@ arsitektur yang boleh dibaca, bukan sumber fakta tentang Blue Archive.
 Gunakan Windows dan PowerShell. Versi Zig untuk Kei adalah **0.17.1**.
 Astralis tetap menggunakan Zig 0.16.0.
 
+## Konteks arsitektur dan ruang kerja
+
+Repositori Kei: `D:\coding\Kei`, `https://github.com/pepestunaa/kei.git`.
+Target pertama adalah Blue Archive Steam Windows App ID `3557620`, build
+`27374523`, di `D:\SteamLibrary\steamapps\common\BlueArchive`. Gunakan
+Zig 0.17.1 stabil khusus Kei tanpa mengganti compiler proyek referensi.
+
+Pelajari dua proyek Stella Sora secara **baca saja**: Astralis
+(`D:\coding\Astralis`, emulator server) dan Asterism (`D:\coding\asterism`,
+integrasi sisi klien). Dokumentasikan hubungan keduanya, batas tanggung
+jawab klien, integrasi dan server, serta perbedaannya dengan bukti Blue
+Archive. Jangan memindahkan asumsi teknis dari salah satu proyek tersebut.
+
+Evaluasi kebutuhan integrasi setelah setiap temuan yang mengubah batas
+klien/server. Jika diperlukan, namanya **Arisu**, proyek terpisah dari
+server Kei. Catat alasan, kontrak, rancangan independen dan syarat ujinya;
+bedakan kebutuhan yang terbukti dari hipotesis. Keberadaan Asterism saja
+tidak cukup untuk memulai Arisu. Rawat `docs/roadmap.md` dan
+`docs/progres.md` bersama catatan keputusan ini.
+
 ## 01 — Identifikasi klien dan mulai reverse engineering
 
 Pertanyaan pertama: **saat klien mulai berjalan, data apa yang dibacanya
@@ -149,6 +169,8 @@ koreksi agar saya bisa melihat mengapa kesimpulan berubah. Periksa tautan,
 perintah, dan kecocokan dokumentasi dengan kode. Jika menggunakan Git,
 buat commit `docs:` khusus dokumentasi yang sudah diperiksa tanpa menyertakan
 perubahan lain yang sudah di-stage.
+Gunakan commit terstruktur juga untuk setiap perubahan kode atau alat
+yang selesai dan terverifikasi.
 
 ## Mulai sekarang
 
