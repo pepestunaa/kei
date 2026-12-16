@@ -38,13 +38,21 @@ waktu tervalidasi, hitungan dan nomor baris berbasis satu.
 3. Cetak jumlah pasangan dan batas **pasangan terakhir** dengan nomor
    barisnya. Pembaruan adalah batas waktu, bukan bukti hash proses.
 
-**Pembanding independen.** `content_log.txt:6533` sesuai `LastUpdated`
-ACF. Untuk sesi sesudahnya saya bandingkan awal `adding PID` untuk
-`BlueArchive.exe` dan akhir `from running list` di `gameprocess_log.txt`
-dengan `Game process added/removed` di `console_log.txt`. Pada log lokal
-saat pengukuran ada **4** pasangan. Pasangan terakhir adalah contoh
-di atas, baris **6617–6618**, dikonfirmasi oleh **9364–9377** dan
-**11494–11558**. Sesi baru akan mengubah angka ini.
+**Pembanding independen dari parser.** `content_log.txt:6533` sesuai
+`LastUpdated` ACF. Di `gameprocess_log.txt` saya pasangkan `adding PID`
+untuk `BlueArchive.exe` dengan `no longer tracking PID` untuk **proses
+yang sama**, lalu periksa `from running list` untuk aplikasi. Saya
+bandingkan lagi dengan `Game process added/removed` di `console_log.txt`.
+Ketiga log berasal dari Steam. Saat pengukuran ada **4** pasangan.
+Sesi baru akan mengubah angka ini.
+
+**Koreksi setelah pemeriksaan ID proses.** Untuk pasangan terakhir
+(contoh di atas, baris **6617–6618**), proses utama tercatat di
+`gameprocess_log.txt:9364,9376`, diikuti pelepasan aplikasi di `9377`.
+Konsol mencatat awal proses utama di `11494`, tetapi `11558` merujuk
+ke `UnityCrashHandler64.exe` pada detik akhir yang sama. Baris tersebut
+hanya mendukung waktu akhir aplikasi. Jangan memakainya sebagai bukti
+keluar proses utama.
 
 ### `klien` · penanda teks pada log yang dipilih
 
