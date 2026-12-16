@@ -13,6 +13,7 @@ Belum ada transaksi server yang terverifikasi pada klien.
 | 04 | [Toolchain Windows](04-toolchain.md) | Pasang compiler, periksa versi, format, tes dan build. |
 | K-01 | [Kontrak katalog lokal](kontrak/katalog-lokal.md) | Baca profil format, pembanding, dan syarat lulus sebelum kode. |
 | 05 | [Pemeriksa katalog](05-pemeriksa-katalog.md) | Ikuti satu nilai CRC dari byte sampai keluaran, termasuk kasus gagal. |
+| 06 | [Pemicu `InitApp` dan informasi negara](06-pemicu-dan-region.md) | Periksa `Persistent.GameStart`, pemilihan platform, `GetCountry` dan jalur locale lokal. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi pemeriksaan depot, panggilan native dan direktori pusat ZIP. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

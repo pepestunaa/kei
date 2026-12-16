@@ -11,6 +11,10 @@ pertama, bahwa selalu ada unduhan, atau bahwa respons sukses tertentu
 wajib diterima. Rangkaian di bawah adalah analisis statis, bukan rekaman
 sesi pemain.
 
+**Pembaruan:** [bab 06](06-pemicu-dan-region.md) menemukan pemanggil
+`InitApp` di `Persistent.GameStart` dan kandidat `GetCountry` pada
+jalur SDK. Diagram berikut menyertakan koreksi itu.
+
 ## 2. Kondisi awal
 
 Saya memakai hasil [identifikasi](01-identifikasi-klien.md) build
@@ -73,7 +77,7 @@ memiliki jalur ke `Load`, serta ke `WriteDefaultValues`, `SaveGlobal` dan
 `GlobalConfig.json` dan 10836 `LocalConfig.json` dirujuk pada `0x229ed0f`
 dan `0x229ed6f`. Masing-masing diikuti `Path.Combine` dan `File.Exists`.
 Fungsi pembantu `0x2eacf20` memuat jalur ke `UnityFileHelper.Load`, yang
-memanggil `File.ReadAllText` di `0x22e009d`. Ini lebih kuat daripada
+meneruskan kendali ke `File.ReadAllText` lewat `JMP` di `0x22e009d`. Ini lebih kuat daripada
 sekadar menemukan nama berkas. Saya belum menguji prioritas nilai yang
 sama di dua berkas atau kondisi tepat penulisan nilai bawaan.
 
@@ -83,8 +87,8 @@ sama di dua berkas atau kondisi tepat penulisan nilai bawaan.
 media. Konstruktor `TablePatchStrategy` merujuk literal 16147 dan
 16148 (`TableCatalog.bytes`, `TableCatalog.hash`); strategi media
 merujuk 11182 dan 11183. Pada `ResourcePatcher.LoadLocalCatalog`
-(`0x1633aa0`) ada pemanggilan strategi tabel dan media masing-masing
-di `0x1633af0` dan `0x1633b04`.
+(`0x1633aa0`) ada `CALL` ke strategi tabel di `0x1633af0` dan
+`JMP` ke strategi media di `0x1633b04`.
 
 Saya mengikuti cabang tabel: `TablePatchStrategy.LoadLocalCatalog`
 memeriksa keberadaan, memanggil `AssetBundleService.LoadLocalHash`
@@ -142,7 +146,8 @@ sequenceDiagram
     L->>U: UnityMain (A01)
     U->>P: Daftar callback negara (A02)
     P-->>U: Asal hasil dan waktu belum diketahui
-    Note over U: Hubungan antar-scene dan InitApp belum lengkap
+    Note over U: Urutan aktual antar-scene belum lengkap
+    U->>U: Persistent.GameStart memanggil InitApp (A07)
     U->>D: GameConfig.Load, periksa dua path
     D-->>U: Teks lokal bila tersedia
     Note over U,D: Jalur katalog ada, urutan relatif belum diketahui

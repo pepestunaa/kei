@@ -5,5 +5,6 @@
 - [x] Pasang Zig 0.17.1 lokal, verifikasi checksum dan penolakan 0.16.0.
 - [x] Susun bab identifikasi, alur, daftar bukti dan progres.
 - [x] Uji K-01 pada data sintetis dan katalog instalasi asli.
-- [ ] Telusuri asal informasi server dan callback negara; cocokkan dengan jejak startup build yang sama.
+- [x] Temukan pemanggil InitApp dan telusuri cabang SDK GetCountry serta locale.
+- [ ] Cocokkan urutan callback dan informasi server dengan jejak startup build yang sama.
 - [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.

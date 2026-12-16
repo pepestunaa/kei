@@ -1,5 +1,13 @@
 # Progres Kei
 
+## 16 Desember 2026 · pembaruan alur startup
+
+Setelah `77d5c2c`, saya menemukan pemanggil `InitApp` yaitu
+`Persistent.GameStart`. [Bab 06](06-pemicu-dan-region.md) mempersempit
+pertanyaan negara ke SDK `GetCountry` dan jalur pembacaan locale lokal.
+Standar bukti belum terpenuhi untuk kontrak jaringan atau implementasi
+Arisu. Lanjutkan dari langkah di bawah dengan hasil A07–A08.
+
 ## 16 Desember 2026 · K-01 terverifikasi
 
 **Posisi terakhir:** tahap 01 terpetakan sebagian untuk startup, tahap
@@ -27,9 +35,9 @@ Belum ada kontrak jaringan yang lolos syarat implementasi. Baca
 1. Baca `PROMPT.md`, pastikan `git status` dan ulangi [verifikasi
    identitas](01-identifikasi-klien.md). Jangan pakai ulang RVA bila
    identitas berbeda.
-2. Lanjutkan [A02 dan A05](02-alur-awal.md): identifikasi pemanggil
-   awal `InitApp`, sumber callback negara dan asal slot yang diperiksa
-   `InitGameData`. Dahulukan pembandingan dengan jejak lokal berlabel
+2. Lanjutkan [A05](02-alur-awal.md) dan [A08](06-pemicu-dan-region.md):
+   cocokkan urutan `GetCountry`, pemakaian locale dan asal slot yang
+   diperiksa `InitGameData`. Dahulukan pembandingan dengan jejak lokal berlabel
    build, jika tersedia. Dua log standar Unity tidak ditemukan pada
    pemeriksaan awal. Ketiadaan log tidak membuktikan tidak ada lalu lintas.
 3. U01 tetap terbuka: perlu bukti yang menghubungkan satu permintaan,

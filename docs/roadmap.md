@@ -7,7 +7,7 @@ hasil eksekusi terakhir.
 | Tahap | Keluaran | Syarat untuk maju |
 |---|---|---|
 | 01 · Identitas | [19 berkas cocok](01-identifikasi-klien.md) | Cocokkan artefak dengan build yang sedang dianalisis. |
-| 01 · Alur awal | [Sebagian: jejak dan diagram](02-alur-awal.md) | Pisahkan nama, panggilan statis, pengamatan runtime dan titik yang belum diketahui. |
+| 01 · Alur awal | [Jejak dan diagram](02-alur-awal.md), [pemicu serta negara](06-pemicu-dan-region.md) | Panggilan statis terpetakan sebagian; cocokkan dengan urutan runtime. |
 | 02–03 · Data lokal | [K-01 teruji](05-pemeriksa-katalog.md) | Ada masukan, pasangan pembanding dan kasus gagal. Tidak memerlukan server. |
 | 02 · Interaksi jaringan | Kontrak pertama yang dapat diuji | Ada pemicu, contoh masukan/hasil tersamarkan untuk build yang sama, konsumsi hasil dan kriteria gagal. |
 | Keputusan integrasi | [Arisu bersyarat](03-arsitektur.md) | Tunjukkan kebutuhan di sisi klien yang tak dapat dipenuhi Kei atau konfigurasi yang didukung. Jika terbukti, buat spesifikasi dan proyek terpisah. |
