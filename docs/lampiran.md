@@ -14,8 +14,8 @@ py -3.12 -m venv .tools\analisis
 ```
 
 Jika menggunakan lingkungan itu, ganti `python -` pada akhir setiap blok
-dengan `.\.tools\analisis\Scripts\python.exe -`. Ketiga pembacaan tidak
-menjalankan program game.
+dengan `.\.tools\analisis\Scripts\python.exe -`. Semua pemeriksaan di
+lampiran ini membaca berkas tanpa menjalankan game.
 
 ## Depot
 
@@ -82,13 +82,114 @@ for row in rows:
     assert hashlib.sha1(b).digest() == files[path], path
     assert hashlib.sha256(b).hexdigest() == sha, path
 print(len(files), len(rows))
+extra = 'BlueArchive_Data/globalgamemanagers.assets'
+assert hashlib.sha1((root/extra).read_bytes()).digest() == files[extra]
+print(files[extra].hex())
 '@ | python -
 ```
 
-Hasil: SHA-256 manifest sesuai bab 01, lalu `35909 19`. Bila Steam
+Hasil: SHA-256 manifest sesuai bab 01, lalu `35909 19` dan SHA-1
+tambahan B06 `8835e629adbc344e80d0506f1e2dee589728b616`. Bila Steam
 terpasang di tempat lain, lihat `SteamPath` di `HKCU:\Software\Valve\Steam`
 dan sesuaikan `cache`. Bila cache lama tidak tersedia, pemeriksaan
 SHA-256 saja tetap bisa diulang, tetapi pembanding depot belum diuji.
+
+## Scene
+
+Saya memeriksa berkas serialisasi Unity versi 22, platform 19, tanpa
+pohon tipe. Header ukuran memakai urutan byte besar dahulu, rekaman
+objek sebaliknya. Offset data `level0`, `level1` dan
+`globalgamemanagers.assets` berturut-turut `0x1000`, `0x2100`, `0x47080`.
+Saya tidak menggunakan nama kelas sebagai kunci pencarian: mulai dari
+ID komponen pada [B06](01-identifikasi-klien.md), lalu periksa apakah
+tabel skrip dan komponen mengarah ke objek eksternal yang sama.
+
+```powershell
+@'
+from pathlib import Path
+from struct import unpack_from as read
+import hashlib
+
+base = Path(r'D:\SteamLibrary\steamapps\common\BlueArchive\BlueArchive_Data')
+def text(d, pos):
+    n, = read('<i', d, pos)
+    end = pos + 4 + n
+    return d[pos+4:end].decode(), (end+3) & ~3
+
+def objects(file, expected):
+    d = (base/file).read_bytes()
+    assert read('>I', d, 8) == (22,) and d[16] == 0
+    _, size, data = read('>IQQ', d, 0x14)
+    assert size == len(d) and read('<iB', d, 0x3c) == (19, 0)
+    print(file, hex(data))
+    p, types = 0x45, []
+    for _ in range(read('<i', d, 0x41)[0]):
+        cls, _, script = read('<iBh', d, p)
+        types.append((cls, script))
+        p += 23 + (16 if cls == 114 else 0)
+    assert read('<i', d, p) == (expected,)
+    p = (p+7) & ~3
+    table = {}
+    for _ in range(expected):
+        key, rel, length, t = read('<qQIi', d, p)
+        assert data+rel+length <= size and key not in table
+        table[key] = (data+rel, *types[t])
+        p += 24
+    return d, table, p
+
+assets, scripts, _ = objects('globalgamemanagers.assets', 12083)
+assert hashlib.sha256(assets).hexdigest() == '539977e806486d6292d11c44d8e511c0c877c3f99dc1f34922aeca5c84b752cb'
+for file, count, ids in [('level0', 38, [35]), ('level1', 244, [178, 175])]:
+    d, table, p = objects(file, count)
+    ns, = read('<i', d, p)
+    ext = p+4+12*ns
+    assert read('<i', d, ext)[0] >= 1 and d[ext+4] == 0
+    assert d[ext+25:].split(b'\0',1)[0] == b'globalgamemanagers.assets'
+    for key in ids:
+        pos, cls, idx = table[key]
+        assert cls == 114 and 0 <= idx < ns
+        local, go, enabled, fid, sid = read('<iqB3xiq', d, pos)
+        assert (local, enabled, fid) == (0, 1, 1)
+        assert read('<iq', d, p+4+12*idx) == (fid, sid)
+        a, kind, _ = scripts[sid]
+        assert kind == 115
+        _, q = text(assets, a)
+        name, q = text(assets, q+20)
+        namespace, q = text(assets, q)
+        assembly, q = text(assets, q)
+        assert (namespace, assembly) == ('', 'BlueArchive.dll')
+        node, child, chain = go, key, []
+        while node:
+            g, kind, _ = table[node]
+            n, = read('<i', d, g)
+            items = [read('<iq', d, g+4+12*j) for j in range(n)]
+            assert kind == 1 and (0, child) in items and items[0][0] == 0
+            owner, end = text(d, g+8+12*n)
+            if node == go:
+                print(file, go, owner, key, hex(pos), sid, hex(a), name)
+            assert d[end+2] == 1
+            transform = items[0][1]
+            assert transform not in chain
+            chain.append(transform)
+            tr, kind, _ = table[transform]
+            assert kind == 4 and read('<iq', d, tr) == (0, node)
+            children, = read('<i', d, tr+52)
+            fid, child = read('<iq', d, tr+56+12*children)
+            assert fid == 0
+            if not child:
+                break
+            parent, kind, _ = table[child]
+            fid, node = read('<iq', d, parent)
+            assert kind == 4 and fid == 0 and node != 0
+        print('Transform', chain, '-> null')
+'@ | python -
+```
+
+Hasil saya sesuai tiga baris B06. Contoh: `level1 6 GameMain 175 0x5718
+6738 0xfeda8 GameMain` lalu `Transform [77, 81] -> null`. Dua rantai
+lainnya `[13, 12]` untuk `UILogo` dan `[81]` untuk `Persistent`.
+Perulangan induk hanya untuk hierarki build ini setelah hash cocok.
+Status aktif berlaku pada berkas.
 
 ## Panggilan
 
@@ -164,6 +265,214 @@ Saya memperoleh enam tujuan panggilan: `LoadOrDefault`,
 `TableCatalog.hash`. Pembacaan literal hanya menguji identitas string.
 Untuk menilai aliran kontrol, gunakan rentang fungsi `ends[start]` dan
 ikuti tujuan cabang yang disebut di [bab 02](02-alur-awal.md).
+
+## Tipe dan cabang
+
+Di [bab 02](02-alur-awal.md) saya perlu membedakan tiga indeks:
+definisi tipe di metadata, rujukan tipe di DLL dan nomor field. Untuk
+build ini saya membaca pasangan jumlah/penunjuk dari tabel registrasi
+di disk, bukan memakai alamat memori proses. `h[24]` menunjuk definisi
+field, `h[16]` menunjuk nilai bawaan dan `h[18]` menunjuk byte nilainya.
+Pemeriksa berikut hanya mendekode contoh `Int32` positif atau nol yang
+muat dalam satu byte. `HTTPMethods` memakai `Byte` langsung.
+
+```powershell
+@'
+from pathlib import Path
+from struct import unpack_from as read
+import struct, pefile, capstone
+
+root = Path(r'D:\SteamLibrary\steamapps\common\BlueArchive')
+b = (root/'BlueArchive_Data/il2cpp_data/Metadata/global-metadata.dat').read_bytes()
+h = read('<64I', b)
+assert h[:2] == (0xfab11baf, 31)
+d = (root/'GameAssembly.dll').read_bytes()
+pe = pefile.PE(data=d, fast_load=True)
+md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+def name(i):
+    p = h[6]+i
+    return b[p:b.index(0,p)].decode()
+def typ(i):
+    return read('<16i8HII', b, h[40]+88*i)
+def ptr(p):
+    va, = read('<Q', d, p)
+    return pe.get_offset_from_rva(va-pe.OPTIONAL_HEADER.ImageBase)
+def table(p, size):
+    assert read('<Q', d, p)[0] == size
+    return ptr(p+8)
+def type_id(i):
+    return read('<Q', d, ptr(types+8*i))[0]
+def ref(site, tag):
+    ins = next(md.disasm(pe.get_data(site, 12), site))
+    assert ins.mnemonic == 'mov' and 'rip' in ins.op_str
+    rva = site+ins.size+read('<i', ins.bytes, ins.size-4)[0]
+    value, = read('<Q', pe.get_data(rva, 8))
+    assert value >> 29 == tag
+    return (value & 0x1fffffff) >> 1
+
+types = table(0xc98ec60, 0x1abd4)
+offsets = table(0xc98ec80, 40015)
+for owner, field, at, target in [(9765,43138,24,9760),(9760,43119,16,25246),
+        (9881,43589,40,25297),(9763,43144,40,11308),(27130,106950,16,25362),
+        (29410,115217,56,29409),(22893,87400,228,22882),(22894,87435,24,25362)]:
+    t = typ(owner)
+    j = field-t[8]
+    assert 0 <= j < t[18]
+    n, y, _ = read('<III', b, h[24]+12*field)
+    assert read('<i', d, ptr(offsets+8*owner)+4*j)[0] == at
+    assert type_id(y) == target
+    if field == 106950:
+        assert name(n) == 'errorCode' and typ(29410)[4] == typ(owner)[2]
+    print(owner, field, hex(at), name(typ(target)[0]))
+assert type_id(ref(0xe16928,1)) == type_id(ref(0xe70988,1)) == 9765
+assert [type_id(ref(a,1)) for a in (0xe3f549,0xe3f586,0xe41862,0xe6fa08)] == [9941,9943,9943,9944]
+assert [ref(a,5) for a in (0xe7163a,0xe7180a,0xe719ea)] == [26378,26378,26377]
+assert [ref(a,5) for a in (0x24a1bba,0x24a1bd6)] == [1909,1908]
+t = typ(11308)
+for slot, method in [(4,71866),(6,71869),(8,71877),(9,71878),(12,71887)]:
+    entry, = read('<I', b, h[36]+4*(t[14]+slot))
+    assert slot < t[21] and entry >> 29 == 3 and (entry & 0x1fffffff) >> 1 == method
+    print(slot, name(read('<I', b, h[12]+36*method)[0]))
+
+defaults = {i:(ty,pos) for i,ty,pos in struct.iter_unpack('<iii', b[h[16]:h[16]+h[17]])}
+values = {}
+for i, label, expected in [(87360,'Finished',3),(47524,'STEAM',6),
+                           (53543,'GET',0),(87344,'Get',0),(87346,'Post',2)]:
+    assert name(read('<I', b, h[24]+12*i)[0]) == label
+    ty, pos = defaults[i]
+    kind = name(typ(type_id(ty))[0])
+    raw = b[h[18]+pos]
+    assert kind == 'Byte' or (kind == 'Int32' and raw < 128 and raw % 2 == 0)
+    value = raw if kind == 'Byte' else raw >> 1
+    assert value == expected
+    values[label] = value
+    print(label, raw, value)
+def instructions(start, n):
+    return list(md.disasm(pe.get_data(start,n),start))
+branch = instructions(0x1007d5a,33)
+assert [u.mnemonic for u in branch] == 'call add cmp ja lea movsxd add jmp'.split()
+assert branch[0].op_str == '0x4f8ad0'
+assert instructions(0x4f8ad5,6)[0].op_str == 'esi, dword ptr [rcx + 0xe4]'
+assert [u.op_str for u in branch[1:4]] == ['eax, -3','eax, 4','0x10080f0']
+assert [u.op_str for u in branch[5:]] == ['rax, dword ptr [rcx + rax*4]','rax, rcx','rax']
+index = values['Finished'] + int(branch[1].op_str.split(', ')[1])
+assert index == 0 and branch[4].op_str.startswith('rcx, [rip + ')
+base = branch[4].address + branch[4].size + read('<i', branch[4].bytes,3)[0]
+assert base == 0xb0848c0
+dest = [base+x for x in read('<5i', pe.get_data(base,20))]
+assert dest == [0x1007d7b,0x1007ec0,0x1007e07,0x1007e5a,0x1007db1]
+assert instructions(0x1007d89,5)[0].op_str == '0x4f8e10'
+print('Finished', hex(dest[index]))
+ops = instructions(0x4f8e10,32)
+assert [x.mnemonic for x in ops] == 'mov cmp setge cmp setl and cmp sete or ret'.split()
+assert [int(x.op_str.split(', ')[1],16) for x in ops if x.mnemonic == 'cmp'] == [200,300,304]
+
+inst = table(0xc98ec40, 0x8d84)
+specs = table(0xc98ec70, 0x99eef)
+def spec(index):
+    method, cls, args = read('<iii', d, specs+12*index)
+    assert cls == -1 and args >= 0
+    row = ptr(inst+8*args)
+    assert read('<Q', d, row)[0] == 1
+    arg = ptr(ptr(row+8))
+    value, flags = read('<QI', d, arg)
+    kind = (flags >> 16) & 255
+    assert kind in (0x12,0x1c,0x1d)
+    target = read('<Q', d, ptr(arg))[0] if kind == 0x1d else value
+    label = name(typ(target)[0]) + ('[]' if kind == 0x1d else '')
+    return method, label
+for site, index, method, label in [
+    (0xdda9d8,622508,227501,'ServerInfoData'),
+    (0xdce3dc,622505,227501,'ServerInfoConnectionGroupData[]'),
+    (0xa78e431,627213,192585,'NXPToyCountryResult'),
+    (0x24a2528,630078,46658,'UITitleVideoPlay'),
+    (0x24a226b,629818,46658,'UIPatchDownload')]:
+    assert ref(site,6) == index and spec(index) == (method,label)
+    n, owner = read('<II', b, h[12]+36*method)
+    print(index, name(typ(owner)[0]), name(n), label)
+mapping = table(0xc98ec50, 0x8ab9b)
+shared, code = read('<ii', d, mapping+16*555738)
+assert (shared, code) == (573224,555491) and spec(shared) == (227501,'Object')
+addr, = read('<Q', d, table(0xb217ef8,567953)+8*code)
+for site in (0xdda937, 0xdd2f4a):
+    call = next(md.disasm(pe.get_data(site,5),site))
+    assert call.mnemonic == 'call' and int(call.op_str,16) == addr-pe.OPTIONAL_HEADER.ImageBase
+print('kode bersama', hex(addr-pe.OPTIONAL_HEADER.ImageBase))
+'@ | python -
+```
+
+Saya memperoleh `9765 43138 0x18 ServerInfoData`, `Finished 6 3`,
+`STEAM 12 6` dan `Finished 0x1007d7b`. Sesudah `get_State`, kode
+mengurangi nilai dengan 3 dan membandingkan hasil **tanpa tanda**
+dengan 4. Hanya status 3–7 memilih salah satu dari lima entri. Untuk
+`Finished`, indeksnya `3 − 3 = 0`. Bila hasil di luar rentang, tujuan
+`0x10080f0` menandai selesai tanpa memeriksa status HTTP di cabang ini.
+
+Saya mendapat dua baris `JsonConvert DeserializeObject` dengan argumen
+berbeda. `0x2d3cc20` adalah badan
+yang juga terdaftar untuk `Object`. Mencari indeks 622508 langsung di
+tabel alamat generik semula tidak menghasilkan kecocokan. Saya lalu
+memisahkan **tipe yang dipilih pemanggil** dari **alamat kode bersama**.
+Uji pertama menolak entri bersama karena pemeriksa hanya menerima kelas
+(`0x12`) dan larik (`0x1d`). Entri 573224 memuat `0x1c` dan definisi
+25565 (`Object`). Setelah menambahkan jenis itu, kedua tujuan cocok.
+Pemeriksaan ini tidak menjalankan pembaca JSON dan tidak membuktikan
+bahwa semua blok bercabang dilalui.
+
+## Kunci popup
+
+Saya membandingkan literal, yaitu teks konstan dalam metadata, dengan
+kolom `Key` di cache terjemahan. Gunakan profil saat game sudah ditutup.
+Saya hanya membuka berkas dengan hash berikut dan tanpa jurnal
+pendamping. Akhiran `-wal` menandai berkas perubahan SQLite yang mungkin
+belum tergabung dalam basis data. Jika ada, hentikan pemeriksaan ini.
+
+```powershell
+@'
+from pathlib import Path
+from contextlib import closing
+import hashlib, sqlite3, struct, xxhash
+
+db = Path.home()/'AppData/LocalLow/Nexon Games/Blue Archive/LocalizeCodeInBuildDBSchema'
+assert not any(Path(str(db)+s).exists() for s in ('-wal','-journal'))
+digest = hashlib.sha256(db.read_bytes()).hexdigest()
+assert digest == 'ce7e47cd6db08c9f3251f57b1df0d08e91414a5acf28da6b6511f0eace6f281e'
+with closing(sqlite3.connect(db.as_uri()+'?mode=ro&immutable=1', uri=True)) as conn:
+    rows = [k for k, in conn.execute('SELECT Key FROM LocalizeCodeInBuildDBSchema')]
+keys = set(rows)
+assert len(rows) == len(keys) == 82
+root = Path(r'D:\SteamLibrary\steamapps\common\BlueArchive\BlueArchive_Data')
+b = (root/'il2cpp_data/Metadata/global-metadata.dat').read_bytes()
+h = struct.unpack_from('<64I', b)
+assert h[:2] == (0xfab11baf,31) and h[3] == 29309*8
+hits = {}
+for i,(n,offset) in enumerate(struct.iter_unpack('<II',b[h[2]:h[2]+h[3]])):
+    assert offset+n <= h[5]
+    literal = b[h[4]+offset:h[4]+offset+n]
+    key = xxhash.xxh32(literal, seed=0).intdigest()
+    if key in keys:
+        hits[i] = key
+assert len(hits) == len(set(hits.values())) == 33
+print('baris', len(rows), 'literal', h[3]//8, 'cocok', len(hits))
+for i in (26377,26378,26379,22383):
+    print(i,hits[i])
+'@ | python -
+```
+
+Hasil aktual: `baris 82 literal 29309 cocok 33`. Nilai di atas `2³¹−1`
+harus tetap positif untuk pembanding ini. Ketika saya menafsirkan hasil
+hash sebagai bilangan 32 bit bertanda, hanya 14 yang cocok.
+
+| Indeks | Literal | XXH32 tanpa tanda |
+|---|---|---:|
+| 26377 | `popup_message_network_error` | 97281560 |
+| 26378 | `popup_message_serverinfo_download_failed` | 1899024031 |
+| 26379 | `popup_title` | 2868154404 |
+| 22383 | `button_ok` | 4049972456 |
+
+Saya tidak mengambil kolom `Bytes`. Kesamaan angka 32 bit dapat terjadi
+untuk dua masukan yang berbeda. Ini pembanding kunci lokal, bukan bukti
+algoritma yang dijalankan, bahasa yang tampil atau format pesan jaringan.
 
 ## Katalog
 

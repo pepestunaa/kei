@@ -5,15 +5,17 @@
 Saya menemukan **satu titik tunggu bersyarat**. Di `InitGameData`, bila
 slot informasi server kosong, klien dapat menghasilkan iterator
 `DownloadServerInfoDataHttp2` dan menunda kelanjutan inisialisasi. Ketika
-dilanjutkan, ia memeriksa kembali slot tersebut. Cabang lain dapat
-menggunakan pilihan server terakhir. Belum terbukti bahwa ini transaksi
+dilanjutkan, ia memeriksa kembali slot tersebut. Jika sudah ada isinya,
+salah satu cabang memanggil `FindLastServer`. Belum terbukti bahwa ini transaksi
 pertama, bahwa selalu ada unduhan, atau bahwa respons sukses tertentu
 wajib diterima. Rangkaian di bawah adalah analisis statis, bukan rekaman
 sesi pemain.
 
-**Pembaruan:** [bab 06](06-pemicu-dan-region.md) menemukan pemanggil
-`InitApp` di `Persistent.GameStart` dan kandidat `GetCountry` pada
-jalur SDK. Diagram berikut menyertakan koreksi itu.
+**Pembaruan A05–A08:** saya mengidentifikasi slot sebagai `Data` bertipe
+`ServerInfoData`. Klien memeriksa keberadaan objek dan, di jalur UI,
+isi `DefaultConnectionGroup`. Itu dua syarat berbeda. [Bab 06](06-pemicu-dan-region.md)
+menghubungkan hasil negara dengan video lokal dan `Persistent.GameStart`
+dengan pemanggilan `InitApp`.
 
 ## 2. Kondisi awal
 
@@ -66,7 +68,7 @@ menelusuri fungsi yang sesuai di `GameAssembly.dll`:
 | Titik statis | Bukti | Batas |
 |---|---|---|
 | `UILogoVideoPlayer.Awake` | Rujukan tipe 93648 milik `<CoInitalize>d__2` dan panggilan `StartCoroutine` pada `0xe21126`. | Ejaan `CoInitalize` mengikuti metadata. |
-| `CoInitalize.MoveNext` | `InitializePersistent` di `0xe211e2`, pendaftaran `LocatedCountryResponded` di `0xe21277`, lalu panggilan tidak langsung. | Asal informasi negara belum terpecahkan. Mungkin lebih awal daripada alur informasi server. |
+| `CoInitalize.MoveNext` | `InitializePersistent` di `0xe211e2`, keadaan 1 di `0xe211fa`, pendaftaran `LocatedCountryResponded` di `0xe21277`, lalu panggilan tidak langsung. | SDK memiliki jalur locale lokal. Registrasi belum membuktikan pemanggilan penerima. |
 | `OnLoopPointReached` | Literal 8640 = `GameMain` di `0xe20e1e`; `SceneManager.LoadScene` di `0xe20f0f`. | Nama dan pemanggilan ada pada fungsi yang sama; waktu dan urutan aktual belum direkam. |
 | `GameMain.Awake` | Lompatan ke `SetEnviormentPath` di `0xe149f0`. Ada pembacaan `persistentDataPath`, `streamingAssetsPath`, `dataPath`. | Belum terbukti bahwa `Awake` langsung memanggil `InitApp`. |
 | `<InitApp>d__138.MoveNext` | Panggilan `ResourceService.Initalize` di `0xe1614d`, `GameConfig.LoadOrDefault` di `0xe16201`, lalu rujukan tipe 81935 (`<InitGameData>d__139`) di `0xe1642e` dan penyimpanan iterator. | Pembuatan objek iterator belum berarti setiap cabangnya dijalankan. |
@@ -111,9 +113,9 @@ langkah selanjutnya. Saya menggunakan token `0x0600efcc` untuk menemukan
 `<InitGameData>d__139.MoveNext`, RVA `0xe16520`, lalu mengikuti cabang
 yang membaca keadaan dan menyimpan hasil:
 
-1. `0xe16613` membaca keadaan. Keadaan `1` menuju `0xe16920`.
-   Pada jalur pemeriksaan bersama, `0xe16988` membandingkan satu slot
-   objek dengan nol. **Dugaan:** slot ini menyimpan informasi server.
+1. `0xe16613` membaca keadaan. Keadaan `1` menuju `0xe16920`, lalu ke
+   jalur pemeriksaan bersama. `0xe16988` membandingkan `Data` dengan
+   nol. Saya memeriksa bagaimana objek ini berbeda dari konfigurasi di disk.
 2. Jika kosong, salah satu jalur menuju `0xe16b14`, panggilan langsung ke
    `DownloadServerInfoDataHttp2` (`0xddcc90`). Pembentuk iterator merujuk
    tipe 86995. Metadata kelas turunannya memperlihatkan state, current,
@@ -121,20 +123,124 @@ yang membaca keadaan dan menyimpan hasil:
 3. `0xe16b1d` menyimpan hasil sebagai objek saat ini; `0xe16b29` menyimpan
    keadaan 1. Fungsi mengembalikan nilai benar. Ini titik tunggu yang
    dapat ditunjukkan, bukan bukti transaksi berhasil.
-4. Dalam rentang `MoveNext` milik iterator unduhan (token `0x0600ec4c`,
-   RVA `0xddd130`) saya menemukan panggilan pembentuk
-   `Http2DownloadMessage` di `0xddf96e` dan `String.IsNullOrEmpty` di
-   `0xde0421`. Sebuah jalur melalui `0xdd9b20` mempunyai panggilan ke
-   metode `ServerInfoData` di `0xddb7d3`. Banyak lompatan tidak langsung.
-   Urutan blok yang dieksekusi, sumber string dan pemetaan byte balasan
-   ke objek belum dapat dipastikan.
-5. Ketika iterator luar dilanjutkan dalam keadaan 1, ia kembali ke
-   pemeriksaan slot. Jika terisi, cabang berikutnya menguji flag pada
-   objek iterator. Ada jalur ke `GameConfig.FindLastServer` di `0xe16ab0`
-   atau `GameConfig.SetLastServer` di `0xe16be1`. Pada jalur kedua,
-   pembacaan anggota cocok dengan bentuk `get_DefaultConnectionGroup`.
-   **Dugaan:** nilai itu memasok pilihan server. Saya belum membuktikan
-   bahwa nilai tersebut wajib berasal dari jaringan.
+4. Lanjut atau tidaknya pekerjaan bergantung pada pemeriksaan berikutnya.
+   Bila `Data` tetap kosong, cabang unduhan masih dapat dipilih.
+   Ini tidak menetapkan jumlah percobaan, jeda atau hasil sesi.
+5. Bila terisi, `0xe1698f` memeriksa `isInitOnlyServerData` (field 43589
+   pada iterator 9881, `+0x28`). `InitApp` menulis **0** di `0xe16466`.
+   Pada cabang nol, `0xe16b91` membaca ulang `Data`; `0xe16b9a` mengambil
+   `DefaultConnectionGroup` bila objek masih ada. Nilai itu dikirim ke
+   `GameConfig.SetLastServer` di `0xe16be1`. Pada cabang bukan nol,
+   `0xe16ab0` memanggil `FindLastServer`, lalu langsung menuju akhir.
+   Saya tidak melihat nilai kembalian itu disalin ke `Data` di sini.
+
+### A06 · Membedakan objek, pilihan lokal dan permintaan
+
+Saya menelusuri penunjuk objek sebelum membaca offset. Nomor yang sama
+dapat berarti hal berbeda pada tipe berbeda. Misalnya, `+0x18` pada
+iterator menyimpan pekerjaan saat ini, sedangkan pada tipe 9765 ia
+menyimpan hasil. Tipe 9765 saya sebut **pengelola** karena nama aslinya
+tidak menjelaskan tugasnya.
+
+| Pemilik | Bukti bidang di metadata dan badan metode |
+|---|---|
+| Pengelola 9765 | `get_Instance` di `0xddd000`. Field 43137 `+0x10` bertipe `String`. Field 43138 `+0x18` bertipe 9760, cocok dengan `get_Data` di `0xddd060` dan `set_Data` di `0xddcb40`. `get_DataHash` membaca `+0x20`, `get_LastErrorMessage` membaca `+0x28`. |
+| `ServerInfoData` 9760 | Field 43119 `+0x10` adalah `DefaultConnectionGroup` (`String`, pembaca `0xdc6890`). Berikutnya `ConnectionGroupsJson` dan `DefaultConnectionMode` (`String`), lalu `ConnectionGroups` (larik `ServerInfoConnectionGroupData`). |
+| Iterator unduhan 9763 | `+0x20` menunjuk pengelola 9765; `+0x28` menyimpan `request` bertipe `Http2DownloadMessage` (11308). `0xddcce1` memasang referensi pemilik. |
+
+`SetLastServer` dan `FindLastServer` memakai kunci `LastServer`
+(literal 10639). Saya memeriksa **hanya keberadaan, tipe dan kekosongan**
+di `StringTable`: nilai ini string terisi di `LocalConfig.json` dan
+kosong di `GlobalConfig.json`. Saya tidak menemukan tiga kunci
+`ServerInfoData`, `DefaultConnectionGroup`, `ConnectionGroupsJson`
+di dua `StringTable` itu. Temuan terbatas ini tidak menyingkirkan
+cache lain. Pilihan tersimpan sendiri tidak membuktikan `Data` tersedia.
+
+**Sebelum pemeriksaan bersama.** Pada jalur non-editor, `0xe166aa` dan
+`0xe166af` menulis `TeenVersion=false` dan `StoreType=6` (`STEAM`)
+pada `GameMain`. Instruksi di `0xe166f6` dan `0xe166fb` membaca keduanya.
+`PlatformUtils`, metode 26299 di `0xe1671b`, menerima kedua nilai dan
+menghasilkan string. `0xe1673a` meneruskannya ke metode 60479 yang
+menulis `+0x10` pengelola di `0xddcc73`. Jalur berikut juga merujuk
+`ResourceService.Load<TextAsset>` dan literal `GameMainConfig`
+(`0xe16754`, `0xe1675b`), `TextAsset.get_bytes` dan pembacaan opsi
+`SkipTutorial` serta `ToyLogin`. Nama opsi ini tidak menunjukkan asal
+`ServerInfoData`. Keadaan 1 kembali ke pemeriksaan tanpa mengulangi
+seluruh jalur persiapan itu.
+
+### Dari string sampai hasil yang diuji
+
+Saya memeriksa `MoveNext` unduhan (60491, token `0x0600ec4c`, rentang
+`0xddd130` sampai sebelum `0xde2b51`). Untuk menelusuri lompatan tidak
+langsung saya catat alamat relatif yang disimpan ke tabel dan pilihan
+instruksi bersyarat. Saya ikuti kedua tujuan bila nilai syarat tidak
+diketahui. **Diamati pada artefak:** rujukan,
+operasi dan tipe dalam tabel berikut. **Dugaan:** gabungannya merupakan
+satu perjalanan permintaan. Jalur yang tersambung pada peta instruksi
+belum tentu dapat ditempuh dalam satu eksekusi.
+
+| Tahap | Jejak dan batas |
+|---|---|
+| Bentuk | `0xddf5b4` membaca string pengelola. `0xddf96e` memanggil konstruktor `Http2DownloadMessage`. Konstruktor induk mengisi `URL` dan `MethodType` (`0x100794a`, `0x1007956`), lalu memakai slot 8 `Init`. |
+| Pilih metode | Jumlah 32 bit `0x83564a04 + 0x7ca9b5fc` menjadi nol. Angka kedua adalah isi awal `.data` di `0xdaa0634`. Nol cocok dengan `HttpMethodType.GET`. Cabang nol di `0x1007aa5` menuju konstruktor `0x1007b83`, yang meneruskan `HTTPMethods.Get` di `0x4fee72–0x4fee78`. **Kandidat GET**: memori dapat berubah dan saya belum mengamati permintaan. |
+| Tunggu | `Init` merujuk callback 71880 di `0x1007b4e`. Di iterator unduhan, `0xddfc29` cocok dengan slot 9 `Send`, `0xddfd76` menyimpan hasil sebagai pekerjaan saat ini. Dalam `<Send>d__24.MoveNext`, `0x1008533` memanggil `HTTPRequest.Send` bila ada permintaan. `0x1008549–0x1008557` menguji `completed` dan keberadaan permintaan. |
+| Periksa | `OnRequestFinished` memiliki cabang `Finished=3` ke `HTTPResponse.get_IsSuccess` di `0x1007d89`. Pembaca menerima status 200–299 atau 304. Jika respons lolos dan `WebRequest` masih ada, `0x1007da5` mengisi `WebResponse`. Instruksi `completed=true` di `0x10080f0` juga dapat dicapai tanpa pengisian itu. |
+| Baca | `0xde0342` cocok dengan slot 4 `get_Error`. `String.IsNullOrEmpty` di `0xde0421` memilih arah `0xde043a` bila benar atau `0xde0496` bila salah. Di jalur pertama `0xde09d4` cocok dengan slot 6 `get_DownloadText`. Pembaca ini memanggil `get_DataAsText` di `0x10077bf` atau mengembalikan string kosong bila objek atau hasilnya tidak ada. |
+| Simpan | `0xde0a59` memanggil metode 60475 (`String → ServerInfoData`). `0xde0a6f` menulis hasil ke `Data`. Metode 60476 menerima teks yang sama di `0xde0b5d`, lalu `0xde0b73` mengisi `DataHash`. Nama properti tidak menetapkan algoritma hash. |
+| Galat | Jalur `0xde0496` memiliki penulisan nol ke `Data` di `0xde2888`, ke `DataHash` di `0xde0cdd` dan pengisian `LastErrorMessage` di `0xde11b4`. Ini cabang lain dari pembacaan teks. |
+
+**Dua tingkat pembacaan JSON.** Satu metode generik dapat membaca
+beberapa tipe data. Di metode 60475, rujukan generik
+622508 (`0xdda9d8`) memilih `JsonConvert.DeserializeObject<ServerInfoData>`.
+Saya mencocokkan penyimpanan sementara `+0xa0` dengan pembacaan di
+`0xdda92c` dan panggilan `0xdda937`. Hasil pada `+0x38` dibaca untuk
+panggilan ke metode 60438 di `0xddb7d3` dan untuk pengembalian di
+`0xddb854`. Di 60438 saya menemukan jalur dari `ConnectionGroupsJson`
+(`0xdd31d3`, `0xdd68d1–0xdd68dc`) ke pembaca untuk larik
+`ServerInfoConnectionGroupData[]` (622505, `0xdd2f4a`), lalu ke
+`ConnectionGroups` (`0xdd2f57`, `0xdcaa3b`). Kedua pemanggil memakai
+alamat native `0x2d3cc20`. Argumen tipe yang berbeda menjelaskan
+mengapa alamat saja tidak cukup. Saya belum memiliki contoh teks
+masuk, aturan nilai kosong atau bukti field wajib di jaringan.
+
+**Pengecualian dan pembersihan.** Tabel pengecualian PE menunjuk struktur
+di `0xcd218d0`. Penangan `0xde2b60` mengembalikan alamat kelanjutan
+`0xde1374` di `0xde3136`. Dari sana, bila pemilik ada, `0xde146b`
+menghitung alamat `Data` dan `0xde146f` mengosongkannya. Saya tidak
+menyamakan ini dengan penghapusan setiap hasil sukses. Secara terpisah,
+`<>m__Finally1` di `0xde3340` membaca `request` dan merujuk `IDisposable`.
+Slot 12 tipe 11308 menunjuk `Dispose` (71887). Jalur pembersihan
+71888 memiliki panggilan pelepasan `HTTPRequest` dan `HTTPResponse`.
+`0xde2218` mengosongkan **request iterator**, bukan `Data` pengelola.
+Belum semua perpindahan lewat pengecualian dan pemanggilan virtual teruji.
+
+### Pemeriksaan sebelum masuk
+
+`UIPatchDownload.OnOpened` menguji `_isFirstInstall` di `0xe3f50c`.
+Nilai 1 memilih iterator `PatchForPrologue` (`0xe3f549`), selain itu
+`PatchForInGame` (`0xe3f586`). Dalam `PatchForPrologue.MoveNext`,
+`0xe6fa08` mengambil rujukan tipe 93937 (definisi 9944,
+`PreCheckForEnterGame`); slot sementara `+0x738` dibaca di `0xe6a40d`
+sebelum alokasi. Ini hubungan statis, bukan panggilan langsung dari tombol.
+
+Pada `PreCheckForEnterGame.MoveNext` (`0xe70850`), saya mengikuti
+hasil hingga tiga keluaran yang dapat dibedakan:
+
+| Syarat lokal | Cabang |
+|---|---|
+| `Application.get_internetReachability` mengembalikan nol (`0xe70902`) | `ShowInternetNotReachableErrorPopup` di `0xe70948`. Ini indikator perangkat, bukan uji koneksi ke server. |
+| `Data` kosong (`0xe709a2`) atau `String.IsNullOrEmpty(DefaultConnectionGroup)` benar (`0xe70a3e`) | `ShowServerConfigNotReceivedErrorPopup` di `0xe70a47`. |
+| Lolos kedua pemeriksaan dan tindakan `isComplete` tersedia | `0xe70a5f–0xe70a61` memanggil tindakan dengan nilai benar. Ini kelanjutan lokal, bukan bukti masuk lobi. |
+
+**Mengapa satu popup belum cukup?** Saya mengikuti tiga fungsi pembentuk
+pesan sampai ke `LocalizeInBuildData.GetText`. `ShowDownloadFailedPopup`
+dan `ShowServerConfigNotReceivedErrorPopup` merujuk literal **26378**
+di `0xe7163a` dan `0xe7180a`. Yang kedua juga memanggil `String.Concat`
+di `0xe71826`, sehingga keseluruhan teks belum tentu identik. Cabang
+jaringan memakai **26377** di `0xe719ea`. Saya menemukan angka pembanding
+untuk kedua kunci ini, judul dan tombol di [cache lokal](lampiran.md#kunci-popup).
+Pesan dasar yang sama tidak menentukan apakah unduhan gagal atau grup
+bawaan tidak tersedia setelah hasil dibaca.
 
 ```mermaid
 sequenceDiagram
@@ -145,20 +251,23 @@ sequenceDiagram
     participant S as Layanan belum dipastikan
     L->>U: UnityMain (A01)
     U->>P: Daftar callback negara (A02)
-    P-->>U: Asal hasil dan waktu belum diketahui
+    P-->>U: Hasil SDK atau locale, waktu belum diketahui
+    U->>U: Pilih video logo dari string negara
     Note over U: Urutan aktual antar-scene belum lengkap
     U->>U: Persistent.GameStart memanggil InitApp (A07)
     U->>D: GameConfig.Load, periksa dua path
     D-->>U: Teks lokal bila tersedia
     Note over U,D: Jalur katalog ada, urutan relatif belum diketahui
-    alt Slot informasi kosong
+    U->>U: InitApp menulis isInitOnlyServerData = 0
+    alt Data kosong dan jalur unduhan dipilih
         U->>U: Simpan iterator unduhan dan state 1
-        U-->>S: Dugaan permintaan; bentuk pesan belum diketahui
-        S-->>U: Balasan dan syarat sukses belum diketahui
-        U->>U: Saat dilanjutkan, periksa lagi slot
-    else Slot sudah terisi
-        U->>U: Cabang FindLastServer atau SetLastServer
+        U-->>S: Kandidat GET, tujuan aktual belum diketahui
+        S-->>U: Hasil aktual belum diketahui
+        U->>U: Jalur pembaca teks atau galat, periksa lagi Data
+    else Data terisi
+        U->>U: Flag nol memanggil SetLastServer, selain itu FindLastServer
     end
+    Note over U: Pada jalur prolog, periksa jaringan, Data dan grup
 ```
 
 Garis utuh menggambarkan langkah kode, bukan pengukuran waktu. Garis
@@ -171,16 +280,33 @@ metode belum membuktikan versi HTTP yang dinegosiasikan.
 Ghidra gagal menyelesaikan impor `UnityPlayer.dll` dalam batas awal
 330.000 ms. Kueri `search_strings` dan `search_procedures` berakhir
 `provider_timeout`; ini bukan hasil pencarian kosong. Saya menandai
-pertanyaan terbuka di REA lalu mengekspor bukti. Untuk `GameAssembly.dll`
-yang lebih besar saya memakai `open_binary` dan pemeriksaan PE REA,
-kemudian mencocokkan sendiri metadata, tabel kode, serta instruksi
-terpilih. Temuan dengan RVA DLL tersebut berasal dari pemeriksaan
-mandiri, bukan hasil dekompilasi REA.
+pertanyaan terbuka di REA lalu mengekspor bukti. Pada pemeriksaan
+lanjutan, impor `GameAssembly.dll` melalui Ghidra juga mencapai
+`provider_timeout` pada 330.000 ms. Saya menyimpan [pertanyaan U2](temuan.md#rea).
+Hasil `open_binary` dan pemeriksaan resource PE tidak memberi badan
+metode. Saya mencocokkan sendiri metadata, tabel kode dan instruksi
+terpilih. Temuan RVA DLL berasal dari pemeriksaan mandiri.
+
+Saya juga sempat membaca `Finished` sebagai 6. Nilai 6 adalah byte
+tersandi dari `Int32` positif 3. Hasil dekode sesuai dengan pengurangan
+3 di `0x1007d5f` dan [tabel cabang](lampiran.md#tipe-dan-cabang).
+Sebaliknya, `HTTPMethods.Post` disimpan sebagai `Byte` bernilai 2;
+membagi semua nilai dengan dua akan salah.
 
 Kesalahan interpretasi kedua: pembacaan linear setelah `FindLastServer`
 bisa memberi kesan bahwa unduhan selalu menyusul. Instruksi setelah
 panggilan itu langsung menuju akhir metode. Kedua tindakan berada pada
 cabang berbeda. Pemeriksaan berdasarkan urutan baris saja tidak cukup.
+
+Awalnya A06 hanya dugaan karena offset `+0x18` dipakai banyak tipe.
+Saya mengoreksinya dengan pemilik, deklarasi field, pembaca dan penulis.
+Saya juga menarik dugaan bahwa `OnClickTouchToStart` langsung memulai
+`PreCheckForEnterGame`: rujukan di `0xe41862` adalah 93935
+(`PatchForInGame`), bukan 93937. Pencarian panggilan langsung mula-mula
+hanya mencakup `.text` dan bahkan melewatkan pembanding `0xe16b14`.
+Sesudah menyertakan bagian `il2cpp` dan memeriksa batas instruksi,
+saya juga menemukan panggilan unduhan di `0x230daed` pada iterator
+`Co_Logout`. Nama metode unduhan saja tidak mengidentifikasi startup.
 
 ## 6. Verifikasi dan cara mengulang
 
@@ -192,7 +318,10 @@ cabang berbeda. Pemeriksaan berdasarkan urutan baris saja tidak cukup.
    aktual untuk `0xe16b14` adalah `0xddcc90`. Cocokkan pula operasi
    file dan referensi literal; pembaca yang menghasilkan alamat lain
    harus diperiksa sebelum memakai kesimpulan bab ini.
-4. Periksa log setempat dengan `Test-Path` pada `Player.log` dan
+4. Ulangi [pemeriksaan tipe dan cabang](lampiran.md#tipe-dan-cabang).
+   Hasil pembanding: field 43138 bertipe 9760, slot teks 6, status
+   `Finished` menuju `0x1007d7b`, dua argumen tipe JSON berbeda.
+5. Periksa log setempat dengan `Test-Path` pada `Player.log` dan
    `Player-prev.log` di direktori profil bab 01. Di mesin ini keduanya
    `False`. Saya tidak menempatkan hasil tes pemeriksa Zig dalam kategori
    runtime game.

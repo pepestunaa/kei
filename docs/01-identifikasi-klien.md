@@ -7,7 +7,9 @@ Saya memeriksa apakah instalasi ini memang Blue Archive Windows build
 dengan catatan depot lokal Steam. Klien menggunakan Unity `2021.3.56f2`
 dan IL2CPP. Saya menemukan string versi aplikasi `1.96.485453`. Nilai
 region terakhir `asia` berasal dari profil lokal; tidak melekat pada
-semua salinan build. Kode temuan B01–B05 merujuk ke [daftar bukti](temuan.md).
+semua salinan build. Pada pemeriksaan lanjutan B06 saya mencocokkan satu
+berkas tambahan untuk mengetahui skrip yang terpasang pada objek scene.
+Lihat [daftar bukti](temuan.md).
 
 ## 2. Kondisi awal
 
@@ -71,6 +73,33 @@ flowchart LR
 | `Preload\TableBundles`, `GameData\TableBundles` di bawah `Resource` | Empat `.db` dan 16 ZIP di Preload, 6.445 ZIP di GameData. Keempat `.db` tidak berawalan `SQLite format 3`. | CRC dapat diperiksa tanpa menafsirkan isinya. Belum ada dasar membaca skema sebagai SQLite biasa. |
 | `Preload\TableBundles\Excel.zip` | REA: satu akar dan 64 anggota direktori pusat. Python `zipfile` menemukan bit enkripsi pada 64/64 entri. | Nama dapat dibandingkan dengan `Includes`. Saya tidak menggunakan isi anggota. |
 
+### B06 · Dari objek scene ke skrip
+
+Nama `GameMain` saja tidak memberi tahu saya skrip mana yang aktif.
+Saya mencocokkan `BlueArchive_Data/globalgamemanagers.assets` (2.091.760
+byte) dengan SHA-1 depot `8835e629adbc344e80d0506f1e2dee589728b616`.
+SHA-256 tambahannya `539977e806486d6292d11c44d8e511c0c877c3f99dc1f34922aeca5c84b752cb`.
+Saya mempertahankan daftar awal 19 berkas sebagai acuan tersendiri.
+
+Pada kedua scene, `fileID=1` menunjuk ke entri eksternal pertama, yaitu
+berkas tambahan tadi. `pathID` memilih objek di berkas itu. Saya membaca
+referensi `m_Script` pada komponen `MonoBehaviour`, memeriksa daftar
+komponen balik di `GameObject` pemilik, lalu membaca nama kelas dari
+`MonoScript`. Angka sebelum `@` adalah ID desimal, sesudahnya offset
+berkas heksadesimal.
+
+| Scene | Pemilik | Komponen | Skrip di berkas eksternal | Kelas di `BlueArchive.dll` |
+|---|---|---|---|---|
+| `level0` | 6 `UILogo` | 35 @ `0x1c68` | 1299 @ `0x68a60` | `UILogoVideoPlayer` |
+| `level1` | 10 `Persistent` | 178 @ `0x5920` | 2322 @ `0x84a20` | `Persistent` |
+| `level1` | 6 `GameMain` | 175 @ `0x5718` | 6738 @ `0xfeda8` | `GameMain` |
+
+Ketiga komponen berstatus `m_Enabled=1`. Pemilik dan semua induknya
+berstatus `m_IsActive=1` pada disk. Referensi induk `Transform` di
+`level1` adalah `77 → 81 → null`: `GameMain` anak `Persistent`.
+Ini menghubungkan [pemicu startup](06-pemicu-dan-region.md) dengan
+susunan objek yang disimpan, belum dengan urutan callback saat bermain.
+
 ### Cache dan log
 
 Saya hanya mengambil properti yang relevan. `LocalConfig.json` dan
@@ -126,7 +155,8 @@ $aa.m_CatalogLocations | Select-Object m_Keys,m_InternalId
 ```
 
 Hasil aktual: `Cocok: 19`, 42, 144. Untuk pembanding kedua, lihat
-[lampiran pemeriksaan depot](lampiran.md#depot). Bila Visual Studio
+[pemeriksaan depot](lampiran.md#depot) dan untuk B06 ulangi
+[pemeriksaan scene](lampiran.md#scene). Bila Visual Studio
 Developer PowerShell tersedia, periksa juga:
 
 ```powershell

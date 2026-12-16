@@ -15,20 +15,25 @@ memunculkan dugaan terpisah. Perubahan build memerlukan tabel baru.
 | B03 | `LocalConfig.json` dan `LastConnectSaveData` menyimpan `asia`. Tidak ada dua log Unity standar di akar profil. | Diamati pada artefak | Region terakhir, bukan region wajib atau pengukuran sesi. [Batas profil](01-identifikasi-klien.md). |
 | B04 | `aa/settings.json` menunjuk ke dua path persisten. SHA-256 `catalog_Remote.bytes` = SHA-256 `catalog_Windows.bytes`. | Diamati pada artefak | Tidak membuktikan asal, waktu baca, atau transaksi. [Bab 01](01-identifikasi-klien.md). |
 | B05 | `Catalog/TableBundles` dan `Catalog/MediaResources`: XXH32 seed 0 cocok 2/2. Empat CRC cocok; 6.976 nama dalam 6.461 ZIP cocok dengan daftar katalog. | Diamati pada artefak | Korelasi dua berkas bukan bukti algoritma jaringan. [Pembanding](lampiran.md#katalog), [K-01](kontrak/katalog-lokal.md), REA Z1–Z3. |
+| B06 | `level0:35` → skrip 1299 `UILogoVideoPlayer`. `level1:178,175` → 2322 `Persistent`, 6738 `GameMain`. Objek aktif, `GameMain` anak `Persistent`. | Diamati pada artefak | Satu [berkas tambahan](01-identifikasi-klien.md) cocok dengan depot. [Uji scene](lampiran.md#scene) memeriksa tautan dan status di disk, bukan urutan `Awake`. |
+| B07 | `LocalizeCodeInBuildDBSchema` di profil: 82 kunci unik. XXH32 tanpa tanda, seed 0: 33 dari 29.309 literal cocok, termasuk 26377, 26378, 26379, 22383. | Diamati pada artefak | REA L1–L2 hanya skema dan sampel. [Hitungan mandiri](lampiran.md#kunci-popup) pada satu cache; asal build cache tidak terjamin. |
 | A01 | EXE `entry` → `__scrt_common_main_seh` → `UnityMain`. | Diamati pada artefak | Lintas modul berhenti di perantara impor. [Bab 02](02-alur-awal.md), REA E1–E6. |
 | A02 | `GameConfig.Load` (`0x229eb90`) merujuk dua nama JSON, memeriksa path dan memiliki jalur pembacaan teks. | Diamati pada artefak | Urutan nilai tertimpa dan penulisan bawaan belum diuji. [Jejak](02-alur-awal.md). |
 | A03 | `ResourcePatcher.LoadLocalCatalog` → `TablePatchStrategy.LoadLocalCatalog` → pembantu → `UnityFileHelper.LoadBytes`. | Diamati pada artefak | Waktu relatif terhadap jaringan belum diketahui. [Panggilan](lampiran.md#panggilan), [pembaca](../src/catalog.zig). |
 | A04 | `TableBundle` memuat `Name`, `Crc`, `IsPrologue`, `Includes`. `Deserialize` memanggil `MemoryPackReader`. `TableBundleCRC` memanggil `CRCService.Compute`. | Diamati pada artefak | Profil K-01 terbatas; lihat [kode](../src/catalog.zig) dan [tes](../src/main.zig). |
-| A05 | `InitGameData.MoveNext`, RVA `0xe16b14` → `DownloadServerInfoDataHttp2`, lalu penyimpanan keadaan 1. | Diamati pada artefak | Ada pula jalur lokal. Tidak membuktikan permintaan terkirim. [Diagram](02-alur-awal.md). |
-| A06 | Slot yang diuji di `0xe16988` dapat menampung informasi untuk pilihan server. | Dugaan | Perlu bukti asal nilai dan konsumsi respons. Belum menjadi spesifikasi pesan. |
-| A07 | `Persistent.<GameStart>d__9.MoveNext` memanggil `GameMain.InitApp` di `0x24a23e8` dan menyimpan keadaan 1. | Diamati pada artefak | [Bab 06](06-pemicu-dan-region.md), melengkapi A02. Penjadwalan aktual belum diamati. |
-| A08 | Cabang SDK memuat pembentukan `GetCountry`, callback dengan `result`, `countryCode` dan jalur ke locale lokal. | Diamati pada artefak | [Slot dan panggilan](06-pemicu-dan-region.md). Kewajiban jaringan dan pemilihan objek runtime belum teruji. |
+| A05 | `InitGameData.MoveNext` menguji `Data` di `0xe16988`. Kosong → jalur `0xe16b14` menuju iterator unduhan, keadaan 1 dan pemeriksaan ulang. Terisi → pemilihan menurut flag `+0x28`. | Diamati pada artefak | `InitApp` menulis nol; cabang itu meneruskan `DefaultConnectionGroup` ke `SetLastServer`. [Diagram](02-alur-awal.md). |
+| A06 | Tipe 9765, field 43138 `+0x18` cocok dengan `get_Data` dan `set_Data`. Tipe nilainya `ServerInfoData` (9760). `PreCheckForEnterGame` juga menguji isi `DefaultConnectionGroup`. | Diamati pada artefak | Koreksi dugaan awal tentang identitas slot. [Pembanding](lampiran.md#tipe-dan-cabang). `LastServer` di disk belum membuktikan ketersediaan objek. |
+| A07 | `Persistent.GameStart` memanggil `InitApp` di `0x24a23e8`. Rujukan `OpenAsync` 630078 dan 629818 mengikat video judul dan `UIPatchDownload`; 26793 meneruskan `isFirstInstall=true`. | Diamati pada artefak | [Bab 06](06-pemicu-dan-region.md). Flag milik pemanggil ini; waktu callback dan riwayat instalasi belum diketahui. |
+| A08 | Slot 100 `NPAccountSteam` menunjuk 189412 milik `NPAccountWindow`. Callback negara menguji `NXPResult.errorCode`. Cabang bukan nol dapat memakai locale; `OnLocatedCountryResponded` memilih video lokal. | Diamati pada artefak | [Slot dan panggilan](06-pemicu-dan-region.md). Belum terbukti objek mana yang aktif atau apakah perlu balasan `GetCountry` yang sukses. |
+| A09 | `OnRequestFinished`: `Finished=3` → `0x1007d7b`, pemeriksaan 200–299 atau 304. Rujukan 622508 dan 622505 memilih `ServerInfoData` dan `ServerInfoConnectionGroupData[]`. | Diamati pada artefak | [Tabel dan tipe](lampiran.md#tipe-dan-cabang). `completed`, status HTTP dan hasil pembacaan teks adalah tiga hal berbeda. |
+| A10 | String dari `PlatformUtils` → kandidat GET → pembacaan teks → `Data`, atau jalur galat dengan pengosongan hasil. | Dugaan | [Jejak instruksi](02-alur-awal.md) menghubungkan blok secara statis. Belum ada satu eksekusi lengkap, URL aktual, syarat field atau contoh respons. |
+| A11 | `ShowDownloadFailedPopup` dan `ShowServerConfigNotReceivedErrorPopup` merujuk literal 26378, berbeda dari 26377 untuk jaringan. | Diamati pada artefak | [Cabang UI](02-alur-awal.md) dan B07. Kunci pesan dasar tidak mengidentifikasi penyebab tunggal. |
 | R01 | Astralis `b1f25ea` memisahkan layanan dan pembuatan data. Asterism `a35533a` melakukan integrasi klien Stella Sora. | Diamati pada artefak | Hanya bukti sumber Stella Sora. [Perbandingan](03-arsitektur.md). |
 | R02 | Evaluasi Arisu sebagai proyek terpisah bila ada kebutuhan integrasi yang terbukti. | Keputusan desain lokal | Kebutuhan Arisu belum terbukti; lihat [kriteria](03-arsitektur.md). |
 | K-01 | Memeriksa struktur katalog, lokasi berkas tabel, dan nilai pembanding tanpa menjalankan klien. | Keputusan desain lokal | [Kontrak](kontrak/katalog-lokal.md) `de488af` → [implementasi](../src/main.zig) `84a753f`. |
 | T01 | Zig lokal 0.17.1; salah versi ditolak, Zig default 0.16.0. | Diamati saat dijalankan · pemilih | [Pemilih](../zig.ps1) `ccf6aa4`, [uji](04-toolchain.md). |
 | T02 | 6/6 tes, ReleaseSafe 3/3 langkah, ringkasan katalog dan uji direktori sementara sesuai pembanding. | Diamati saat dijalankan · Kei | [Hasil](05-pemeriksa-katalog.md), [tes parser](../src/catalog.zig), [tes CRC](../src/main.zig). Bukan kompatibilitas game. |
-| U01 | Balasan pertama yang diperlukan, format, kondisi kegagalan dan kelanjutan startup. | Belum diketahui | REA U1; [bukti yang diperlukan](progres.md). |
+| U01 | Balasan pertama yang diperlukan, format, kondisi kegagalan dan kelanjutan startup. | Belum diketahui | REA U1, U2; [bukti yang diperlukan](progres.md). |
 
 ## REA
 
@@ -38,7 +43,9 @@ dari nol gunakan nama operasi dan lokasi pada bab 01–02. ID baru dapat
 berbeda menurut versi alat dan profil. Bundle `exe.json` memuat 10
 rekaman termasuk pemeriksaan PE UnityPlayer, `player.json` satu rekaman
 pertanyaan terbuka, `assembly.json` satu pemeriksaan PE, `excel.json`
-tiga rekaman. Semua target ditutup setelah ekspor.
+tiga rekaman. `u01-assembly.json` memuat satu pertanyaan, dan
+`u01-localize.json` dua pemeriksaan SQLite. Semua target yang saya
+buka ditutup setelah ekspor.
 
 | Kunci | Lokasi dan operasi | ID |
 |---|---|---|
@@ -55,12 +62,22 @@ tiga rekaman. Semua target ditutup setelah ekspor.
 | Z2 | `inspect_artifact` lengkap | `ev_121dd03e09814e062cb9b70e962a16f9370808bb97d2471619ac6932d7450497` |
 | Z3 | `inspect_analysis_view` ringkasan | `ev_01e9cf08c4dc7a0849d3f84a7b6b7c3210b9eaf8659c677dfdbb7e35f2700a85` |
 | U1 | `player.json`, `record_unknown` | `ev_78a8d9929908f18720da52ba4f7a3519b741fcea7c6c7d74f3a09621c37f207c` |
+| U2 | `u01-assembly.json`, `record_unknown` tentang transisi logo dan ketersediaan `Data` | `ev_ff7cee3263898502a3bfdb4a5e47c3a64da6c5e141d615de6724e78e4d19efa7` |
+| L1 | `u01-localize.json`, `inspect_sqlite_database`, `schema_scope=inventory` | `ev_51f0a94075b9777c8a5d6a3f65907f1a9b708cdb399206cc18217000dc07f71d` |
+| L2 | `inspect_sqlite_database`, tabel `LocalizeCodeInBuildDBSchema`, `columns=["Key"]`, `row_limit=1` | `ev_b5dbb9896367579a40fd47586008128f5db8e0a68c211892986cc73de1309289` |
 
 Manifest ZIP: `agm_eecdf67b5eb4947cdca9d219f8d17dd0c40ceb5910e430e0b248bf4823801dd9`.
 SHA-256 `Excel.zip`: `0c3e723a1b9214ff67d7fae6a5cbb029aeb25fe9908cfa64225ce65c68f33b98`.
-Pertanyaan terbuka: `unk_6e45a88bf3b6008c1ad12bf1aa8a4878164d6af07415e1155b2ca9b4090ac06d`.
+Pertanyaan U1: `unk_6e45a88bf3b6008c1ad12bf1aa8a4878164d6af07415e1155b2ca9b4090ac06d`.
+Pertanyaan U2: `unk_8635649c9fe5bd434298b199f738aca189a18a41b2363eea6e7914e92fc1b436`.
+
+L1–L2: SQLite 3.53.0 melalui REA 6.7.0, `LocalizeCodeInBuildDBSchema`
+49.152 byte, SHA-256 `ce7e47cd6db08c9f3251f57b1df0d08e91414a5acf28da6b6511f0eace6f281e`,
+tanpa `-wal`. Skema `Key INTEGER`, `Bytes BLOB`. Sampel satu baris
+tidak menetapkan urutan. Saya memakai SQLite 3.49.1 di Python untuk
+menghitung kunci secara terpisah.
 
 P1–P3 tidak membaca semantik kode, Z1–Z3 hanya memeriksa direktori
-pusat, E1–E6 hanya mencakup EXE. U1 bukan bukti eksekusi. Alamat
+pusat, E1–E6 hanya mencakup EXE. U1 dan U2 bukan bukti eksekusi. Alamat
 `GameAssembly.dll` dan uji katalog berasal dari pemeriksaan lokal
 terpisah di [lampiran](lampiran.md), tanpa mengatribusikannya ke REA.
