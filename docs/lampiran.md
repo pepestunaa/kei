@@ -544,10 +544,12 @@ berkas tabel tidak berlaku pada cabang tersebut.
 
 ## Sesi Steam
 
-Untuk [K-02](kontrak/jejak-startup.md) saya menguji empat pasangan
-berdasarkan **identitas proses**, terpisah dari cara Zig memasangkan
+Untuk [K-02](kontrak/jejak-startup.md) saya menguji empat pasangan awal
+dan menambahkan dua pasangan sesudah percobaan diagnostik. Saya memakai
+**identitas proses**, terpisah dari cara Zig memasangkan
 status aplikasi. Saya tidak mencetak ID proses, argumen atau isi baris.
-Posisi ini khusus salinan log pada [bab 07](07-jejak-startup.md). Jika
+Posisi ini khusus log [bab 07](07-jejak-startup.md) dan
+[bab 08](08-sesi-diagnostik.md). Jika
 Steam sudah memindahkan atau mengganti log, cari ulang batas pembaruan
 dan pasangan proses. Jangan menggeser nomor baris dengan perkiraan.
 
@@ -569,12 +571,17 @@ def console(row, action, exe, expected):
     assert exe in row and re.search(rb', ProcID (\d+)\b',row)[1] == expected
 for first,last,start,end,add,remove in [
         (6568,6570,9323,9331,11376,11382), (6591,6592,9337,9343,11414,11419),
-        (6593,6594,9345,9351,11434,11439), (6617,6618,9364,9376,11494,11558)]:
+        (6593,6594,9345,9351,11434,11439), (6617,6618,9364,9376,11494,11558),
+        (6663,6664,9398,9404,11935,11940), (6665,6666,9406,9412,11953,11958)]:
+    status = b'AppID 3557620 state changed : Fully Installed,'
+    assert t[first].rstrip().endswith(status+b'App Running,')
+    assert t[last].rstrip().endswith(status)
     assert t[first][:21] == g[start][:21] == c[add][:21]
     assert t[last][:21] == g[end][:21] == g[end+1][:21] == c[remove][:21]
     assert b'BlueArchive.exe' in g[start]
     main = pid(g[start])
-    assert b'AppID 3557620 no longer tracking PID '+main+b', exit code 0' in g[end]
+    code = b'-1073740771' if start == 9406 else b'0'
+    assert b'AppID 3557620 no longer tracking PID '+main+b', exit code '+code in g[end]
     assert b'3557620 from running list' in g[end+1]
     console(c[add], b'added', b'BlueArchive.exe', main)
     if remove == 11558:
@@ -583,10 +590,16 @@ for first,last,start,end,add,remove in [
     else:
         console(c[remove], b'removed', b'BlueArchive.exe', main)
     print(first,last,'utama',start,end,'akhir aplikasi',end+1)
+assert b'-logfile' not in g[9398].lower()
+path = rb'D:\coding\kei\.opencode\evidence\27374523\startup-01.log'
+assert b'-logfile '+path.lower() in g[9406].lower()
+assert b'UnityCrashHandler64.exe' in g[9408] and pid(g[9408]) != pid(g[9406])
+assert b'no longer tracking PID '+pid(g[9408])+b', exit code -1073741819' in g[9411]
 '@ | python -
 ```
 
 Hasil baris keempat: `6617 6618 utama 9364 9376 akhir aplikasi 9377`.
+Hasil keenam: `6665 6666 utama 9406 9412 akhir aplikasi 9413`.
 Awalan kosong dalam `lines` membuat posisi daftar sama dengan nomor
 baris editor. Membandingkan 21 byte pertama berarti membandingkan detik
 lokal dalam kurung siku. Dua proses dapat berhenti pada detik yang sama.
@@ -640,3 +653,329 @@ Saya memperoleh `logfile`, `nolog`, lalu rujukan 1909 dan 1908.
 Kedua pasangan tujuan cocok dengan `File.Exists` dan `File.Delete`
 (metode 183022 dan 183021). Pemeriksa menguji tujuan panggilan.
 Keberadaan atau penghapusan berkas saat bermain belum teramati.
+
+## Profil sesi keenam
+
+Saya memakai jam lokal UTC+7 dan hanya menampilkan nama umum, waktu,
+hitungan dan perbandingan. Pemeriksa ini ditujukan untuk keadaan
+[sesudah sesi 6](08-sesi-diagnostik.md), bukan syarat format profil.
+`json.loads` membaca data lokal; jangan mencetak objek hasilnya.
+
+```powershell
+@'
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+from hashlib import sha256
+import json, struct
+
+p = Path.home()/'AppData/LocalLow/Nexon Games/Blue Archive'
+game = Path('D:/SteamLibrary/steamapps/common/BlueArchive')
+catalog = game/'BlueArchive_Data/StreamingAssets/PUB/Resource/Catalog/Windows'
+zone = timezone(timedelta(hours=7))
+def modified(f):
+    return datetime.fromtimestamp(f.stat().st_mtime,zone).isoformat(timespec='milliseconds')
+for n in ('LocalizeCodeInBuildDBSchema','catalog_Remote.bytes','catalog_Remote.hash',
+          'LastConnectSaveData','Library','LocalConfig.json','GlobalConfig.json'):
+    print(n,modified(p/n))
+for f in p.glob('*LobbyCharacterSelectData*'):
+    if f.is_file() and '2026-12-16T22:10:56' <= modified(f) < '2026-12-16T22:12:12':
+        print('data lobi',modified(f))
+assert sha256((p/'LocalizeCodeInBuildDBSchema').read_bytes()).hexdigest() == 'ce7e47cd6db08c9f3251f57b1df0d08e91414a5acf28da6b6511f0eace6f281e'
+assert (p/'catalog_Remote.bytes').read_bytes() == (catalog/'catalog_Windows.bytes').read_bytes()
+assert (p/'catalog_Remote.hash').read_bytes() == (catalog/'catalog_Windows.hash').read_bytes()+b'\r\n'
+last = json.loads((p/'LastConnectSaveData').read_bytes())
+local = json.loads((p/'LocalConfig.json').read_bytes())['StringTable']
+common = json.loads((p/'GlobalConfig.json').read_bytes())['StringTable']
+assert isinstance(last['ServerName'],str) and last['ServerName'] == local['LastServer'] != ''
+assert last['Region'] == local['LastRegion'] == 'asia' and common['LastServer'] == ''
+lib = (p/'Library').read_bytes()
+assert sha256(lib).hexdigest() == '284d6881760eaeafc23427f4aa0ce359fa5cb205d4da8bd6a1bb7acc0a4ffd4c'
+assert struct.unpack('<iQi',lib) == (3,1,0)
+print('isi HTTPCache',len(list((p/'HTTPCache').iterdir())))
+keys = ('ServerInfoData DefaultConnectionGroup ConnectionGroupsJson ServerInfoConnectionGroupData '
+        'OverrideConnectionGroups GetConnectionGroupRegion ServerInfo DataHash NXPToyCountryResult InitGameData')
+terms = keys.split()+['loadLocatedCountry result(failed):']
+patterns = [s.lower().encode(enc) for s in terms for enc in ('utf8','utf-16le')]
+files = [f for f in p.iterdir() if f.is_file()]
+selected = [f for f in files if f.stat().st_size <= 16*1024*1024]
+hits = 0
+for f in selected:
+    data = f.read_bytes().lower()
+    hits += any(word in data for word in patterns)
+print('akar',len(files),'diperiksa',len(selected),'berkas cocok',hits)
+'@ | python -
+```
+
+Saya memperoleh `isi HTTPCache 0` dan `akar 158 diperiksa 156 berkas cocok 0`.
+`<iQi` membaca bilangan 32 bit bertanda, 64 bit tanpa tanda, lalu 32 bit
+bertanda dalam urutan byte kecil dahulu. Saya memilih susunan ini setelah
+mencocokkan `BinaryWriter.Write` slot 18, 21, 18 di `SaveLibrary`
+(`0x943140`, `0x943187`, `0x9431d0`) dengan `BinaryReader.ReadInt32`,
+`ReadUInt64`, `ReadInt32` di `LoadLibrary` (`0x945d4c`, `0x945d77`,
+`0x945dcb`). Panggilan `0x9431b3` memakai `get_Count` dari kamus
+`Uri → HTTPCacheFileInfo` (598819). Pemeriksaan berhenti di header
+versi 3 yang kosong ini. Tidak ada contoh isi entri yang bisa dibandingkan.
+
+## Akhir proses
+
+Saya memeriksa direktori stream `MDMP` dari berkas yang cocok dengan
+hash sesi 6. Stream 15 memberi ID dan waktu pembuatan proses, 6 memberi
+kode dan alamat pengecualian, 4 memberi rentang modul. Saya mengurangi
+alamat pengecualian dengan basis **modul yang memuatnya** dalam dump.
+Untuk versi rekaman ini satu entri modul berukuran 108 byte.
+
+```powershell
+@'
+from pathlib import Path
+from hashlib import sha256
+from struct import unpack_from
+from datetime import datetime
+import os, re
+
+root = Path(os.environ['LOCALAPPDATA'])/'Temp/Nexon Games/Blue Archive/Crashes'
+digest = 'd804a7bc1234ee46850d6d2f055c2a745c906dade09bc4a63d45fd11ba76ce6e'
+found = [f for f in root.rglob('*.dmp') if f.stat().st_size == 437255
+         and sha256(f.read_bytes()).hexdigest() == digest]
+assert len(found) == 1
+d = found[0].read_bytes()
+assert d[:4] == b'MDMP'
+log = Path('.opencode/evidence/27374523/startup-01.log').read_bytes()
+assert any(f.read_bytes() == log for f in found[0].parent.glob('*.log'))
+def read(fmt, pos):
+    return unpack_from('<'+fmt,d,pos)
+count,table,_,stamp = read('4I',8)
+streams = {}
+for i in range(count):
+    kind,size,at = read('3I',table+12*i)
+    assert at+size <= len(d)
+    streams[kind] = at
+flags,pid,start = read('3I',streams[15]+4)
+assert flags & 3 == 3
+steam = Path('C:/Program Files (x86)/Steam/logs/gameprocess_log.txt')
+row = steam.read_bytes().split(b'\n')[9405]
+assert pid == int(re.search(rb'AppID 3557620 adding PID (\d+)\b',row)[1])
+assert row.startswith(datetime.fromtimestamp(start).strftime('[%Y-%m-%d %H:%M:%S]').encode())
+code, = read('I',streams[6]+8)
+addr, = read('Q',streams[6]+24)
+modules = streams[4]
+for i in range(read('I',modules)[0]):
+    base,size,_,_,name = read('Q4I',modules+4+108*i)
+    if base <= addr < base+size:
+        n, = read('I',name)
+        assert d[name+4:name+4+n].decode('utf-16le').lower().endswith('\\ntdll.dll')
+        assert (code,addr-base) == (0xc0000005,0x1a12d)
+        print(datetime.fromtimestamp(stamp),hex(code),hex(addr-base))
+        break
+else:
+    raise AssertionError('Modul tidak ditemukan')
+'@ | python -
+```
+
+Hasil saya: `2026-12-16 22:12:01 0xc0000005 0x1a12d`. Untuk
+memeriksa kejadian Windows, saya membaca hanya jendela sesi 6 sampai
+satu detik setelah pelepasan aplikasi. Jalankan di PowerShell UTC+7:
+
+```powershell
+$logs = 'C:\Program Files (x86)\Steam\logs'
+$row = (Get-Content -LiteralPath "$logs\gameprocess_log.txt" -TotalCount 9406 -ErrorAction Stop)[-1]
+if ($row -notmatch '^\[2026-12-16 22:10:56\].*AppID 3557620 adding PID (\d+)\b.*BlueArchive\.exe.*-logFile .*startup-01\.log') {
+    throw 'Periksa ulang batas Steam'
+}
+$mainId = [int]$Matches[1]
+$f = @{LogName='Application';Id=1000;StartTime=[datetime]'2026-12-16T22:10:56';EndTime=[datetime]'2026-12-16T22:12:12'}
+Get-WinEvent -FilterHashtable $f | Sort-Object TimeCreated | ForEach-Object {
+    $e = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $e[$_.Name] = $_.'#text' }
+    if ($e.AppName -eq 'BlueArchive.exe' -and [int]$e.ProcessId -eq $mainId) {
+        $start = [datetime]::FromFileTime([long]$e.ProcessCreationTime)
+        $_.TimeCreated.ToString('HH:mm:ss.fff'),$start.ToString('HH:mm:ss.fff'),$e.ModuleName,$e.ExceptionCode,$e.FaultingOffset -join ' '
+    }
+}
+```
+
+Saya memperoleh dua baris untuk waktu mulai `22:10:56.646`, dengan
+`c0000005` lalu `c000041d`. Bila log sudah berganti atau folder sementara
+dibersihkan, pembanding ini tidak lagi tersedia. Jangan memakai dump lain
+berdasarkan nama atau ukuran saja.
+
+## Pembanding sesi keenam
+
+Untuk menguji [A13–A16](08-sesi-diagnostik.md) dan
+[A17](02-alur-awal.md#cache-http-pada-jalur-unduhan) saya mengulangi
+[pemetaan token metode](#panggilan). Saya memakai tabel modul
+berikut di `GameAssembly.dll`. Kedua kolom alamat di sini adalah
+**offset berkas**. Di dalam blok, `op` dan `jump` memakai **RVA**.
+
+| Image IL2CPP | Deskriptor | Jumlah metode | Tabel alamat |
+|---|---|---|---|
+| `BlueArchive.dll` | `0xb3c2ce0` | 151457 | `0xdb8c210` |
+| `BestHTTP.dll` | `0xb31e620` | 18070 | `0xdb66d80` |
+| `TOYSDK.dll` | `0xcb67ef0` | 12524 | `0xe16a5f0` |
+| `mscorlib.dll` | `0xcb2b550` | 14076 | `0xe109060` |
+| `UnityEngine.CoreModule.dll` | `0xcb8ed40` | 5520 | `0xe1b1780` |
+| `UnityEngine.JSONSerializeModule.dll` | `0xcb8fc90` | 6 | `0xe1c0e90` |
+
+Pemeriksa konstanta berikut hanya menangani `Int32` positif atau nol
+yang tersandi dalam satu atau dua byte. Misalnya `OK=200` tersandi
+sebagai `81 90`: saya mendapat `0x190 = 400`, lalu `400 / 2 = 200`.
+Rumus ini tidak berlaku untuk field bertipe `Byte`.
+
+```powershell
+@'
+from pathlib import Path
+from collections import Counter
+from struct import unpack_from as read, iter_unpack
+import pefile, capstone
+
+game = Path('D:/SteamLibrary/steamapps/common/BlueArchive')
+b = (game/'BlueArchive_Data/il2cpp_data/Metadata/global-metadata.dat').read_bytes()
+h = read('<64I',b)
+assert h[:2] == (0xfab11baf,31)
+d = (game/'GameAssembly.dll').read_bytes()
+pe = pefile.PE(data=d,fast_load=True)
+base = pe.OPTIONAL_HEADER.ImageBase
+md = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
+def name(i):
+    p = h[6]+i
+    return b[p:b.index(0,p)].decode()
+def typ(i):
+    return read('<16i8HII',b,h[40]+88*i)
+def method(i):
+    return read('<7I4H',b,h[12]+36*i)
+def ptr(p):
+    return pe.get_offset_from_rva(read('<Q',d,p)[0]-base)
+def field(owner,i):
+    t = typ(owner)
+    assert 0 <= i-t[8] < t[18]
+    pos = ptr(ptr(0xc98ec88)+8*owner)+4*(i-t[8])
+    return name(read('<I',b,h[24]+12*i)[0]),read('<i',d,pos)[0]
+def slot(owner,i):
+    t = typ(owner)
+    assert i < t[21]
+    v, = read('<I',b,h[36]+4*(t[14]+i))
+    return v >> 29,(v & 0x1fffffff) >> 1
+def op(site):
+    return next(md.disasm(pe.get_data(site,15),site))
+def relative(u):
+    assert 'rip' in u.op_str
+    return u.address+u.size+read('<i',u.bytes,u.size-4)[0]
+def ref(site,tag):
+    u = op(site)
+    assert u.mnemonic == 'mov'
+    v, = read('<Q',pe.get_data(relative(u),8))
+    assert v >> 29 == tag
+    return (v & 0x1fffffff) >> 1
+def jump(site,kind,module,i):
+    m = method(i)
+    t = typ(m[1])
+    assert t[9] <= i < t[9]+t[16] and m[6] >> 24 == 6
+    row = m[6] & 0xffffff
+    assert 0 < row <= read('<Q',d,module+8)[0]
+    va, = read('<Q',d,ptr(module+16)+8*(row-1))
+    u = op(site)
+    assert u.mnemonic == kind and int(u.op_str,16) == va-base, hex(site)
+def args(i):
+    p = ptr(ptr(0xc98ec48)+8*i)
+    return [read('<Q',d,ptr(ptr(p+8)+8*k))[0] for k in range(read('<Q',d,p)[0])]
+defaults = {i:(t,o) for i,t,o in iter_unpack('<iii',b[h[16]:h[16]+h[17]])}
+def number(i):
+    t,o = defaults[i]
+    p = h[18]+o
+    v = b[p]
+    assert t == 53475 and v < 192
+    if v >= 128:
+        v = ((v & 63) << 8) | b[p+1]
+    assert v % 2 == 0
+    return v >> 1
+
+ba, http, toy, core, js = 0xb3c2ce0,0xb31e620,0xcb67ef0,0xcb8ed40,0xcb8fc90
+assert field(32864,130474) == ('s_Logger',8)
+assert ref(0x24a1a91,1) == typ(32977)[2] == 52303
+t = typ(32979)
+interfaces = dict(read('<ii',b,h[38]+8*(t[15]+j)) for j in range(t[23]))
+assert interfaces[52303] == 4 and method(224530)[9] == 2
+assert [slot(32979,4+i) for i in (2,3)] == [(3,224543),(3,224546)]
+assert op(0x24a1bac).op_str == 'edx, 4' and op(0xad64720).op_str == 'edx, 3'
+assert op(0xad97e90).op_str == 'dword ptr [rcx + 0x1c], edx'
+assert op(0xad9810f).op_str == 'eax, 4' and op(0xad98112).op_str == '0xad98148'
+assert [number(i) for i in (130347,130348,124834,111689)] == [3,4,200,1]
+jump(0xa707efc,'call',core,222519)
+assert ref(0xa9113b0,5) == 25033 and slot(29410,3) == (3,184106)
+jump(0xa9113f5,'call',toy,184336)
+jump(0xa911409,'call',toy,189667)
+assert [(method(i)[9],method(i)[2]) for i in range(192383,192386)] == [(0,51547),(1,66566),(2,63072)]
+assert [op(a).op_str for a in (0xa8b03f5,0xa8b0457)] == ['eax, 0xc8','eax, 1']
+assert [ref(a,5) for a in (0xa8b058c,0xa8b0612)] == [20633,20634]
+jump(0xa8b0605,'call',toy,187372)
+jump(0xa8b060d,'call',toy,187373)
+jump(0xa8b1633,'call',js,271328)
+print('filter dan SDK cocok')
+
+assert field(4281,16327) == ('COUNTRY',0x38) and field(3286,11556) == ('country',0x20)
+assert field(29391,115193) == ('signUpCountry',0xa8)
+assert field(9863,43444)[1] == 0x98 and field(9863,43437)[1] == 0x60
+jump(0xe9ed33,'call',ba,20663)
+jump(0x2303e59,'jmp',ba,20665)
+for site in (0xe0a18a,0x230c83d):
+    jump(site,'call',ba,26318)
+jump(0x230c930,'call',ba,19171)
+assert ref(0x248854b,6) == 617998 and args(33041) == [4272]
+assert op(0x2488563).op_str == 'eax, 0x42'
+def enum(owner):
+    t = typ(owner)
+    return {number(i):name(read('<I',b,h[24]+12*i)[0])
+            for i in range(t[8],t[8]+t[18]) if i in defaults}
+countries,regions = enum(4272),enum(4273)
+assert set(countries) == set(range(249)) and set(regions) == set(range(5))
+table = relative(op(0x248847b))
+assert table == 0xb0bc640 and op(0x2488472).op_str == 'eax, 0xf8'
+values = read('<249I',pe.get_data(table,996))
+assert countries[61] == 'id' and countries[66] == 'sg'
+assert values[61] == values[66] == 2 and regions[2] == 'asia'
+print('region',dict(Counter(regions[v] for v in values)))
+
+jump(0x2304838,'call',ba,20672)
+jump(0x2304a65,'call',ba,144939)
+jump(0x1fe8d69,'call',ba,60441)
+assert ref(0xdd793f,3) == 60447 and ref(0xdd7954,6) == 618993
+jump(0xdd797a,'jmp',ba,60456)
+assert ref(0xdd7b71,3) == 60473 and op(0xdd7ba6).op_str == '0xdd7cf8'
+assert op(0x1fe8d71).op_str == '0x1fe8dce'
+assert args(11503) == [21574,21566] and args(31900) == [21567]
+for site,spec,definition in [(0x2304a28,613182,145032),(0x1fea028,613186,145027),
+                             (0x1fe8d9c,613190,145026),(0x1fe8e8e,613190,145026)]:
+    assert ref(site,6) == spec
+    assert read('<iii',d,ptr(0xc98ec78)+12*spec) == (definition,11503,31900)
+assert slot(21567,5) == (3,144936) and slot(21567,6) == (3,144940)
+print('grup dan repositori cocok')
+
+assert field(11308,53492)[1] == 0x60 and field(22893,87418) == ('disableCache',0x161)
+assert op(0x1007bc0).op_str == 'dl, 1' and op(0x4fddac).op_str == 'byte ptr [rsi + 0x161], bl'
+assert [number(i) for i in (87358,87359,96369,96682)] == [1,2,5,3]
+for site,kind,i in [(0x1007bcf,'jmp',151679),(0x1008533,'call',151803),
+        (0x502668,'jmp',151616),(0x4fb90f,'call',169479),(0x4fb987,'call',151733),
+        (0x4fb9ee,'call',168983),(0x4fcdf5,'call',169087),(0x91cc31,'call',169085),
+        (0x91d019,'call',169088),(0x91d6d6,'call',169459)]:
+    jump(site,kind,http,i)
+ops = list(md.disasm(pe.get_data(0x9488ee,22),0x9488ee))
+assert [x.mnemonic for x in ops] == ['movzx','xor','lea','cmp','jne']
+assert [x.op_str for x in ops] == ['eax, byte ptr [rdi + 0x161]','eax, 1',
+                                  'eax, [rax + rax*2]','eax, 3','0x948a8d']
+assert op(0x948a8d).op_str == 'eax, eax' and op(0x4fb916).op_str == '0x4fb97a'
+assert op(0x91cb08).op_str == 'eax, [rdx - 0x12d]'
+masks = [int(op(a).op_str.split(', ')[1],16) for a in (0x91cb2f,0x91cc05)]
+assert masks == [0xc3,0x34] and all((m >> (304-301)) & 1 == 0 for m in masks)
+for a,target in [(0x91cc1a,'0x91d01e'),(0x91d602,'0x91d77b')]:
+    assert (op(a).mnemonic,op(a).op_str) == ('jne',target)
+assert [ref(a,5) for a in (0x9447b9,0x944a1e)] == [9086,10724]
+assert ref(0x9431ac,6) == 598819 and args(3459) == [31066,25050]
+assert [method(i)[9] for i in (183318,183321,183285,183288)] == [18,21,15,18]
+print('cache HTTP cocok')
+'@ | python -
+```
+
+Saya memperoleh tiga pesan `cocok` dan distribusi `global: 137`,
+`na: 59`, `asia: 49`, `tw: 3`, `kr: 1`. Saya membandingkan tujuan
+panggilan langsung, slot, beberapa instruksi, tipe dan nilai pada disk.
+Blok ini tidak menjalankan klien, menilai semua lintasan atau membaca
+nilai permintaan dari proses.

@@ -3,8 +3,9 @@
 **Keputusan desain lokal · 16 Desember 2026.** Untuk U01 saya perlu
 membedakan waktu proses Steam, teks diagnostik dari klien dan keberhasilan
 suatu permintaan. Saya sudah memiliki pembanding untuk dua jenis masukan
-pertama: jendela Steam dari tiga log, serta penanda yang dapat saya uji
-dengan baris sintetis. Belum ada pembanding transaksi jaringan.
+pertama: jendela Steam dari tiga log, serta penanda yang saya uji
+dengan baris sintetis dan kemudian dengan [log asli](#adendum--pembanding-sesi-6).
+Belum ada pembanding transaksi jaringan.
 
 ## Masukan, urutan dan keluaran
 
@@ -57,8 +58,8 @@ keluar proses utama.
 ### `klien` · penanda teks pada log yang dipilih
 
 **Diamati pada artefak** A05–A08: nama metode, scene, label galat dan
-kunci terjemahan ada di metadata. **Belum diketahui** apakah klien
-mencetaknya. Saya mencari nama terbatas terkait fase logo, negara,
+kunci terjemahan ada di metadata. Saat menetapkan kontrak saya belum
+tahu mana yang dicetak klien. Saya mencari nama terbatas terkait fase logo, negara,
 inisialisasi, unduhan dan pemeriksaan konfigurasi. Cocokkan tanpa
 membedakan kapital ASCII, dengan batas nama agar `GameMainConfig` tidak
 dianggap `GameMain`. Ganti awalan `loadLocatedCountry result(failed):`
@@ -84,3 +85,13 @@ status sukses. Asal dan waktu log harus diperiksa terpisah.
   alamat dan identitas rekaan serta baris tanpa penanda.
 - Uji lokal cukup untuk menerima alat. U01 tetap memerlukan pengamatan
   klien yang mengaitkan hasil, kegagalan dan kelanjutan pada build sama.
+
+## Adendum · pembanding sesi 6
+
+Pada [pengukuran berikutnya](../08-sesi-diagnostik.md) jumlah pasangan
+menjadi **6**, terakhir `6665–6666`. Untuk log diagnostik asli, saya
+mendapat 18 `CoInitalize` dan `250 GalatNegara`. Nomor bertambah pada
+LF saja; tiga CR tunggal tidak membuka baris baru. `ExecuteGetCountry`
+tidak cocok dengan nama utuh `GetCountry`, dan `GetAppDetails` di luar
+daftar. Saya memeriksa frame itu tersendiri. Hasil ini menambah contoh
+nyata tanpa mengubah arti status 0 atau aturan penyamaran K-02.

@@ -12,6 +12,10 @@
 - [x] Cocokkan scene, callback logo A07–A08, tipe Data A06 dan cabang A05 secara statis.
 - [x] Dokumentasikan K-02, bukti statis, koreksi dan cara mengulangnya.
 - [x] Periksa sumber alternatif U01 dan siapkan satu peluncuran diagnostik Steam.
-- [ ] Periksa hasil peluncuran diagnostik, jendela Steam dan perubahan cache tanpa menyalin log.
-- [ ] Cocokkan urutan callback dan informasi server dengan jejak startup build yang sama.
+- [x] Periksa hasil peluncuran diagnostik, jendela Steam dan perubahan cache tanpa menyalin log.
+- [x] Cocokkan galat negara, pencatatan Unity dan jalur penyimpanan terakhir dengan sesi keenam.
+- [x] Dokumentasikan sesi kelima dan keenam, jalur cache HTTP dan pembanding tersamarkan.
+- [ ] Periksa prioritas LastServer dan LastRegion saat konfigurasi global dan lokal berbeda.
+- [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.
+- [ ] Bandingkan kelanjutan startup ketika hasil informasi server tidak tersedia.
 - [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.

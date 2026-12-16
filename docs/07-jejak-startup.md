@@ -10,7 +10,8 @@ pekerjaan ke iterator unduhan bila objek `Data` kosong. Pada jalur prolog,
 tidak kosong. Pilihan `LastServer` yang tersimpan di disk belum menjawab
 apakah kedua syarat itu terpenuhi.
 
-Saya menemukan **empat sesi lengkap** di Steam. Semuanya mencatat awal
+Sebelum [peluncuran diagnostik](08-sesi-diagnostik.md), saya menemukan
+**empat sesi lengkap** di Steam. Semuanya mencatat awal
 dan akhir proses utama, tetapi tidak menunjukkan kapan `Data` terisi.
 Saya membuat [K-02](kontrak/jejak-startup.md) untuk mencari bukti
 tambahan tanpa menyalin isi log ke laporan. **U01 tetap
@@ -271,8 +272,8 @@ galat. Sebaliknya, metode yang berjalan mungkin tidak mencetak nama
 sama sekali. Proses yang selesai, waktu modifikasi, dan teks popup
 belum menghubungkan permintaan dengan pemakaian hasil.
 
-Langkah berikutnya adalah [satu peluncuran diagnostik](progres.md#peluncuran-diagnostik)
-dengan build yang sama. Saya akan mencocokkan jendela Steam, penanda,
-keadaan cache dan layar terakhir. Bahkan bila lobi tercapai, saya masih
-memerlukan pembanding ketika hasil tidak tersedia untuk menentukan
-syarat wajib. [Arisu](03-arsitektur.md) tetap bersyarat.
+**Sesudah pengukuran ini** pengguna menjalankan [peluncuran diagnostik](progres.md#peluncuran-diagnostik).
+Saya mempertahankan empat sesi di atas sebagai acuan sebelum percobaan.
+[Bab 08](08-sesi-diagnostik.md) mencocokkan dua sesi tambahan, log klien,
+keadaan cache dan layar terakhir. Saya masih memerlukan pembanding ketika
+informasi server tidak tersedia. [Arisu](03-arsitektur.md) tetap bersyarat.

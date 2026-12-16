@@ -1,5 +1,80 @@
 # Progres Kei
 
+## 16 Desember 2026 · peluncuran 22:11, sesudah `0bab9b0`
+
+**Peluncuran diagnostik selesai. U01 masih terbuka.** [Bab 08](08-sesi-diagnostik.md)
+mengikat bukti B10–B13, A13–A17 dan T04. Pengguna mencapai lobi dengan cache
+dipertahankan, keluar lewat cara biasa dan memulihkan opsi Steam. Saya
+mencocokkan App ID `3557620`, build dan target `27374523`, manifest
+`3683023932222267880`, 19/19 hash serta B06. Dari enam sesi sesudah
+pembaruan, hanya yang terakhir di antara dua sesi baru memakai opsi
+yang diminta (`gameprocess_log.txt:9406`, `22:10:56–22:12:11` UTC+7).
+Saya mempertahankan empat sesi di bab 07 sebagai pengukuran sebelumnya.
+
+`startup-01.log` berisi 77.486 byte. K-02 menghasilkan 18 label
+`CoInitalize` dan satu `GalatNegara` pada baris LF 250. Callback SDK
+mencatat `errorCode=-2`. Saya membedakan hasil itu dari `GetAppDetails`,
+keadaan `Data` dan dua laporan galat Windows pada akhir proses.
+Saya mencocokkan filter Unity, dua sumber negara, pemilihan grup dan
+jalur penulisan `LastConnectSaveData`. Nilai `asia` tidak mengidentifikasi
+negara asal. Jalur unduhan informasi server menyetel `DisableCache` pada
+`WebRequest`. Indeks `Library` di akar profil memuat nol entri saat
+diperiksa; cache katalog merupakan mekanisme lain. Lihat
+[jalur cache HTTP](02-alur-awal.md#cache-http-pada-jalur-unduhan).
+
+**Temuan yang mengubah langkah berikutnya.** Keberhasilan permintaan
+negara yang tercatat bukan syarat untuk lobi sesi 6. Cetakan `{}` pada
+`GetAppDetails` berasal dari pemformatan objek. Tidak ada urutan teramati
+dari penerima logo hingga penulisan `Data`. `LastConnectSaveData.Update`
+memiliki syarat grup, tetapi waktu penulisan profil tidak menentukan
+penulis. Keluar lewat cara biasa dan akhir proses `0xc000041d` sama-sama
+tercatat. Hubungan sebab akibat dengan galat SDK belum diketahui.
+
+**Koreksi dan verifikasi.** Tiga CR tunggal menggeser nomor bila saya
+memakai `splitlines()` pada log klien. Pemisahan LF memberi baris 250
+untuk galat dan 253 untuk callback. `ReadAllLines` gagal pada log Steam
+yang sedang dibuka; `Get-Content` dan pemeriksaan ID proses berhasil.
+Pemeriksa alamat biasa tidak menemukan 144935 dan 238006; saya memakai
+slot konkret dan spesifikasi generik. [Pembanding](lampiran.md#sesi-steam)
+untuk enam pasangan, log, profil, MDMP, dua kejadian Windows serta
+[instruksi](lampiran.md#pembanding-sesi-keenam) cocok. Zig 0.17.1:
+`build test` Debug dan ReleaseSafe serta `build -Doptimize=ReleaseSafe`
+masing-masing 5/5 langkah, dengan cache. K-02 berhasil pada dua log
+asli. Saya mencocokkan 17 ID bukti dan tiga ID pertanyaan dengan tujuh
+ekspor [REA](temuan.md#rea). Dua rekaman SQLite dalam `u01-cache.json`
+memiliki ID yang sama dengan ekspor sebelumnya.
+
+Pada revisi bab 08, 215 tautan lokal, 28 blok PowerShell dan 14
+contoh Python lulus pemeriksaan struktur atau sintaks. Tiga bab lama
+memakai judul berbeda untuk bagian 4. Setelah saya selaraskan dengan
+`PROMPT.md`, kedelapan bab memiliki ketujuh bagian yang diminta.
+
+**Batas pencarian.** Saya tidak menemukan sembilan teks kelanjutan
+dalam log diagnostik, 11 teks pilihan pada 156 berkas di akar profil,
+log terpisah `toy-*-log.txt` di lokasi yang diperiksa atau rekaman
+transaksi terkait. Prefetch menolak akses. Kanal Kernel-File, DNS-Client
+dan WinINet tidak aktif; kanal Sysmon dan WinHttp yang dicari tidak
+ditemukan. REA tidak membaca dump Windows; pembanding lokal hanya
+memeriksa struktur dan identitas [akhir proses](lampiran.md#akhir-proses).
+
+### Titik lanjut sesudah sesi 6
+
+1. Periksa kembali build dan hash. Pertahankan `startup-01.log` sebagai
+   pembanding B11. Jangan mengulangi peluncuran yang sama hanya untuk
+   mencari penanda yang tidak dicetak. Pengguna sudah memulihkan opsi.
+2. Jika tersedia diagnostik baru pada build yang cocok, cari keadaan
+   `Data` sebelum `InitGameData` memutuskan mengunduh. Bila kosong, ikuti
+   permintaan yang sama dari `DisableCache` aktual sampai status, sumber
+   teks, pengisian `Data` dan pemeriksaan grup. Jika sudah terisi,
+   cari penulis sebelumnya. Bedakan pemeriksaan prolog dari login dan
+   jalur `Co_Logout`.
+3. Bandingkan dengan sesi ketika hasil informasi server tidak tersedia,
+   dengan kondisi cache diketahui. Catat perbedaan pertama hingga layar
+   berikutnya. Bukti ini belum ada; popup tunggal dan waktu modifikasi
+   tidak memisahkan cabang. Belum ada kontrak jaringan yang memenuhi
+   syarat. [Arisu](03-arsitektur.md) tetap bersyarat karena keterbatasan
+   log belum membuktikan kendala integrasi.
+
 ## 16 Desember 2026 · K-02 dan batas pengamatan U01
 
 **U01 masih terbuka.** Saya memeriksa ulang build `27374523`, manifest
@@ -50,7 +125,7 @@ adalah petunjuk statis. Saya belum mengetahui penyebab log tidak tersedia.
 
 ### Peluncuran diagnostik
 
-**Belum diuji pada game.** Saya memerlukan satu pengamatan pengguna di
+**Riwayat instruksi, sudah dilakukan.** Saya memerlukan satu pengamatan pengguna di
 Steam karena waktu proses tidak menunjukkan layar terakhir atau urutan
 callback. Nama log berikut tersedia ketika saya periksa dan diabaikan
 Git melalui `.gitignore:1`. Direktori induk sudah ada di mesin ini.
@@ -74,7 +149,7 @@ Git melalui `.gitignore:1`. Direktori induk sudah ada di mesin ini.
    Saya akan memeriksa sendiri keberadaan dan ukuran berkas. Tidak perlu
    mengirim log, tangkapan layar, alamat atau data akun.
 
-### Tindakan berikutnya untuk agen
+### Pemeriksaan sesudah peluncuran (riwayat)
 
 1. Periksa `git status`, lalu [build dan hash](01-identifikasi-klien.md).
    Jika berbeda, buka catatan build baru sebelum menggunakan RVA lama.

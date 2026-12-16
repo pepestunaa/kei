@@ -11,6 +11,12 @@ konsumen konkret: **pemilihan video logo lokal**. Jalur galat SDK pun
 dapat mengisi objek hasil. Belum terbukti bahwa startup memerlukan
 balasan negara yang sukses dari jaringan.
 
+**Pembaruan:** [sesi 6](08-sesi-diagnostik.md) memperlihatkan konstruktor
+permintaan, `ExecuteGetCountry` dan callback SDK dengan `errorCode=-2`
+sebelum pengguna mencapai lobi. A14 membedakan pesan ini dari rincian
+aplikasi Steam. A15 membedakan `CachedLocatedCountry` dari negara yang
+diteruskan ke `StartLogin`. Hasil pemilihan video belum tercatat.
+
 ## 2. Kondisi awal
 
 Saya melanjutkan catatan `77d5c2c` untuk build `27374523`. Saya memakai
@@ -77,7 +83,7 @@ pembentuk objek, dan panggilan langsung setelah pemilihan platform.
   Konstruktor permintaan merujuk pembentuk alamat dasar dan header
   (`0xa789205`, `0xa789241`). Ini bukti pembentukan, bukan pengiriman.
 
-## 4. Dari bukti ke keputusan
+## 4. Dari bukti ke kode
 
 ### A08 · Ikuti nilai `country` sampai video
 
@@ -240,8 +246,8 @@ Pemeriksaan menguji tujuan instruksi, bukan eksekusinya.
 
 ## 7. Batas kesimpulan
 
-Urutan aktual callback, asal kode galat pada satu sesi, format di
-jaringan dan perilaku tanpa koneksi belum diketahui. Bukti berikut
-yang paling informatif adalah urutan waktu terikat build yang memperlihatkan
-apakah jalur locale dapat melanjutkan startup sebelum `InitGameData`.
-Tanpa itu, meniru keberhasilan `GetCountry` tidak memiliki pembanding.
+Sampai tahap statis ini saya belum memiliki urutan callback. Setelah
+[pengamatan berikutnya](08-sesi-diagnostik.md), batasnya bergeser ke
+bagian **sesudah** log galat SDK: hasil akhir, penerima logo dan transisi
+ke `InitGameData` belum terlihat dalam satu jejak. Asal galat, format di
+jaringan dan perilaku tanpa koneksi juga belum diketahui.

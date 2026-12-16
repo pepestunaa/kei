@@ -59,7 +59,7 @@ Untuk Blue Archive, garis putus-putus berarti hipotesis. Alat katalog
 membaca dua pasangan katalog serta berkas tabel, tanpa membuka profil.
 `kei-jejak` hanya membaca berkas yang disebut saat dipanggil.
 
-## 4. Dari bukti ke rancangan
+## 4. Dari bukti ke kode
 
 **Perbedaan penting.** Kesamaan Unity/IL2CPP tidak menentukan jumlah
 layanan, cara memilih tujuan koneksi, format data, identitas akun atau
@@ -95,6 +95,23 @@ Jika jejak baru memperlihatkan perbedaan, saya akan menentukan titik
 pertama: pilihan konfigurasi, bentuk hasil, atau pemakaian oleh klien.
 Hanya kebutuhan khusus sisi klien yang tersisa sesudah evaluasi itu
 yang menjadi calon kontrak Arisu.
+
+### Evaluasi setelah sesi 6
+
+**Keputusan desain lokal · build `27374523`.** Saya mempertahankan
+K-02 sebagai pembaca luring. Opsi Steam menghasilkan [log yang dapat
+diperiksa](08-sesi-diagnostik.md). Filter Unity dapat membatasi isinya,
+tetapi tidak menunjukkan kegagalan integrasi dengan layanan lokal.
+Ketiadaan pesan `ServerInfo` belum memberi spesifikasi kerja untuk Arisu.
+
+Saya juga tidak memindahkan pemetaan negara atau pemilihan grup ke Kei.
+Ada dua masukan negara di sisi klien. `GetAppDetails` milik SDK dan
+pengambilan `ServerInfoData` memiliki pemeriksaan hasil yang berbeda.
+[Flag cache BestHTTP](02-alur-awal.md#cache-http-pada-jalur-unduhan)
+milik permintaan tertentu; keberadaannya tidak menetapkan isi balasan,
+keadaan cache katalog atau kebutuhan komponen klien. Saya akan meninjau
+kembali Arisu bila ada transaksi pembanding dan perbedaan pertama dapat
+dilokalisasi ke konfigurasi atau perilaku klien.
 
 ### Keputusan desain lokal jika integrasi kelak diperlukan
 

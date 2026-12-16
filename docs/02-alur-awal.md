@@ -17,6 +17,11 @@ isi `DefaultConnectionGroup`. Itu dua syarat berbeda. [Bab 06](06-pemicu-dan-reg
 menghubungkan hasil negara dengan video lokal dan `Persistent.GameStart`
 dengan pemanggilan `InitApp`.
 
+**Pembaruan sesi 6:** [bab 08](08-sesi-diagnostik.md) mengonfirmasi
+galat SDK negara pada sesi yang mencapai lobi. Saya juga menelusuri
+[cache HTTP](#cache-http-pada-jalur-unduhan) pada jalur unduhan.
+Log tersebut belum memperlihatkan kapan `Data` tersedia.
+
 ## 2. Kondisi awal
 
 Saya memakai hasil [identifikasi](01-identifikasi-klien.md) build
@@ -103,7 +108,7 @@ Korelasi format dan nilai dibuktikan di [K-01](kontrak/katalog-lokal.md).
 Belum ada rantai pemanggil lengkap yang menetapkan kapan jalur ini
 dijalankan relatif terhadap pengambilan informasi server.
 
-## 4. Dari bukti ke keputusan
+## 4. Dari bukti ke kode
 
 ### A05 · Ikuti satu perubahan keadaan: `0 → 1 → periksa kembali`
 
@@ -214,6 +219,51 @@ Slot 12 tipe 11308 menunjuk `Dispose` (71887). Jalur pembersihan
 `0xde2218` mengosongkan **request iterator**, bukan `Data` pengelola.
 Belum semua perpindahan lewat pengecualian dan pemanggilan virtual teruji.
 
+### Cache HTTP pada jalur unduhan
+
+**A17 · Diamati pada artefak.** Apakah katalog di disk bisa menjelaskan
+hasil dari `get_DownloadText`? Saya memisahkan tiga keadaan: objek `Data`
+dalam memori, katalog aset di profil dan cache respons milik pustaka
+BestHTTP. Saya mengikuti satu nilai, **`DisableCache=1`**, dari pembentuk
+permintaan sampai pemeriksaan cache.
+
+| Langkah | Jejak instruksi dan akibat |
+|---|---|
+| Temukan objek | Dalam `Http2DownloadMessage.Init` (71877), dua cabang konstruktor di `0x1007b18` dan `0x1007b83` bertemu di `0x1007b88`. `0x1007b8c` menyimpan `HTTPRequest` sebagai `WebRequest` (field 53492, `+0x60`). |
+| Atur flag sesudah konstruktor | Sesudah `AddHeader`, `0x1007bb7` membaca `WebRequest` lagi. `0x1007bc0` memberi 1 dan `0x1007bcf` melompat ke `HTTPRequest.set_DisableCache` (151679). Bila keadaan `+0xe4` bukan `Processing=2`, `0x4fddac` menulis byte itu ke field 87418 `disableCache`, `+0x161`. Keadaan 2 menuju `NotSupportedException`. Nilai awal dari konstruktor saja tidak cukup. |
+| Temukan pembaca | `<Send>d__24.MoveNext` membaca `+0x60` di `0x1008522` dan memanggil `HTTPRequest.Send` di `0x1008533`. `0x502668` meneruskan ke `HTTPManager.SendRequest` (151616), yang memiliki jalur ke `HTTPCacheService.IsCachedEntityExpiresInTheFuture` di `0x4fb90f`. |
+| Periksa cache yang masih berlaku | Bila pemeriksaan dukungan cache lolos, `0x9488ee–0x9488fe` menghitung `3 × (disableCache XOR 1)`. Untuk 1, hasilnya 0, berbeda dari 3. `0x948a8d` mengembalikan salah sebelum pencarian entri. Untuk 0, pemeriksaan dapat berlanjut; belum berarti ada entri. |
+| Ikuti hasil salah | `0x4fb916 → 0x4fb97a`, lalu keadaan `Queued=1` di `0x4fb987` dan antrean peristiwa `Resend=5` di `0x4fb9af`, `0x4fb9ee`. Nama peristiwa ini tidak menghitung percobaan sebelumnya. Cabang lain merujuk callback 151623 yang dapat memanggil `TryLoadAllFromCache` di `0x4fcdf5`. |
+
+Saya menguji dua kemungkinan lain dalam pustaka. `ConnectionHelper.HandleResponse`
+membaca `Response.StatusCode` di `0x91cb05`. Untuk 304, indeksnya
+`304 − 301 = 3`. Bit 3 pada **kedua** masker `0xc3` dan `0x34` nol.
+Jalur ini mencapai `0x91cc13`. Bila `disableCache` masih 1, percabangan
+di `0x91cc1a` melewati `LoadFromCache` di `0x91cc31`. Jadi penerimaan
+status 304 oleh `get_IsSuccess` tidak menjamin adanya teks yang dapat
+dipakai. Secara terpisah, di `TryStoreInCache` (`0x91d5fb–0x91d602`),
+flag yang sama dapat melewati `Store` di `0x91d6d6`.
+
+**Pembanding disk.** `SetupCacheFolder` menggabungkan hasil
+`GetRootCacheFolder` dengan literal 9086 `HTTPCache` dan 10724 `Library`
+(`0x9447c6`, `0x944a2b`). Ada jalur ke `persistentDataPath` di
+`0x4fc623`. `SaveLibrary` menulis versi, `NextNameIDX` dan jumlah entri
+kamus. `LoadLibrary` membaca versi, membaca indeks bila versi ≥ 2, lalu
+membandingkan penghitung dengan jumlah entri di `0x945de3`. Untuk berkas
+`Library` di akar [profil sesi 6](lampiran.md#profil-sesi-keenam), versi 3
+dan jumlah 0 sesuai dengan panjang 16 byte. Itu satu keadaan **sesudah**
+sesi. Saya tidak menganggap semua berkas bernama `Library` sebagai cache ini.
+
+**Batas pencarian asal `Data`.** Saya mencocokkan rujukan tipe langsung
+9760 dan 9765 pada field, parameter dan nilai kembali di metadata.
+Saya menemukan tiga field (43136, 43138, 43143) serta empat metode
+(60475, 60477, 60486, 60488). Konstruktor 60478 dan 60484 menyiapkan
+string `+0x10`; saya tidak melihat keduanya memulihkan `Data` dari
+`LastServer`. Pencarian ini tidak mencakup semua instansiasi generik,
+refleksi, penulisan langsung atau perubahan sesudah inisialisasi.
+Saya belum mengamati nilai flag, status, cache perantara lain, atau
+asal teks pada satu eksekusi. Lihat [pemeriksa A17](lampiran.md#pembanding-sesi-keenam).
+
 ### Pemeriksaan sebelum masuk
 
 `UIPatchDownload.OnOpened` menguji `_isFirstInstall` di `0xe3f50c`.
@@ -251,7 +301,8 @@ sequenceDiagram
     participant S as Layanan belum dipastikan
     L->>U: UnityMain (A01)
     U->>P: Daftar callback negara (A02)
-    P-->>U: Hasil SDK atau locale, waktu belum diketahui
+    Note over P: Sesi 6 mencatat galat SDK -2 (B11)
+    P-->>U: Hasil akhir untuk logo belum diketahui
     U->>U: Pilih video logo dari string negara
     Note over U: Urutan aktual antar-scene belum lengkap
     U->>U: Persistent.GameStart memanggil InitApp (A07)
@@ -261,6 +312,7 @@ sequenceDiagram
     U->>U: InitApp menulis isInitOnlyServerData = 0
     alt Data kosong dan jalur unduhan dipilih
         U->>U: Simpan iterator unduhan dan state 1
+        U->>U: Init menyetel DisableCache pada permintaan (A17)
         U-->>S: Kandidat GET, tujuan aktual belum diketahui
         S-->>U: Hasil aktual belum diketahui
         U->>U: Jalur pembaca teks atau galat, periksa lagi Data
@@ -325,6 +377,9 @@ saya juga menemukan panggilan unduhan di `0x230daed` pada iterator
    `Player-prev.log` di direktori profil bab 01. Di mesin ini keduanya
    `False`. Saya tidak menempatkan hasil tes pemeriksa Zig dalam kategori
    runtime game.
+6. Untuk A17, ulangi [pembanding sesi keenam](lampiran.md#pembanding-sesi-keenam).
+   Hasil `cache HTTP cocok` membandingkan instruksi di disk. Periksa
+   jumlah entri di [profil](lampiran.md#profil-sesi-keenam) secara terpisah.
 
 ## 7. Batas kesimpulan
 
