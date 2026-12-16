@@ -1,7 +1,9 @@
 - [x] Baca PROMPT.md, identifikasi manifest Steam, siapkan Git dan pedoman Kei.
 - [x] Cocokkan 19 artefak dengan depot, ekspor bukti REA dan tandai batas Ghidra.
 - [x] Petakan cabang InitGameData, pembaca konfigurasi dan katalog lokal.
-- [ ] Dokumentasikan Astralis, Asterism, dan keputusan tentang Arisu.
+- [x] Dokumentasikan Astralis, Asterism, dan keputusan tentang Arisu.
 - [x] Pasang Zig 0.17.1 lokal, verifikasi checksum dan penolakan 0.16.0.
-- [ ] Susun bab identifikasi, alur, daftar bukti dan progres.
-- [ ] Uji kontrak paling awal yang sudah mempunyai hasil pembanding.
+- [x] Susun bab identifikasi, alur, daftar bukti dan progres.
+- [x] Uji K-01 pada data sintetis dan katalog instalasi asli.
+- [ ] Telusuri asal informasi server dan callback negara; cocokkan dengan jejak startup build yang sama.
+- [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.

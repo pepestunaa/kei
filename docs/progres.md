@@ -1,5 +1,44 @@
 # Progres Kei
 
+## 16 Desember 2026 · K-01 terverifikasi
+
+**Posisi terakhir:** tahap 01 terpetakan sebagian untuk startup, tahap
+02–03 selesai untuk [pemeriksa lokal K-01](kontrak/katalog-lokal.md).
+Belum ada kontrak jaringan yang lolos syarat implementasi. Baca
+[indeks buku](README.md), [bukti per build](temuan.md) dan
+[roadmap](roadmap.md).
+
+- `666e666`, `cc136c4`, `4e822ab`: isolasi bukti, pedoman awal, lalu
+  pembaruan konteks Astralis/Asterism dan nama **Arisu**. Hasil analisis
+  sebelumnya tetap berlaku. [Keputusan](03-arsitektur.md): tidak perlu
+  integrasi klien untuk K-01; kebutuhan untuk alur server belum terbukti.
+- `ccf6aa4`: Zig 0.17.1 lokal terpasang; PATH identik dan Zig default
+  0.16.0. [Cara mengulang](04-toolchain.md).
+- `de488af` → `84a753f`: kontrak mendahului kode. Format berhasil,
+  6/6 tes lulus, build ReleaseSafe 3/3. [Eksekusi](05-pemeriksa-katalog.md)
+  pada instalasi menemukan 6.465 tabel, 75.966 entri media, 6.461 ZIP
+  dan empat CRC cocok. Uji negatif pada data sementara memberi status
+  yang diharapkan. Hasil ini hanya berlaku untuk alat Kei.
+- Bukti REA diekspor, target ditutup. Pemeriksaan depot, enam panggilan
+  native dan pembanding katalog di [lampiran](lampiran.md) cocok.
+
+### Tindakan berikutnya untuk agen
+
+1. Baca `PROMPT.md`, pastikan `git status` dan ulangi [verifikasi
+   identitas](01-identifikasi-klien.md). Jangan pakai ulang RVA bila
+   identitas berbeda.
+2. Lanjutkan [A02 dan A05](02-alur-awal.md): identifikasi pemanggil
+   awal `InitApp`, sumber callback negara dan asal slot yang diperiksa
+   `InitGameData`. Dahulukan pembandingan dengan jejak lokal berlabel
+   build, jika tersedia. Dua log standar Unity tidak ditemukan pada
+   pemeriksaan awal. Ketiadaan log tidak membuktikan tidak ada lalu lintas.
+3. U01 tetap terbuka: perlu bukti yang menghubungkan satu permintaan,
+   hasil sukses/gagal tersamarkan, kondisi cache dan kelanjutan startup.
+   Tetapkan kapan hasil wajib dan apa yang dibaca sebelum menyusun
+   kontrak server. Jangan mengasumsikan HTTP/JSON atau rute Astralis.
+4. Evaluasi ulang Arisu hanya jika ada kebutuhan yang tersisa di sisi
+   klien. Simpan data mentah di `.opencode/evidence/`, bukan di Git.
+
 ## 16 Desember 2026 · sebelum implementasi K-01
 
 Zig 0.17.1 lokal terverifikasi (`ccf6aa4`). Pengamatan statis
