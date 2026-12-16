@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 16 Desember 2026 · sebelum implementasi K-01
+
+Zig 0.17.1 lokal terverifikasi (`ccf6aa4`). Pengamatan statis
+`InitGameData` memperlihatkan cabang yang mengembalikan iterator
+`DownloadServerInfoDataHttp2` dan cabang yang memilih konfigurasi lokal.
+Belum ada contoh transaksi berlabel build. Saya menetapkan
+[kontrak K-01](kontrak/katalog-lokal.md) dari pembanding lokal: 6.465
+entri tabel, 75.966 entri media dan empat CRC basis data. Sasaran pertama
+adalah memeriksa angka ini secara independen di Zig.
+
 ## 16 Desember 2026 · pemeriksaan awal
 
 Saya mencocokkan App ID `3557620`, build `27374523` dan 19 berkas dengan
