@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 16 Desember 2026 · lanjutan U01 dari `31c6d42`
+
+Saya mencocokkan lagi App ID `3557620`, build dan `TargetBuildID`
+`27374523`, manifest `3683023932222267880` serta 19/19 SHA-256 acuan.
+Saya melanjutkan dari A05–A08 dengan dua pertanyaan: apa isi slot yang
+diuji `InitGameData`, dan jejak sesi mana yang dapat membedakan waktu
+registrasi callback negara dari pemakaian hasilnya? [Pedoman kerja](../AGENTS.md)
+kini mewajibkan pemeriksaan sumber alternatif, pekerjaan independen
+dan lima rincian bila diperlukan bantuan pengguna.
+
 ## 16 Desember 2026 · pembaruan alur startup
 
 Setelah `77d5c2c`, saya menemukan pemanggil `InitApp` yaitu

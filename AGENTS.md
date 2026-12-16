@@ -1,13 +1,27 @@
 # Kei — aturan kerja proyek
 
 `PROMPT.md` adalah pedoman utama. Baca seluruhnya pada awal sesi, lalu
-`.opencode/todos.md`, `docs/progres.md` dan `docs/temuan.md` jika ada.
+`AGENTS.md`, `.opencode/todos.md`, `docs/progres.md`, `docs/temuan.md`
+dan `docs/roadmap.md` jika ada.
 Periksa status Git dan cocokkan build **serta hash artefak** sebelum
 menggunakan hasil lama. Pertahankan catatan koreksi lintas build.
 
 - Kerjakan mandiri sampai batas bukti dan alat. Tanyakan hanya penghambat
   nyata setelah memeriksa sumber lokal. Jangan menunggu latihan atau
   persetujuan untuk langkah rutin. Perbarui progres sepanjang pekerjaan.
+- Lanjutkan dari bukti dan revisi terakhir. Ulangi pekerjaan terverifikasi
+  hanya untuk memeriksa identitas, perubahan, kegagalan atau pertentangan
+  baru. Jika satu jalur buntu, periksa sumber bukti lain dan tuntaskan
+  pekerjaan independen yang masih memungkinkan. Catat batas pencarian,
+  percobaan gagal, hasil uji, keputusan, dan titik lanjut di `docs/progres.md`
+  serta bab terkait. Biarkan tugas yang masih menunggu bukti tetap terbuka.
+- Jika perlu bantuan pengguna, tulis di progres dan sampaikan di chat:
+  (1) tindakan konkret dan urutannya, (2) mengapa perlu dilakukan,
+  (3) informasi minimum yang dibutuhkan dalam bentuk tersamarkan,
+  (4) tanda tindakan berhasil dan apa yang dicatat jika gagal, serta
+  (5) pemeriksaan atau implementasi yang akan dikerjakan setelahnya.
+  Sediakan langkah siap pakai bila memungkinkan. Jangan minta log mentah
+  atau tindakan yang bisa dikerjakan sendiri.
 - Gunakan Windows dan PowerShell di `D:\coding\Kei`. Target awal: Blue
   Archive Steam Windows, App ID `3557620`, build `27374523`, direktori
   `D:\SteamLibrary\steamapps\common\BlueArchive`. Perlakukan instalasi,

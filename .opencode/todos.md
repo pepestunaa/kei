@@ -6,5 +6,8 @@
 - [x] Susun bab identifikasi, alur, daftar bukti dan progres.
 - [x] Uji K-01 pada data sintetis dan katalog instalasi asli.
 - [x] Temukan pemanggil InitApp dan telusuri cabang SDK GetCountry serta locale.
+- [x] Tetapkan aturan mencari bukti alternatif dan lima rincian saat perlu bantuan pengguna.
+- [ ] Verifikasi sumber slot A06 dan syarat kelanjutan A05 serta jalur logo A07–A08.
+- [ ] Periksa jejak sesi Steam, cache dan log diagnostik yang tersedia untuk U01.
 - [ ] Cocokkan urutan callback dan informasi server dengan jejak startup build yang sama.
 - [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.
