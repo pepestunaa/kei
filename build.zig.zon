@@ -1,0 +1,7 @@
+.{
+    .name = .kei,
+    .version = "0.0.1",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0x9727bbcdec001672,
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+}
