@@ -1,0 +1,8 @@
+/.opencode/evidence/
+/.opencode/tmp/
+/.tools/
+/.zig-cache/
+/zig-cache/
+/zig-out/
+/.codebase-memory/
+/graphify-out/

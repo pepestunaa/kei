@@ -1,0 +1,5 @@
+- [x] Baca PROMPT.md, identifikasi manifest Steam, siapkan Git dan pedoman Kei.
+- [ ] Cocokkan artefak utama dengan depot dan telusuri alur awal melalui REA.
+- [ ] Siapkan dan verifikasi Zig 0.17.1 lokal untuk Kei.
+- [ ] Susun bab identifikasi, alur, daftar bukti dan progres.
+- [ ] Uji kontrak paling awal yang sudah mempunyai hasil pembanding.
