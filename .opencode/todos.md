@@ -15,7 +15,7 @@
 - [x] Periksa hasil peluncuran diagnostik, jendela Steam dan perubahan cache tanpa menyalin log.
 - [x] Cocokkan galat negara, pencatatan Unity dan jalur penyimpanan terakhir dengan sesi keenam.
 - [x] Dokumentasikan sesi kelima dan keenam, jalur cache HTTP dan pembanding tersamarkan.
-- [ ] Periksa prioritas LastServer dan LastRegion saat konfigurasi global dan lokal berbeda.
+- [x] Periksa prioritas LastServer dan LastRegion saat konfigurasi global dan lokal berbeda.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.
 - [ ] Bandingkan kelanjutan startup ketika hasil informasi server tidak tersedia.
 - [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.

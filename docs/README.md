@@ -2,10 +2,11 @@
 
 Saya memulai dari pertanyaan: **data apa yang sudah dimiliki klien,
 dan kapan ia harus menunggu pihak lain?** Klien memiliki jalur pembacaan
-konfigurasi, katalog dan video lokal. Ketika `Data` kosong, ada jalur
-yang menunggu pengambilan informasi server. Pada sesi keenam SDK
-mencatat galat negara dan pengguna mencapai lobi. Saya belum melihat
-kapan `Data` terisi atau balasan mana yang wajib.
+konfigurasi, katalog dan video lokal. Bila kedua konfigurasi berhasil
+dimuat, nilai lokal menggantikan nilai global untuk kunci yang sama.
+Ketika `Data` kosong, ada jalur yang menunggu pengambilan informasi
+server. Pada sesi keenam SDK mencatat galat negara dan pengguna mencapai
+lobi. Saya belum melihat kapan `Data` terisi atau balasan mana yang wajib.
 
 | Urutan | Bab | Yang dapat diulang |
 |---|---|---|
@@ -19,6 +20,7 @@ kapan `Data` terisi atau balasan mana yang wajib.
 | K-02 | [Kontrak jejak startup](kontrak/jejak-startup.md) | Tentukan batas sesi, aturan penyamaran dan kasus penolakan. |
 | 07 | [Empat sesi Steam dan titik tunggu startup](07-jejak-startup.md) | Cocokkan proses, waktu cache dan keluaran `kei-jejak`; uji 13 kasus dari baris perintah. |
 | 08 | [Galat negara dalam sesi yang mencapai lobi](08-sesi-diagnostik.md) | Bedakan sesi 5 dan 6, dua callback SDK, sumber region, kemungkinan penulis profil dan galat akhir proses. |
+| 09 | [Prioritas konfigurasi saat startup](09-konfigurasi-startup.md) | Ikuti `LastServer` dari dua berkas ke memori, periksa cabang nilai bawaan dan bedakan waktu baca dari waktu simpan. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

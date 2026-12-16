@@ -800,8 +800,9 @@ berdasarkan nama atau ukuran saja.
 
 ## Pembanding sesi keenam
 
-Untuk menguji [A13–A16](08-sesi-diagnostik.md) dan
-[A17](02-alur-awal.md#cache-http-pada-jalur-unduhan) saya mengulangi
+Untuk menguji [A13–A16](08-sesi-diagnostik.md),
+[A17](02-alur-awal.md#cache-http-pada-jalur-unduhan) dan
+[A18–A19](09-konfigurasi-startup.md) saya mengulangi
 [pemetaan token metode](#panggilan). Saya memakai tabel modul
 berikut di `GameAssembly.dll`. Kedua kolom alamat di sini adalah
 **offset berkas**. Di dalam blok, `op` dan `jump` memakai **RVA**.
@@ -900,6 +901,13 @@ assert op(0xad97e90).op_str == 'dword ptr [rcx + 0x1c], edx'
 assert op(0xad9810f).op_str == 'eax, 4' and op(0xad98112).op_str == '0xad98148'
 assert [number(i) for i in (130347,130348,124834,111689)] == [3,4,200,1]
 jump(0xa707efc,'call',core,222519)
+jump(0xe16273,'call',ba,71519)
+assert ref(0xff0695,3) == 71520
+jump(0xff06b5,'jmp',core,222175)
+jump(0xff06fe,'call',core,222149)
+ops = list(md.disasm(pe.get_data(0xff0703,12),0xff0703))
+assert [x.mnemonic for x in ops] == ['xor','cmp','setne','or','jne']
+assert [x.op_str for x in ops] == ['al, 1','esi, 4','cl','cl, al','0xff0760']
 assert ref(0xa9113b0,5) == 25033 and slot(29410,3) == (3,184106)
 jump(0xa9113f5,'call',toy,184336)
 jump(0xa911409,'call',toy,189667)
@@ -971,11 +979,96 @@ assert [ref(a,5) for a in (0x9447b9,0x944a1e)] == [9086,10724]
 assert ref(0x9431ac,6) == 598819 and args(3459) == [31066,25050]
 assert [method(i)[9] for i in (183318,183321,183285,183288)] == [18,21,15,18]
 print('cache HTTP cocok')
+
+ms = 0xcb2b550
+jump(0xe16201,'call',ba,19149)
+jump(0x229eb58,'call',ba,19151)
+assert field(3035,10703) == ('configs',0x10)
+assert [field(3033,i) for i in (10705,10704,10706)] == [
+    ('stringTable',0x18),('numberTable',0x10),('boolTable',0x20)]
+for site,label in [(0x229ed0f,b'GlobalConfig.json'),(0x229ed6f,b'LocalConfig.json'),
+                   (0x2eacf96,b'.json'),(0x22a12e1,b'LastServer'),(0x22a1861,b'LastRegion')]:
+    n,start = read('<II',b,h[2]+8*ref(site,5))
+    assert b[h[4]+start:h[4]+start+n] == label
+for site in (0x229ed29,0x229ed8b):
+    jump(site,'call',ms,183022)
+assert args(36181) == [3033] and name(typ(3033)[0]) == 'GameConfigData'
+for site in (0x229ed32,0x229eda6,0x229f5ed):
+    assert ref(site,6) == 630233
+assert read('<iii',d,ptr(0xc98ec78)+12*630233) == (20145,-1,36181)
+assert all(op(s).op_str == '0x2eacf20' for s in (0x229ed3c,0x229edb0,0x229f5f7))
+jump(0x2eacfb1,'call',ba,20138)
+jump(0x22e009d,'jmp',ms,183030)
+for site,kind,dest in [(0x229ed92,'je',0x229f60e),(0x229eda0,'je',0x229f5ed),
+        (0x229edb8,'je',0x229ee0c),(0x229f5eb,'jne',0x229f60e),(0x229eb5f,'je',0x229eb67)]:
+    assert (op(site).mnemonic,op(site).op_str) == (kind,hex(dest))
+assert all((op(s).mnemonic,op(s).op_str) == ('xor','esi, esi') for s in (0x229ed76,0x229ee0c))
+assert op(0x229f55b).op_str == 'dword ptr [rbp + 0x18], 0x10'
+assert op(0x229f5e4).op_str == op(0x229f60b).op_str == 'sil, 1'
+assert op(0x229ed45).op_str == op(0x229f600).op_str == 'qword ptr [rcx], rax'
+assert op(0x229edba).op_str == 'qword ptr [rbp - 8], rax'
+
+def generic(i):
+    # Untuk tipe generik, penunjuk pertama membawa kelas dan daftar argumen.
+    p = ptr(ptr(0xc98ec68)+8*i)
+    assert (read('<I',d,p+8)[0] >> 16) & 255 == 0x15
+    cls = ptr(p)
+    a = ptr(cls+8)
+    return read('<Q',d,ptr(cls))[0], [read('<Q',d,ptr(ptr(a+8)+8*k))[0]
+                                     for k in range(read('<Q',d,a)[0])]
+assert generic(read('<I',b,h[24]+12*10705+4)[0]) == (31496,[25246,25246])
+for src,dst,at,iface,value,site in [
+        (0x229edbe,0x229ef5c,0x18,0x229ef69,25246,0x229efcf),
+        (0x229f068,0x229f20c,0x10,0x229f219,25363,0x229f27f),
+        (0x229f318,0x229f4cc,0x20,0x229f4d9,25297,0x229f543)]:
+    assert op(src).op_str == f'rsi, qword ptr [rax + {at:#x}]'
+    assert op(dst).op_str == f'r15, qword ptr [r15 + {at:#x}]'
+    assert generic(ref(iface,1)) == (26715,[25246,value])
+    assert op(site).mnemonic == 'call' and op(site).op_str == 'qword ptr [rax]'
+assert [op(s).op_str for s in (0x229efa2,0x229f252,0x229f512)] == ['r8w, 1']*3
+assert [op(s).op_str for s in (0x229efc6,0x229efc9,0x229efcc)] == ['rcx, r15','rdx, rbx','r8, r14']
+assert ref(0x22a0e2a,1) == 16533 and op(0x22a0e62).op_str == 'r8w, 7'
+assert field(25246,97605) == ('Empty',0)
+assert ref(0x229f97c,1) == ref(0x22a01fc,1) == typ(25246)[2]
+assert [ref(s,5) for s in (0x229f98d,0x22a020d)] == [10639,10638]
+assert [ref(s,1) for s in (0x229f9bd,0x22a023d,0x22a122e,0x22a17ae)] == [16533]*4
+t = typ(31496)
+offsets = dict(read('<ii',b,h[38]+8*(t[15]+j)) for j in range(t[23]))
+assert generic(16454)[0] == 26715 and offsets[16454] == 4
+for i,index,definition in [(182042,1,213514),(182048,7,213530)]:
+    assert method(i)[1] == 26715 and method(i)[9] == index
+    assert slot(31496,4+index) == (3,definition)
+    assert name(method(i)[0]) == name(method(definition)[0])
+for site,i in [(0x22a1318,19160),(0x22a1898,19160),(0xe16be1,19165),
+        (0x230c8ba,19165),(0x229eb6a,19158),(0x22a04d8,19158),
+        (0x2300e7f,19168),(0x2300f0b,19166),(0x2300f84,19172),
+        (0x2300ffd,19150),(0x2301077,19165),(0x230116b,19171)]:
+    jump(site,'call',ba,i)
+jump(0x2300e8d,'call',ms,170186)
+assert op(0x2300e94).mnemonic == 'je' and op(0x2300e94).op_str == '0x23011e6'
+for site in (0x229eb72,0x22a04e0):
+    jump(site,'call',ba,19153)
+for site in (0xe1494b,0x23011e1,0x253474a,0x2824d3b,0x282dfbf):
+    jump(site,'call',ba,19152)
+for site in (0x229eb7f,0x22a04ed):
+    jump(site,'jmp',ba,19152)
+assert ref(0x22a04b7,6) == ref(0x22a03f7,6) == 630238
+assert read('<iii',d,ptr(0xc98ec78)+12*630238) == (20142,-1,36181)
+jump(0x2ead38f,'jmp',ba,20136)
+jump(0x22e0063,'jmp',ms,183032)
+print('prioritas konfigurasi cocok')
 '@ | python -
 ```
 
-Saya memperoleh tiga pesan `cocok` dan distribusi `global: 137`,
-`na: 59`, `asia: 49`, `tw: 3`, `kr: 1`. Saya membandingkan tujuan
-panggilan langsung, slot, beberapa instruksi, tipe dan nilai pada disk.
+Saya memperoleh empat pesan `cocok` dan distribusi `global: 137`,
+`na: 59`, `asia: 49`, `tw: 3`, `kr: 1`. Bagian terakhir memeriksa
+dua jalur untuk hasil pembaca lokal: disimpan sementara saat ada objek
+global, atau langsung dipasang bila objek global null. Saya memeriksa
+pasangan field sumber dan tujuan serta nomor slot untuk ketiga tabel.
+Untuk `SaveLocal` dan `SaveGlobal`, blok ini menguji kembali sembilan
+titik yang ditemukan, bukan memindai ulang seluruh DLL.
+
+Saya membandingkan tujuan panggilan langsung, slot, beberapa instruksi,
+tipe dan nilai pada disk.
 Blok ini tidak menjalankan klien, menilai semua lintasan atau membaca
 nilai permintaan dari proses.

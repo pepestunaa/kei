@@ -162,6 +162,15 @@ direktori sementara game, direktori bukti dan `Logs` di sebelah tiap
 akar tersebut. Saya tidak menemukan berkas yang cocok. Nilai flag
 akhir dan lokasi lain belum diketahui.
 
+**Pemeriksaan lanjutan.** Dalam `InitApp`, setelah `LoadOrDefault`,
+`0xe16273` memanggil `KibanaLoggingConfiguration.Initialize`. Saya
+memeriksa apakah ini sumber lain untuk pesan biasa. `0xff0695` merujuk
+`HandleException` (71520) dan `0xff06b5` melompat ke pendaftar
+`Application.add_logMessageReceived`. Sesudah `get_isPlaying`, pengujian
+di `0xff0703–0xff070d` menuju akhir jika aplikasi tidak dalam keadaan
+bermain atau jenis pesan bukan `Exception=4`. Jalur ini belum memberi
+saya jejak pesan biasa untuk menutup celah sesudah baris 267.
+
 ### A14 · Ikuti `-2` dan dua hasil yang tampak kosong
 
 | Yang saya ikuti | Hubungan pesan dengan instruksi |
@@ -252,6 +261,10 @@ menjelaskan isi yang ditemukan. Pilihan terisi berbeda dari hasil
 pengosongan saja. Waktu modifikasi tetap tidak membuktikan panggilan
 `AccountAuthStart` atau asal `Data`.
 
+[Bab 09](09-konfigurasi-startup.md) menelusuri sumber `FindLastServer`
+dan `FindLastRegion`. Penyimpanan konfigurasi ke `LocalConfig.json`
+memiliki pemanggil tersendiri, termasuk `GameMain.OnDestroy`.
+
 ## 5. Kesalahan dan koreksi
 
 - **Nomor baris bergeser tiga.** `splitlines()` menempatkan galat pada
@@ -270,6 +283,10 @@ pengosongan saja. Waktu modifikasi tetap tidak membuktikan panggilan
   spesifikasi generik dan slot tipe konkret, bukan menganggap metode
   tidak ada. Untuk fungsi pendek tanpa rentang pengecualian PE saya
   berhenti pada instruksi kembali.
+- **Pendaftaran pencatat tambahan.** Pemeriksa semula mengharapkan
+  `call` di `0xff06b5`. Setelah saya periksa kembali, tujuannya benar
+  (`0xad5c760`) tetapi instruksinya `jmp`. Saya mengoreksi jenis
+  instruksi dan menguji lagi pengaturan callback serta filter jenis 4.
 - **Bukti Windows.** `inspect_recorded_crash` REA 6.7.0 menangani
   core ELF Linux x86-64. Saya memeriksa struktur `MDMP` Windows langsung.
   `[IO.File]::ReadAllLines` ditolak saat Steam memegang log. Saya memakai

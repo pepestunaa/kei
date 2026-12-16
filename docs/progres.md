@@ -1,5 +1,39 @@
 # Progres Kei
 
+## 16 Desember 2026 · prioritas konfigurasi sesudah `d38e74e`
+
+**[Bab 09](09-konfigurasi-startup.md) · U01 masih terbuka.** Sesudah
+mencocokkan build `27374523`, 19 hash acuan, B06 dan hash B11, saya
+melanjutkan A02. `LastServer` dan `LastRegion` kosong di berkas global
+dan terisi di berkas lokal (B14). Pada jalur yang memuat kedua objek,
+klien menetapkan nilai lokal per kunci di memori. Sesudahnya `InitGameData`
+dapat mengganti `LastServer` dengan grup bawaan (A18–A19). Saya belum
+mengamati isi saat pembacaan. Pilihan yang tersimpan sesudah bermain
+belum memberi kontrak jaringan atau membuktikan kebutuhan Arisu.
+
+**Pemeriksaan dan koreksi.** Tiga rujukan pembaca tidak berarti tiga
+pembacaan berurutan. Satu rujukan hanya dipakai pada jalur alternatif
+dalam pemeriksaan ini. Saya mencocokkan tujuh titik panggilan atau
+lompatan langsung ke `SaveLocal` dan dua ke `SaveGlobal`, termasuk
+perbedaan `LoadOrDefault` dan `LoadDefault`. Waktu berkas tidak
+mengidentifikasi pemanggil. Pencatat tambahan A13 menyaring pesan biasa
+juga. Pemeriksa awal menolak `0xff06b5` karena mengharapkan `call`;
+setelah saya memeriksa tujuan dan membetulkan jenis menjadi `jmp`,
+keempat kelompok pemeriksaan instruksi lulus. Perbandingan profil memberi
+8, 5 dan 2 kunci bersama pada tabel teks, angka dan boolean. Saya
+memeriksa struktur sembilan bab, 29 blok PowerShell dan 15 contoh Python.
+
+**Titik lanjut:** ikuti langkah di bawah untuk bukti baru dari build
+yang sama. Bedakan `configs` hasil baca dari `Data` sebelum percabangan
+unduhan. Jika saat pemakaian biasa muncul kegagalan sebelum lobi,
+catat waktu lokal mulai–selesai, layar terakhir, ada tidaknya popup
+dan apakah percobaan ulang biasa mencapai lobi. Contoh tersamarkan:
+`20:10–20:12, setelah logo, popup, belum masuk lobi, cache dipertahankan`.
+Waktu dan layar membantu saya menemukan sesi pembanding di Steam,
+memeriksa build, perubahan profil serta diagnostik yang tersedia, lalu
+mencari perbedaan pertama dari sesi 6. Popup sendiri belum membuktikan
+penyebab kegagalan. Tidak perlu memicu kegagalan atau mengirim log.
+
 ## 16 Desember 2026 · peluncuran 22:11, sesudah `0bab9b0`
 
 **Peluncuran diagnostik selesai. U01 masih terbuka.** [Bab 08](08-sesi-diagnostik.md)

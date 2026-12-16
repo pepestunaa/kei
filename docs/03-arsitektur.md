@@ -113,6 +113,12 @@ keadaan cache katalog atau kebutuhan komponen klien. Saya akan meninjau
 kembali Arisu bila ada transaksi pembanding dan perbedaan pertama dapat
 dilokalisasi ke konfigurasi atau perilaku klien.
 
+Pada [pemeriksaan konfigurasi](09-konfigurasi-startup.md) saya menemukan
+bahwa `LastServer` dapat berubah sesudah berkas lokal dimuat. Kunci
+pilihan itu belum terbukti sebagai alamat layanan atau masukan untuk
+mengisi `ServerInfoData`. Saya mempertahankan keputusan di atas:
+penentuan kebutuhan Arisu masih bergantung pada transaksi pembanding.
+
 ### Keputusan desain lokal jika integrasi kelak diperlukan
 
 | Komponen | Masukan dan keluaran | Uji penerimaan |

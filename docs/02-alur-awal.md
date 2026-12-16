@@ -84,9 +84,16 @@ memiliki jalur ke `Load`, serta ke `WriteDefaultValues`, `SaveGlobal` dan
 `GlobalConfig.json` dan 10836 `LocalConfig.json` dirujuk pada `0x229ed0f`
 dan `0x229ed6f`. Masing-masing diikuti `Path.Combine` dan `File.Exists`.
 Fungsi pembantu `0x2eacf20` memuat jalur ke `UnityFileHelper.Load`, yang
-meneruskan kendali ke `File.ReadAllText` lewat `JMP` di `0x22e009d`. Ini lebih kuat daripada
-sekadar menemukan nama berkas. Saya belum menguji prioritas nilai yang
-sama di dua berkas atau kondisi tepat penulisan nilai bawaan.
+meneruskan kendali ke `File.ReadAllText` lewat `JMP` di `0x22e009d`.
+Pada pemeriksaan pertama saya belum tahu nilai mana yang dipilih jika
+kunci yang sama muncul di kedua berkas.
+
+**Pembaruan A18–A19.** [Bab 09](09-konfigurasi-startup.md) menelusuri
+`LastServer`. Pada jalur yang berhasil memuat kedua objek, tiap kunci
+lokal memperbarui tabel hasil pembacaan global di memori. Pemeriksaan
+keberadaan berkas lokal yang gagal justru mengarahkan `LoadOrDefault`
+ke penulisan nilai bawaan, meskipun objek global tersedia. Ini dua
+cabang kode; saya belum mengamati cabang yang diambil saat sesi 6.
 
 ### A03–A04 · Jalur katalog yang dapat diperiksa terpisah
 
@@ -308,6 +315,7 @@ sequenceDiagram
     U->>U: Persistent.GameStart memanggil InitApp (A07)
     U->>D: GameConfig.Load, periksa dua path
     D-->>U: Teks lokal bila tersedia
+    Note over U: Bila kedua objek dimuat, terapkan nilai lokal per kunci (A18)
     Note over U,D: Jalur katalog ada, urutan relatif belum diketahui
     U->>U: InitApp menulis isInitOnlyServerData = 0
     alt Data kosong dan jalur unduhan dipilih
