@@ -541,3 +541,102 @@ for stem in ['TableBundles/TableCatalog', 'MediaResources/MediaCatalog']:
 Hasil yang diharapkan: `3410201042 6465 4 6461 6976` dan
 `3487696740 75966 0 0 0`. Tiga nol pada baris media berarti pemeriksaan
 berkas tabel tidak berlaku pada cabang tersebut.
+
+## Sesi Steam
+
+Untuk [K-02](kontrak/jejak-startup.md) saya menguji empat pasangan
+berdasarkan **identitas proses**, terpisah dari cara Zig memasangkan
+status aplikasi. Saya tidak mencetak ID proses, argumen atau isi baris.
+Posisi ini khusus salinan log pada [bab 07](07-jejak-startup.md). Jika
+Steam sudah memindahkan atau mengganti log, cari ulang batas pembaruan
+dan pasangan proses. Jangan menggeser nomor baris dengan perkiraan.
+
+```powershell
+@'
+from pathlib import Path
+import re
+
+root = Path(r'C:\Program Files (x86)\Steam\logs')
+def lines(name):
+    return [b''] + (root/(name+'_log.txt')).read_bytes().splitlines()
+t, g, c = map(lines, ('content','gameprocess','console'))
+assert t[6533].startswith(b'[2026-12-14 22:57:02] AppID 3557620 finished update,')
+assert b'(BuildID 27374523)' in t[6533]
+def pid(row):
+    return re.search(rb'AppID 3557620 adding PID (\d+)\b',row)[1]
+def console(row, action, exe, expected):
+    assert b'Game process '+action in row and b'AppID 3557620 ' in row
+    assert exe in row and re.search(rb', ProcID (\d+)\b',row)[1] == expected
+for first,last,start,end,add,remove in [
+        (6568,6570,9323,9331,11376,11382), (6591,6592,9337,9343,11414,11419),
+        (6593,6594,9345,9351,11434,11439), (6617,6618,9364,9376,11494,11558)]:
+    assert t[first][:21] == g[start][:21] == c[add][:21]
+    assert t[last][:21] == g[end][:21] == g[end+1][:21] == c[remove][:21]
+    assert b'BlueArchive.exe' in g[start]
+    main = pid(g[start])
+    assert b'AppID 3557620 no longer tracking PID '+main+b', exit code 0' in g[end]
+    assert b'3557620 from running list' in g[end+1]
+    console(c[add], b'added', b'BlueArchive.exe', main)
+    if remove == 11558:
+        assert b'UnityCrashHandler64.exe' in g[9367] and pid(g[9367]) != main
+        console(c[remove], b'removed', b'UnityCrashHandler64.exe', pid(g[9367]))
+    else:
+        console(c[remove], b'removed', b'BlueArchive.exe', main)
+    print(first,last,'utama',start,end,'akhir aplikasi',end+1)
+'@ | python -
+```
+
+Hasil baris keempat: `6617 6618 utama 9364 9376 akhir aplikasi 9377`.
+Awalan kosong dalam `lines` membuat posisi daftar sama dengan nomor
+baris editor. Membandingkan 21 byte pertama berarti membandingkan detik
+lokal dalam kurung siku. Dua proses dapat berhenti pada detik yang sama.
+
+## Pencatatan Unity
+
+Saya memeriksa dua hal yang berbeda: nama opsi dalam `UnityPlayer.dll`
+dan penanganan log standar dalam `GameAssembly.dll`. Ini uji referensi
+di disk, bukan uji apakah opsi berhasil mengaktifkan pencatatan.
+
+```powershell
+@'
+from pathlib import Path
+import struct, pefile, capstone
+
+root = Path(r'D:\SteamLibrary\steamapps\common\BlueArchive')
+md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+def ins(pe, site):
+    return next(md.disasm(pe.get_data(site,12),site))
+def address(op):
+    assert 'rip' in op.op_str
+    return op.address + op.size + struct.unpack_from('<i',op.bytes,op.size-4)[0]
+def call(pe, site):
+    op = ins(pe,site)
+    assert op.mnemonic == 'call'
+    return int(op.op_str,16)
+
+unity = pefile.PE(str(root/'UnityPlayer.dll'),fast_load=True)
+for site, check, label in [(0x560e45,0x560e8d,b'logfile'),(0x560fc5,0x560ff2,b'nolog')]:
+    op = ins(unity,site)
+    assert op.mnemonic == 'lea' and unity.get_string_at_rva(address(op)) == label
+    assert call(unity,check) == 0x55ab80
+    print(hex(site),label.decode())
+game = pefile.PE(str(root/'GameAssembly.dll'),fast_load=True)
+assert call(game,0x24a19ef) == 0x24a1a20
+b = (root/'BlueArchive_Data/il2cpp_data/Metadata/global-metadata.dat').read_bytes()
+h = struct.unpack_from('<64I',b)
+for site, idx, path, exists, delete in [
+        (0x24a1bba,1909,b'/Player.log',0x24a1bf0,0x24a1bfe),
+        (0x24a1bd6,1908,b'/Player-prev.log',0x24a1c08,0x24a1c16)]:
+    value, = struct.unpack('<Q',game.get_data(address(ins(game,site)),8))
+    assert value >> 29 == 5 and (value & 0x1fffffff) >> 1 == idx
+    n,offset = struct.unpack_from('<II',b,h[2]+8*idx)
+    assert b[h[4]+offset:h[4]+offset+n] == path
+    assert call(game,exists) == 0x9e44910 and call(game,delete) == 0x9e44860
+    print(idx,path.decode(),hex(delete))
+'@ | python -
+```
+
+Saya memperoleh `logfile`, `nolog`, lalu rujukan 1909 dan 1908.
+Kedua pasangan tujuan cocok dengan `File.Exists` dan `File.Delete`
+(metode 183022 dan 183021). Pemeriksa menguji tujuan panggilan.
+Keberadaan atau penghapusan berkas saat bermain belum teramati.

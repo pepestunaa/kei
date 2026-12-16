@@ -7,7 +7,11 @@
 - [x] Uji K-01 pada data sintetis dan katalog instalasi asli.
 - [x] Temukan pemanggil InitApp dan telusuri cabang SDK GetCountry serta locale.
 - [x] Tetapkan aturan mencari bukti alternatif dan lima rincian saat perlu bantuan pengguna.
-- [ ] Verifikasi sumber slot A06 dan syarat kelanjutan A05 serta jalur logo A07–A08.
-- [ ] Periksa jejak sesi Steam, cache dan log diagnostik yang tersedia untuk U01.
+- [x] Periksa jejak sesi Steam, cache dan log diagnostik yang tersedia untuk U01.
+- [x] Tetapkan K-02, uji kei-jejak pada log Steam dan masukan klien sintetis.
+- [x] Cocokkan scene, callback logo A07–A08, tipe Data A06 dan cabang A05 secara statis.
+- [x] Dokumentasikan K-02, bukti statis, koreksi dan cara mengulangnya.
+- [x] Periksa sumber alternatif U01 dan siapkan satu peluncuran diagnostik Steam.
+- [ ] Periksa hasil peluncuran diagnostik, jendela Steam dan perubahan cache tanpa menyalin log.
 - [ ] Cocokkan urutan callback dan informasi server dengan jejak startup build yang sama.
 - [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.

@@ -1,8 +1,9 @@
 # Kei
 
 Proyek penelitian emulator server lokal Blue Archive Steam Windows.
-Hasil pertama adalah `kei-katalog`, pemeriksa luring untuk dua katalog
-dan CRC basis data. Alur server masih dalam tahap pembuktian.
+Ada dua pemeriksa luring: `kei-katalog` untuk katalog dan CRC basis data,
+serta `kei-jejak` untuk sesi Steam dan penanda log klien. Alur server
+masih dalam tahap pembuktian.
 
 ## Menjalankan pemeriksa
 
@@ -17,8 +18,18 @@ $resource = 'D:\SteamLibrary\steamapps\common\BlueArchive\BlueArchive_Data\Strea
 ```
 
 `setup` memasang Zig 0.17.1 ke `.tools` tanpa mengubah PATH.
-Pengujian unit memakai data sintetis; hanya langkah terakhir memerlukan
+Pengujian unit memakai data sintetis. Perintah `kei-katalog` memerlukan
 instalasi game. Target acuan: App ID `3557620`, build `27374523`.
+
+Untuk meringkas sesi setelah pembaruan terakhir, jalankan sesudah game
+ditutup:
+
+```powershell
+.\zig-out\bin\kei-jejak.exe steam 'C:\Program Files (x86)\Steam\logs\content_log.txt'
+```
+
+[Bab 07](docs/07-jejak-startup.md) menjelaskan cara memeriksa pembanding
+proses dan menggunakan mode `klien` tanpa mencetak isi log.
 
 - [Buku teknis dan langkah reproduksi](docs/README.md)
 - [Progres](docs/progres.md) · [Roadmap](docs/roadmap.md) · [Bukti](docs/temuan.md)

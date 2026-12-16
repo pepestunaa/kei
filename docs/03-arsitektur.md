@@ -3,10 +3,10 @@
 ## 1. Pertanyaan dan hasil
 
 Saya menyimpulkan **Arisu belum diperlukan untuk pekerjaan yang telah
-dibuktikan**. Kei dapat memeriksa data instalasi secara mandiri. Kebutuhan
+dibuktikan**. Kei dapat memeriksa data instalasi dan log secara mandiri. Kebutuhan
 komponen sisi klien untuk menguji transaksi dengan server lokal masih
 terbuka. Saya memakai nama **Arisu** untuk calon proyek itu, bukan untuk
-alat katalog atau klien resmi.
+`kei-katalog`, `kei-jejak` atau klien resmi.
 
 ## 2. Kondisi awal
 
@@ -48,6 +48,7 @@ flowchart LR
     subgraph Blue["Blue Archive · bukti dan rancangan"]
         B[Klien Steam] --> L[Konfigurasi dan katalog lokal]
         K[kei-katalog] -->|baca saja| L
+        J[kei-jejak] -->|baca satu berkas| H[Log Steam atau log klien pilihan]
         B -. kebutuhan belum terbukti .-> A[Arisu: opsi integrasi]
         A -. kontrak belum tersedia .-> V[Kei: calon layanan lokal]
     end
@@ -56,6 +57,7 @@ flowchart LR
 Bagian Stella Sora menggambarkan pembagian fungsi, bukan urutan paket.
 Untuk Blue Archive, garis putus-putus berarti hipotesis. Alat katalog
 membaca dua pasangan katalog serta berkas tabel, tanpa membuka profil.
+`kei-jejak` hanya membaca berkas yang disebut saat dipanggil.
 
 ## 4. Dari bukti ke rancangan
 
@@ -72,6 +74,27 @@ yang dapat dihitung dari `TableCatalog.bytes` sebelum ada koneksi.
 Karena itu [build.zig](../build.zig) membangun alat analisis tersendiri.
 `src/catalog.zig` memahami byte; `src/main.zig` memilih lokasi berkas.
 Keduanya tidak memiliki kewenangan menetapkan saldo atau profil pemain.
+
+### Evaluasi setelah K-02 dan A05–A12
+
+**Keputusan desain lokal untuk build `27374523`.** Saya mempertahankan
+kedua alat sebagai program luring. [K-02](kontrak/jejak-startup.md)
+menerima berkas yang sudah ada; [src/trace.zig](../src/trace.zig)
+memisahkan pembacaan berkas, pengenalan penanda, dan pencetakan ringkasan.
+Pengujian tidak memerlukan layanan Kei atau komponen di dalam klien.
+
+Saya meninjau ulang tiga kemungkinan alasan untuk membuat Arisu:
+
+| Pengamatan | Dampak pada keputusan |
+|---|---|
+| [Hasil negara](06-pemicu-dan-region.md) dapat berasal dari jalur locale dan dipakai untuk video. | Keberadaan SDK belum membuktikan perlunya integrasi untuk melanjutkan logo. |
+| [Pengelola `Data`](02-alur-awal.md) menerima string dari `PlatformUtils`. Klien mempunyai pembaca respons dan cabang galat. | Tujuan aktual dan pilihan konfigurasi saat berjalan belum diketahui. Saya belum bisa menunjukkan hambatan pengujian lokal yang khusus berada di sisi klien. |
+| [Empat sesi](07-jejak-startup.md) belum memperlihatkan isi `Data`. Ada jalur pembersihan log standar. | Kekurangan bukti diagnostik bukan kegagalan integrasi. Saya perlu mengaitkan satu sesi dengan hasil yang dipakai klien lebih dahulu. |
+
+Jika jejak baru memperlihatkan perbedaan, saya akan menentukan titik
+pertama: pilihan konfigurasi, bentuk hasil, atau pemakaian oleh klien.
+Hanya kebutuhan khusus sisi klien yang tersisa sesudah evaluasi itu
+yang menjadi calon kontrak Arisu.
 
 ### Keputusan desain lokal jika integrasi kelak diperlukan
 
