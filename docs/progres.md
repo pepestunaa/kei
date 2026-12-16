@@ -10,6 +10,15 @@ registrasi callback negara dari pemakaian hasilnya? [Pedoman kerja](../AGENTS.md
 kini mewajibkan pemeriksaan sumber alternatif, pekerjaan independen
 dan lima rincian bila diperlukan bantuan pengguna.
 
+Saya menemukan empat jendela proses yang cocok di tiga log Steam, tetapi
+tidak ada catatan callback di sana. `Persistent.FilterLog` mempunyai
+jalur penghapusan dua nama log standar. A06 cocok dengan `ServerInfoData`:
+`PreCheckForEnterGame` juga menguji `DefaultConnectionGroup`. Pemeriksaan
+Ghidra pada `GameAssembly.dll` mencapai batas 330 detik; saya beralih ke
+metadata, instruksi dan cache terjemahan. Saya menetapkan
+[K-02](kontrak/jejak-startup.md) untuk meringkas bukti sesi dan menyaring
+teks sebelum membandingkan pengamatan berikutnya.
+
 ## 16 Desember 2026 · pembaruan alur startup
 
 Setelah `77d5c2c`, saya menemukan pemanggil `InitApp` yaitu
