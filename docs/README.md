@@ -7,7 +7,7 @@ dimuat, nilai lokal menggantikan nilai global untuk kunci yang sama.
 Ketika `Data` kosong, ada jalur yang menunggu pengambilan informasi
 server. Pada sesi keenam SDK mencatat galat negara dan pengguna mencapai
 lobi. Saya belum melihat kapan `Data` terisi atau balasan mana yang wajib.
-U01 tetap terbuka. [Empat pemeriksa](12-pemeriksa-ccdb.md)
+U01 tetap terbuka. [Empat pemeriksa](14-anggota-tabel.md)
 dapat diuji tanpa game dengan masukan sintetis.
 
 | Urutan | Bab | Yang dapat diulang |
@@ -30,6 +30,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 12 | [Menguji `kei-ccdb`](12-pemeriksa-ccdb.md) | Bandingkan dua katalog, uji dependensi dan reproduksi 25 kasus CLI tambahan. |
 | 13 | [Dari `Includes` sampai `CharacterDB.Level`](13-definisi-karakter.md) | Ikuti nama, konteks generik, pembaca tabel serta pemakaian `CharacterId` dan `Level`. |
 | K-05 | [Kontrak anggota tabel](kontrak/anggota-tabel.md) | Cocokkan nama setiap ZIP tanpa membaca isi anggota. |
+| 14 | [Memeriksa pasangan nama di setiap ZIP](14-anggota-tabel.md) | Uji anggota tertukar, nama ambigu, struktur rusak dan 6.976 kecocokan di instalasi. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

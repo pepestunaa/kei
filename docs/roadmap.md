@@ -18,12 +18,14 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Katalog Windows | [B15 dan A20–A22](11-katalog-windows.md) memperlihatkan cabang lokal, pembacaan, kandidat penulis dan indeks CCDB. | Profil sesudah sesi 6, katalog instalasi, metadata dan DLL. |
 | 02–03 · K-04 | [Perbandingan CCDB](12-pemeriksa-ccdb.md) cocok dengan B15. | Dua pasang berkas `.bytes` dan `.hash` untuk membandingkan instalasi dengan profil. |
 | 01 · Definisi karakter | [B16 dan A23–A25](13-definisi-karakter.md) menghubungkan `Includes`, pembaca dan pemakaian `Level` secara statis. | Katalog, direktori ZIP, metadata dan DLL build yang sama. |
-| 03 · Regresi | [25 tes per mode dan 60 kasus CLI sintetis](12-pemeriksa-ccdb.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
+| 02–03 · K-05 | [6.976 pasangan nama](14-anggota-tabel.md) cocok dengan B16. | Katalog tabel beserta penanda dan direktori pusat ZIP. |
+| 03 · Regresi | [29 tes per mode dan 85 kasus CLI sintetis](14-anggota-tabel.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Anggota tabel.** Implementasikan [K-05](kontrak/anggota-tabel.md),
-   uji kesalahan rujukan antararsip dan cocokkan dengan B16.
+1. **Katalog media B05.** Telusuri dua bilangan setiap entri yang
+   belum ditafsirkan di K-01. Bandingkan jalur langsung A08 dan nama
+   `.molru` dengan tata letak di disk tanpa mengasumsikan isi berkas.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks

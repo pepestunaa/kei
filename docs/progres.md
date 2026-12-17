@@ -1,5 +1,23 @@
 # Progres Kei
 
+## 17 Desember 2026 · K-05 teruji
+
+**[Bab 14](14-anggota-tabel.md).** `3c29d4b` → `4b46cf1` → `3078939`.
+Saya mencocokkan build `27374523`, 19 SHA-256 dan `Excel.zip`.
+K-05 memberi 84 anggota Preload dan 6.892 GameData dalam 6.461 ZIP.
+K-01 tetap sesuai B05. Tiga SHA-256 sampel tetap sama. Saya mengoreksi
+pemilihan mode tanpa direktori (status 1 → 2) dan pemuatan tes dari
+modul akar (9 → 12 tes katalog). Format berhasil, 29 tes tiap mode
+termasuk 17 dari cache, build ReleaseSafe 9/9 langkah. Kelima kelompok
+CLI lulus, 85 kasus termasuk 25 untuk K-05. U01 dan keputusan Arisu
+tetap menunggu bukti transaksi.
+
+Saya melanjutkan bagian media B05. Dari 75.966 jalur, hanya 505 cocok
+langsung dengan berkas. Saya menguji hubungan sisanya dengan nama
+`.molru` serta dua bilangan dalam katalog. Empat `.db` Preload K-01
+tidak diawali penanda standar SQLite; belum ada pembanding baris untuk
+`DefaultSettingData`. Saya tidak mengulangi peluncuran diagnostik.
+
 ## 17 Desember 2026 · pemakai definisi karakter
 
 **[Bab 13](13-definisi-karakter.md).** Saya mengikuti anggota nomor

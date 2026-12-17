@@ -24,7 +24,8 @@
 - [x] Telusuri pembaca dan kandidat penulis katalog Windows, ukur struktur B15 dan tetapkan K-04.
 - [x] Uji K-04 pada dua katalog, perubahan isi, penanda, akhir baris dan rujukan rusak.
 - [x] Hubungkan satu rujukan Includes B05 dengan pembaca dan pemakai definisi lokal.
-- [ ] Implementasikan K-05 dan uji pasangan nama B16 beserta contoh ZIP sintetis.
+- [x] Implementasikan K-05 dan uji pasangan nama B16 beserta contoh ZIP sintetis.
+- [ ] Hubungkan dua bilangan MediaCatalog B05 dengan metadata, video A08 dan jalur di disk.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.

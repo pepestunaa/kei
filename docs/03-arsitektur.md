@@ -138,6 +138,7 @@ memuat katalog, memiliki log atau mengetahui alamat layanan.
 | [K-02](kontrak/jejak-startup.md) · `kei-jejak` | Satu log pilihan → [pencocokan awal dan akhir sesi atau pencarian penanda](../src/trace.zig) → waktu dan baris Steam, atau label tetap. | [B10](lampiran.md#sesi-steam), [B11](08-sesi-diagnostik.md). Kaitan log dengan proses harus diperiksa terpisah. |
 | [K-03](kontrak/prioritas-konfigurasi.md) · `kei-konfig` | Dua JSON → [validasi dan penggabungan](../src/config.zig) → hitungan serta keadaan dua kunci. | [B14, A18–A19](09-konfigurasi-startup.md). Hasil bersyarat tepat sesudah penggabungan, bukan keadaan saat login. |
 | [K-04](kontrak/katalog-windows.md) · `kei-ccdb` | Dua katalog dan dua penanda → [validasi indeks dan perbandingan](../src/ccdb.zig) → hitungan dan tiga status kesamaan. | [B15 dan A20–A22](11-katalog-windows.md). Alamat `RemoteCatalogURL` bisa berupa `file://`. Kesamaan tidak menentukan asal. |
+| [K-05](kontrak/anggota-tabel.md) · `kei-katalog anggota` | Katalog tabel dan direktori ZIP → [pasangan nama per arsip](../src/members.zig) → hitungan anggota menurut lokasi. | [B16 dan A23](13-definisi-karakter.md). Berbagi pembaca tabel dengan K-01. Tidak memerlukan berkas media, isi basis data atau profil. |
 
 Contoh menggabungkan **bukti**, bukan keluaran program: K-02 menempatkan
 sesi 6 pada `22:10:56–22:12:11`. Waktu tulis konfigurasi lokal
@@ -233,8 +234,8 @@ $LASTEXITCODE
 
 Hasil 0 tanpa daftar perubahan untuk delapan berkas pada dua revisi
 tersebut. Untuk memeriksa pemisahan di Kei, lihat [pengujian tanpa
-instalasi](12-pemeriksa-ccdb.md#6-verifikasi-dan-cara-mengulang).
-Setiap program mendapat direktori sementara sendiri.
+instalasi](14-anggota-tabel.md#6-verifikasi-dan-cara-mengulang).
+Setiap kelompok pengujian CLI mendapat direktori sementara sendiri.
 
 ## 7. Batas kesimpulan
 
