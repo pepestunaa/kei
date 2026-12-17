@@ -1,5 +1,8 @@
 # Buku teknis Kei
 
+Baru mulai? [Buku praktik](tutorial/README.md) mengajarkan langkahnya dari
+nol. [Peta 28 bab](tutorial/peta.md) membantu menemukan latihan pendamping.
+
 Saya memulai dari pertanyaan: **data apa yang sudah dimiliki klien,
 dan kapan ia harus menunggu pihak lain?** Klien memiliki jalur pembacaan
 konfigurasi, katalog dan video lokal. Bila kedua konfigurasi berhasil

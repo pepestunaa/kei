@@ -59,5 +59,6 @@ per grup tanpa profil. Selisih dilaporkan di baris `Berkas` dengan status 0.
 terisi per berkas. `berbeda` mengukur selisih bentuk dari sampel lokal.
 
 - [Buku teknis dan langkah reproduksi](docs/README.md)
+- [Tutorial membangun Kei dari nol](docs/tutorial/README.md)
 - [Progres](docs/progres.md) · [Roadmap](docs/roadmap.md) · [Bukti](docs/temuan.md)
 - [Astralis, Asterism dan keputusan tentang Arisu](docs/03-arsitektur.md)

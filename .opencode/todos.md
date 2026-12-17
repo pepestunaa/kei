@@ -39,6 +39,7 @@
 - [x] Cocokkan bentuk riwayat preset dengan pembaca dan penulis lokal, lalu tetapkan kontrak pemeriksa.
 - [x] Implementasikan K-08, uji keluaran tersamarkan dan cocokkan dengan tiga berkas B19.
 - [x] Bandingkan indeks fokus tim lokal dengan nomor tim dan posisi riwayat.
+- [ ] Susun kurikulum, audit 28 bab, praktik lima pemeriksa dan verifikasi buku tutorial.
 - [ ] Bila ada pasangan sebelum/sesudah satu pilihan, bandingkan perubahan fokus dan riwayat dengan A52–A55.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.

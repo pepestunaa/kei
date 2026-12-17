@@ -172,6 +172,37 @@ perubahan lain yang sudah di-stage.
 Gunakan commit terstruktur juga untuk setiap perubahan kode atau alat
 yang selesai dan terverifikasi.
 
+## 05 — Buku praktik untuk pembaca yang mulai dari nol
+
+Pertahankan laporan teknis, hasil pengukuran dan koreksinya. Untuk setiap
+penelitian, fitur, perubahan perilaku atau perbaikan berikutnya, buat
+atau sesuaikan pelajaran di `docs/tutorial/`. Urutkan berdasarkan
+prasyarat. Rawat `README.md`, `peta.md` (semua bab, termasuk bab baru),
+`glosarium.md` dan `progres.md`. Tautkan dua arah lewat indeks buku.
+
+Setiap materi harus bisa dipelajari tanpa percakapan sebelumnya:
+
+1. Nyatakan tujuan, pengetahuan awal, konsep, analogi bila membantu,
+   istilah, fungsi alat, persiapan, lokasi file dan fungsi sasaran.
+2. Kerjakan contoh sintetis kecil sebelum hasil penelitian atau program
+   asli. Bangun kode sedikit demi sedikit. Bedah sintaks baru, alasan,
+   tipe, masukan, keluaran, kepemilikan memori dan efek samping. Tautkan
+   penjelasan terdahulu untuk konsep yang sudah dikenal.
+3. Perlihatkan diagram bila relevan dan jejak perubahan nilai. Bedakan
+   pengamatan, dugaan dan desain. Tunjukkan cara memilih pembanding,
+   menguji dugaan tandingan dan mengoreksi kesimpulan.
+4. Beri perintah PowerShell, hasil yang diharapkan, contoh gagal,
+   cara menemukan perbedaan pertama, perbaikan dan eksperimen mandiri
+   dengan cara memeriksa jawaban. Akhiri dengan hubungan ke bab teknis,
+   kontrak, kode, tes, batas contoh, simpulan dan langkah berikutnya.
+
+Simpan program lengkap di `docs/tutorial/praktik/`, tidak di `src/`.
+Tandai cuplikan ilustratif dan tautkan sumber lengkap. Jalankan contoh
+dan tesnya dengan Zig 0.17.1 lewat `zig.ps1`, uji hasil nyata, periksa
+tautan dan catat cakupannya sebelum commit `docs:` tersendiri per
+materi. Gunakan data sintetis tanpa instalasi game bila memungkinkan.
+Agen menuntaskan verifikasi sendiri; latihan pembaca selalu opsional.
+
 ## Mulai sekarang
 
 Periksa folder kerja dan instruksi proyek. Simpan aturan kerja ini di

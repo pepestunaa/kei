@@ -78,3 +78,12 @@ menggunakan hasil lama. Pertahankan catatan koreksi lintas build.
   Commit kecil per pekerjaan terverifikasi; `docs:` khusus dokumentasi.
   Stage hanya berkas yang dimaksud. Laporkan hasil, tautan bab, tes,
   commit dan penghambat secara singkat dalam bahasa Indonesia.
+- Untuk setiap fitur, penelitian atau koreksi, rawat juga jalur belajar
+  `docs/tutorial/` sesuai `PROMPT.md` §05. Mulai dari masalah kecil
+  sintetis, jelaskan sintaks baru dan perubahan nilai sebelum menghubungkannya
+  dengan kode, bukti dan tes asli. Tutorial melengkapi bab teknis.
+  Simpan latihan di `docs/tutorial/praktik/`, terpisah dari `src/`.
+  Periksa `fmt`, `run`, `test` melalui `zig.ps1` 0.17.1, termasuk
+  kegagalan dan keluaran yang dijanjikan. Tandai ilustrasi dengan jelas.
+  Rawat kurikulum, peta bab, glosarium dan checklist. Buat commit `docs:`
+  per materi yang sudah diuji. Latihan pembaca bukan prasyarat kerja agen.
