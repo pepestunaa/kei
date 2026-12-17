@@ -22,8 +22,15 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(b.addExecutable(.{ .name = "kei-jejak", .root_module = trace }));
 
-    const test_step = b.step("test", "Uji pemeriksa katalog dan jejak startup");
-    for ([_]*std.Build.Module{ module, trace }) |root| {
+    const config = b.createModule(.{
+        .root_source_file = b.path("src/config.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(b.addExecutable(.{ .name = "kei-konfig", .root_module = config }));
+
+    const test_step = b.step("test", "Uji pemeriksa katalog, jejak startup dan konfigurasi");
+    for ([_]*std.Build.Module{ module, trace, config }) |root| {
         const tests = b.addTest(.{ .root_module = root });
         test_step.dependOn(&b.addRunArtifact(tests).step);
     }
