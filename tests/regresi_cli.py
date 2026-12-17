@@ -1,10 +1,12 @@
 """Pembanding CLI sintetis untuk Windows, terpisah dari pengujian Zig."""
 
 import json
+from io import BytesIO
 from pathlib import Path
-from struct import pack
+from struct import pack, unpack_from
 from subprocess import run
 from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile
 from zlib import crc32
 
 import xxhash
@@ -28,19 +30,21 @@ def check(tool, code, *args, error=None):
     return result.stdout.decode("utf8").splitlines()
 
 
+def text(s):
+    return pack("<ii", ~len(s), len(s)) + s
+
+
+def pair(root, stem, *entries):
+    path = root / "Catalog" / stem
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = pack("<Bi", 2, len(entries)) + b"".join(entries) + bytes(4)
+    path.with_suffix(".bytes").write_bytes(data)
+    digest = xxhash.xxh32(data, seed=0).intdigest()
+    path.with_suffix(".hash").write_bytes(f"{digest}\r\n".encode())
+    return digest
+
+
 def katalog(root):
-    def text(s):
-        return pack("<ii", ~len(s), len(s)) + s
-
-    def pair(stem, entry):
-        path = root / "Catalog" / stem
-        path.parent.mkdir(parents=True)
-        data = pack("<Bi", 2, 1) + entry + bytes(4)
-        path.with_suffix(".bytes").write_bytes(data)
-        digest = xxhash.xxh32(data, seed=0).intdigest()
-        path.with_suffix(".hash").write_bytes(f"{digest}\r\n".encode())
-        return digest
-
     check("katalog", 2)
     check("katalog", 1, root, error="FileNotFound")
     for folder in ("Preload", "GameData"):
@@ -48,8 +52,8 @@ def katalog(root):
     db = root / "Preload/TableBundles/contoh.db"
     data = b"contoh milik Kei"
     name = text(db.name.encode())
-    table = pair("TableBundles/TableCatalog", name + b"\x04" + name + pack("<QBi", crc32(data), 1, -1))
-    media = pair("MediaResources/MediaCatalog", text(b"a") + b"\x03" + text(b"b") + pack("<II", 1, 2))
+    table = pair(root, "TableBundles/TableCatalog", name + b"\x04" + name + pack("<QBi", crc32(data), 1, -1))
+    media = pair(root, "MediaResources/MediaCatalog", text(b"a") + b"\x03" + text(b"b") + pack("<II", 1, 2))
     check("katalog", 1, root, error="FileNotFound")
     db.write_bytes(data)
     assert check("katalog", 0, root) == [
@@ -61,6 +65,89 @@ def katalog(root):
     check("katalog", 1, root, error="CrcMismatch")
     (root / "Catalog/MediaResources/MediaCatalog.hash").write_bytes(b"0")
     check("katalog", 1, root, error="HashMismatch")
+
+
+def anggota(root):
+    stem = "TableBundles/TableCatalog"
+    pre = root / "Preload/TableBundles" / f"{PRIVATE}.zip"
+    game = root / "GameData/TableBundles/two.zip"
+    for p in (pre, game):
+        p.parent.mkdir(parents=True)
+
+    def entry(file, preload, *paths):
+        name = text(file.name.encode())
+        return (name + b"\x04" + name + pack("<QBi", 0, preload, len(paths))
+                + b"".join(text(path.encode()) for path in paths))
+
+    def archive(*names):
+        buf = BytesIO()
+        with ZipFile(buf, "w", ZIP_DEFLATED) as z:
+            for name in names:
+                z.writestr(name, PRIVATE)
+        return buf.getvalue()
+
+    def fail(error):
+        check("katalog", 1, "anggota", root, error=error)
+
+    check("katalog", 2, "anggota")
+    check("katalog", 2, "lain", root)
+    a = entry(pre, 1, "rawdata/a/x.bytes", "rawdata/b/y.json")
+    b = entry(game, 0, "rawdata/z.bin")
+    db = text(b"absent.db")
+    database = db + b"\x04" + db + pack("<QBi", 123, 1, -1)
+    pair(root, stem, database)
+    fail("NoArchives")
+    pair(root, stem, database, a, b)
+    first, second = archive("Y.JSON", "x.bytes"), archive("z.bin")
+    pre.write_bytes(first)
+    wrong = pre.parent / game.name
+    wrong.write_bytes(second)
+    fail("FileNotFound")
+    wrong.rename(game)
+    assert check("katalog", 0, "anggota", root) == [
+        "Anggota: ZIP=2, Includes cocok=3, Preload=2, GameData=1"
+    ]
+    assert (pre.read_bytes(), game.read_bytes()) == (first, second)
+    (root / "Catalog/TableBundles/TableCatalog.hash").write_bytes(b"0")
+    fail("HashMismatch")
+
+    for bad, error in (
+        (entry(game, 0), "MemberCountMismatch"),
+        (entry(game, 0, "rawdata/z.bin", "rawdata/w.bin"), "MemberCountMismatch"),
+        (entry(game, 0, "rawdata/../z.bin"), "InvalidMemberName"),
+        (entry(game, 0, "rawdata/other/x.bytes"), "AmbiguousMember"),
+        (entry(pre.with_name(f"{PRIVATE.upper()}.zip"), 0, "rawdata/z.bin"), "DuplicateArchive"),
+    ):
+        pair(root, stem, a, bad)
+        fail(error)
+    pair(root, stem, a, b)
+    pre.write_bytes(archive("Y.JSON", "z.bin"))
+    game.write_bytes(archive("x.bytes"))
+    fail("UnexpectedMember")
+    pre.write_bytes(archive("x.bytes", "X.bytes"))
+    fail("DuplicateMember")
+    pre.write_bytes(first)
+    fail("DuplicateMember")
+    game.write_bytes(archive("a/z.bin"))
+    fail("InvalidMemberName")
+    game.write_bytes(second[:21])
+    fail("TruncatedZip")
+
+    directory, = unpack_from("<I", second, len(second) - 6)
+    for offset, replacement, error in (
+        (-22, b"!", "UnsupportedZip"),
+        (-14, pack("<H", 65535), "UnsupportedZip"),
+        (-6, pack("<I", directory - 1), "InvalidDirectory"),
+        (directory, b"!", "UnsupportedMember"),
+        (directory + 8, b"\x01", "UnsupportedMember"),
+        (directory + 10, b"\x00", "UnsupportedMember"),
+        (directory + 28, pack("<H", 6), "InvalidMemberName"),
+        (directory + 30, b"\x01", "UnsupportedMember"),
+        (directory + 42, pack("<I", 0xffffffff), "InvalidMemberOffset"),
+    ):
+        game.write_bytes(second[:offset] + replacement + second[offset + len(replacement):])
+        fail(error)
+    assert pre.read_bytes() == first
 
 
 def jejak(root):
@@ -248,7 +335,8 @@ if __name__ == "__main__":
         raise SystemExit("Jalankan tanpa -O agar pemeriksaan aktif.")
     tmp = ROOT / ".opencode" / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    for test in (katalog, jejak, konfig, ccdb):
+    for test in (katalog, anggota, jejak, konfig, ccdb):
         with TemporaryDirectory(dir=tmp, prefix=f"{PRIVATE} ") as folder:
             test(Path(folder))
-        print(f"kei-{test.__name__}: lulus")
+        name = "katalog anggota" if test is anggota else test.__name__
+        print(f"kei-{name}: lulus")
