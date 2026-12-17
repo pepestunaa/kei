@@ -1,20 +1,16 @@
-# Build Kei from scratch
+# Membangun Kei dari nol
 
-How do you know a program is right? Start with an input small enough to
-check by hand. Change one value that could expose a mistake. Then apply
-the same method to a real program.
+Mulai dengan satu pertanyaan: **bagaimana saya tahu bahwa hasil program saya benar?**
+Kita akan menghitung nilai yang sudah kita ketahui, sengaja membuat masukan
+yang menipu, lalu memakai cara yang sama untuk membaca program yang lebih besar.
+Tujuan akhirnya: bisa menjelaskan keputusan di lima pemeriksa Kei, merakitnya
+di ruang kerja terpisah dan menemukan baris pertama yang menghasilkan nilai keliru.
 
-This book teaches you to rebuild five offline tools and find the first
-step where a result goes wrong. The [technical book](../README.md) records
-the original research. Use the [chapter map](peta.md) to switch between
-the books. The [checklist](progres.md) tracks what the author has tested.
+## Mulai di sini
 
-## Start here
-
-Use Windows x64, PowerShell and a text editor. Run commands from the folder
-that contains `zig.ps1`. Adjust the first line if you keep Kei elsewhere.
-The first download needs internet access. The exercises use synthetic data:
-small inputs we make ourselves. You do not need the game or a player profile.
+Gunakan Windows x64, PowerShell dan editor teks. Semua perintah berangkat
+dari folder yang memuat `zig.ps1`. Jika letak proyek berbeda, sesuaikan
+baris pertama. Unduhan awal memerlukan internet jika compiler belum ada.
 
 ```powershell
 Set-Location 'D:\coding\Kei'
@@ -22,52 +18,55 @@ Set-Location 'D:\coding\Kei'
 .\zig.ps1 version
 ```
 
-Look for **0.17.1**. If PowerShell blocks local scripts, start a practice
-session with `powershell.exe -NoProfile -ExecutionPolicy Bypass` and repeat
-the steps there. You can keep your global Zig installation and `PATH`.
+Angka yang dicari **0.17.1**. Jika PowerShell menolak skrip lokal, buka
+`powershell.exe -NoProfile -ExecutionPolicy Bypass` untuk sesi praktik,
+lalu ulangi dari folder proyek. Tidak perlu mengubah `PATH` atau Zig global.
+Latihan inti tidak membaca instalasi game, profil, token atau log pribadi.
 
-## Learning order
+## Urutan belajar
 
-| Lesson | Question | What you will build or check |
+| Tahap | Pertanyaan yang akan kita jawab | Hasil yang bisa diperiksa |
 |---|---|---|
-| T01 · First program | How do I turn an empty file into a tested function? | A counter with an error path |
-| T02 · Evidence | Can two paths produce the same result? | File identity, relative addresses and decisions |
-| T03 · Logs | Which lines belong to one session? | `kei-jejak` · K-02 |
-| T04 · Maps | Why does a new key survive `continue`? | `fetchPut`, optionals and memory lifetime |
-| T05 · Configuration | Does empty text remove a key? | `kei-konfig` · K-03 |
-| T06 · Presets | How do missing keys, `null` and empty arrays differ? | `kei-preset` · K-08 |
-| T07 · Catalogs | How do I read numbers without crossing a buffer boundary? | `kei-katalog` · K-01 |
-| T08 · Members and media | Can equal counts hide a mismatch? | `anggota` and `media` · K-05 and K-06 |
-| T09 · CCDB | How do I follow a reference between tables? | `kei-ccdb` · K-04 |
-| T10 · Bundles | How do I match a catalog to files? | `bundle` · K-07 |
-| T11 · Accounts and missions | How do balances, costs and responses differ? | Branches and state changes |
-| T12 · Students | Why can a Student or team have several numbers? | Identity, position and display order |
-| T13 · Debugging | How do I assemble and test the full programs? | Five executables and independent checks |
+| T01 · Dasar Zig | Bagaimana beralih dari berkas kosong ke fungsi yang teruji? | Hitungan sederhana, tes dan koreksi satu kesalahan |
+| T02 · Membaca bukti | Bisakah dua jalur memberi hasil akhir yang sama? | Identitas berkas, alamat relatif, percabangan dan batas arsitektur |
+| T03 · Jejak | Bagaimana mengubah baris teks menjadi satu sesi? | `kei-jejak` · K-02 |
+| T04 · Peta | Mengapa kunci baru tetap ditulis saat `continue`? | `fetchPut`, optional, galat dan masa hidup memori |
+| T05 · Konfigurasi | Apakah nilai kosong menghapus kunci? | `kei-konfig` · K-03 |
+| T06 · Preset | Apa beda kunci hilang, `null` dan larik kosong? | `kei-preset` · K-08 |
+| T07 · Katalog | Bagaimana membaca angka dari byte tanpa keluar batas? | `kei-katalog` · K-01 |
+| T08 · Anggota dan media | Apakah dua daftar dengan jumlah sama pasti cocok? | `anggota` dan `media` · K-05 dan K-06 |
+| T09 · CCDB | Bagaimana mengikuti rujukan antartabel? | `kei-ccdb` · K-04 |
+| T10 · Bundle | Bagaimana mencocokkan katalog dengan berkas? | `bundle` · K-07 |
+| T11 · Akun dan misi | Apa beda saldo tersimpan, biaya dan hasil transaksi? | Membaca cabang dan perubahan data |
+| T12 · Student | Mengapa satu karakter dan satu tim memiliki beberapa nomor? | Memisahkan identitas, posisi dan tampilan |
+| T13 · Debug | Bagaimana merakit versi lengkap dan melacak regresi? | Lima program dan pembanding dari luar proses |
 
-Start at T01 if you are new to Zig. T numbers follow learning prerequisites.
-K numbers follow the order in which we wrote the contracts. A contract says
-what input a tool accepts and what result or error it must produce.
+Jika baru mengenal Zig, baca berurutan. Jika sudah nyaman membaca fungsi,
+pilih satu jalur berikut. Nomor K adalah urutan kontrak teknis; nomor T
+adalah urutan belajar.
 
 ```text
-T01 → T02 → T03                    text, sessions and evidence
-        └─→ T04 → T05 → T06        memory, JSON and priority
-              └─→ T07 → T08        catalogs and files
-                    └─→ T09 → T10  binary indexes and file sizes
-T02 + T04 + T06 → T11 → T12        reading client research
-T03 + T05 + T06 + T08 + T10 → T13  full build
+T01 → T02 → T03                    teks, sesi, bukti
+        └─→ T04 → T05 → T06        memori, JSON dan prioritas
+                → T07 → T08        katalog dan berkas
+                    └─→ T09 → T10  indeks biner dan ukuran
+T02 + T04 + T06 → T11 → T12        membaca temuan program
+T03 + T05 + T06 + T08 + T10 → T13  rakitan lengkap
 ```
 
-## How to work through a lesson
+## Cara menggunakan satu pelajaran
 
-1. Predict one value. Write down an input that could prove you wrong.
-2. Open the linked file in `praktik/` next to the lesson. Type the part
-   you are studying in your own copy under `.opencode/tmp/`. Snippets
-   illustrate one step. The linked `.zig` file is the complete program.
-3. Compare values at each step. Run the tests. If one fails, keep the
-   smallest input that still fails before you change the code.
-4. Open the production function and its technical chapter. Find one extra
-   check and explain the problem it prevents.
+1. Sebelum menjalankan perintah, catat tebakan untuk satu nilai. Sertakan
+   satu masukan yang akan membuat tebakan itu salah.
+2. Buka program di `praktik/` berdampingan dengan materi. Ketik ulang
+   bagian yang sedang dipelajari di salinan pribadi dalam `.opencode/tmp/`.
+   **Cuplikan** menjelaskan satu langkah; berkas `.zig` adalah unit lengkap.
+3. Bandingkan nilai per langkah, kemudian jalankan tes. Bila berbeda,
+   simpan masukan terkecil yang masih gagal sebelum mengubah kode.
+4. Baru buka fungsi produksi dan bab teknis yang ditautkan. Cari satu
+   pemeriksaan tambahan dan jelaskan masalah apa yang dicegahnya.
 
-A passing exercise proves something about that example. Client compatibility
-needs separate evidence. See the [findings](../temuan.md) and [roadmap](../roadmap.md).
-U01, the point at which startup needs a server response, remains open.
+Contoh kecil sengaja memiliki cakupan lebih sempit daripada program akhir.
+Lulus tes contoh membuktikan perilaku contoh, bukan kompatibilitas dengan game.
+Untuk bukti asli, gunakan [buku teknis](../README.md), [daftar temuan](../temuan.md)
+dan [roadmap](../roadmap.md). U01 tentang titik wajib balasan server tetap terbuka.
