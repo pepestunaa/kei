@@ -15,16 +15,13 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 02–03 · K-01 | [Katalog dan CRC](05-pemeriksa-katalog.md) cocok dengan B05. | `Resource` untuk instalasi nyata; pasangan sintetis untuk regresi. |
 | 02–03 · K-02 | [Empat sesi awal](07-jejak-startup.md) lalu [enam sesi dan 19 label](08-sesi-diagnostik.md). | Satu log per pemeriksaan. Periksa asal log dan proses terpisah sebelum mengaitkannya dengan sebuah sesi. |
 | 02–03 · K-03 | [Prioritas per kunci](10-prioritas-dan-regresi.md) cocok dengan B14 dan kasus khusus global sintetis. | Dua JSON valid; [A18–A19](09-konfigurasi-startup.md) membatasi arti hasilnya. |
+| 01 · Katalog Windows | [B15 dan A20–A22](11-katalog-windows.md) memperlihatkan cabang lokal, pembacaan, kandidat penulis dan indeks CCDB. | Profil sesudah sesi 6, katalog instalasi, metadata dan DLL. |
 | 03 · Regresi | [20 tes per mode dan 35 kasus CLI sintetis](10-prioritas-dan-regresi.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Katalog Windows dan salinan profil.** Lanjutkan [B04](01-identifikasi-klien.md#4-dari-bukti-ke-kode)
-   dan [B12](lampiran.md#profil-sesi-keenam) dengan membedakan kesamaan
-   byte katalog, kesamaan isi `.hash` setelah akhir baris, dan sumber
-   pembaruan. Telusuri pembaca pasangan ini dan cari pembanding yang
-   membedakan perubahan isi dari perubahan akhir baris. Aturan XXH32
-   K-01 belum terbukti berlaku pada katalog Windows.
+1. **Katalog Windows dan salinan profil.** Implementasikan [K-04](kontrak/katalog-windows.md)
+   dan bandingkan hasilnya dengan [pengukuran B15](lampiran.md#pasangan-ccdb).
 2. **Sumber definisi lokal.** Mulai dari nama anggota `Includes` yang
    cocok dengan direktori ZIP B05. Pilih satu rujukan, telusuri pembaca
    dan pemakai nilainya. Utamakan definisi Student atau item jika ada
@@ -42,6 +39,7 @@ mengujinya secara lokal. Nomor tahap mengikuti `PROMPT.md`.
 
 | Pekerjaan | Yang perlu dibuktikan di alurnya sendiri |
 |---|---|
+| Asal katalog dalam sesi 6 | Kaitkan pilihan `UseDownloadAssets`, alamat terpilih, pembacaan dan penulisan dalam satu sesi. B15 tidak membuktikan sumber. |
 | Profil Sensei dan lobi | Kaitkan identitas sesi, sumber data pemain dan bagian yang benar-benar dibaca tampilan. Lobi sesi 6 memberi hasil layar saja. |
 | Koleksi → formasi; inventaris dan Student → level | Bedakan definisi dan kepemilikan. Cari contoh diterima/ditolak dan perubahan data sebelum menetapkan batas slot atau biaya. |
 | AP, misi dan hadiah | Periksa sumber nilai AP, kondisi mulai/selesai misi serta perubahan dan pengulangan hadiah. Buktikan hubungan satu per satu. |

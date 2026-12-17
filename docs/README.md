@@ -25,6 +25,8 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 09 | [Prioritas konfigurasi saat startup](09-konfigurasi-startup.md) | Ikuti `LastServer` dari dua berkas ke memori, periksa cabang nilai bawaan dan bedakan waktu baca dari waktu simpan. |
 | K-03 | [Kontrak prioritas konfigurasi](kontrak/prioritas-konfigurasi.md) | Bedakan kunci absen, kosong dan terisi pada dua JSON valid. |
 | 10 | [Prioritas dan regresi tiga pemeriksa](10-prioritas-dan-regresi.md) | Uji `kei-konfig`, bandingkan dengan B14 dan ulangi [35 kasus CLI sintetis](../tests/regresi_cli.py) tanpa instalasi. |
+| 11 | [Katalog Windows dan salinan profil](11-katalog-windows.md) | Ikuti `file://`, penulisan `.hash` dan pembacaan empat blok CCDB hingga satu daftar dependensi. |
+| K-04 | [Kontrak perbandingan CCDB](kontrak/katalog-windows.md) | Pisahkan perubahan byte, penanda teks dan akhir baris. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

@@ -1,5 +1,23 @@
 # Progres Kei
 
+## 17 Desember 2026 · katalog Windows sesudah `68fef94`
+
+**[Bab 11](11-katalog-windows.md).** Saya mencatat kelanjutan mandiri
+di `6015f09`, memeriksa manifest dan tujuh SHA-256 terkait. REA 6.7.0
+tidak memiliki target terbuka; saya memakai P3 dan pembacaan langsung
+DLL serta metadata. Dua [pemeriksa](lampiran.md#pembaca-katalog-windows)
+lulus: alamat `file://` mungkin dipakai untuk `RemoteCatalogURL`, penulis
+teks memakai `WriteLine`, pembaca menghapus CR/LF. Pencarian panggilan
+langsung saja melewatkan slot 2 strategi. MD5 atas seluruh katalog tidak
+cocok dengan penanda. Saya mengoreksi pembacaan panjang string dan
+memeriksa keempat blok sampai tepat akhir berkas. B15 memberi 265.742
+lokasi dan 353.201 kunci.
+
+Saya menetapkan [K-04](kontrak/katalog-windows.md) sebelum kode. Berikutnya
+uji isi dan penanda secara terpisah, lalu verifikasi rantai `Includes`
+sampai pemakai definisi lokal. Asal salinan sesi 6 dan U01 masih terbuka.
+Pemeriksaan luring ini tidak memerlukan Arisu.
+
 ## 17 Desember 2026 · K-03 dan regresi selesai
 
 **[Bab 10](10-prioritas-dan-regresi.md) · U01 tetap terbuka.** Saya

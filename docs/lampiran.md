@@ -1072,3 +1072,233 @@ Saya membandingkan tujuan panggilan langsung, slot, beberapa instruksi,
 tipe dan nilai pada disk.
 Blok ini tidak menjalankan klien, menilai semua lintasan atau membaca
 nilai permintaan dari proses.
+
+## Pembaca katalog Windows
+
+Untuk [A20–A22](11-katalog-windows.md), saya periksa kembali bagian
+angka yang menentukan kesimpulan. Posisi modul dihitung dari awal
+berkas DLL. `site` adalah RVA. Saya memeriksa tujuan langsung dan
+entri tabel fungsi secara terpisah.
+
+```powershell
+@'
+from pathlib import Path
+from struct import unpack_from as read, iter_unpack
+import pefile, capstone
+
+game = Path('D:/SteamLibrary/steamapps/common/BlueArchive')
+b = (game/'BlueArchive_Data/il2cpp_data/Metadata/global-metadata.dat').read_bytes()
+d = (game/'GameAssembly.dll').read_bytes()
+h = read('<64I',b)
+assert h[:2] == (0xfab11baf,31)
+pe = pefile.PE(data=d,fast_load=True)
+base = pe.OPTIONAL_HEADER.ImageBase
+md = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
+def ptr(p):
+    return pe.get_offset_from_rva(read('<Q',d,p)[0]-base)
+def typ(i):
+    return read('<16i8HII',b,h[40]+88*i)
+def field(i,j):
+    t = typ(i)
+    assert 0 <= j-t[8] < t[18]
+    start = h[6]+read('<I',b,h[24]+12*j)[0]
+    at = ptr(ptr(0xc98ec88)+8*i)+4*(j-t[8])
+    return b[start:b.index(0,start)].decode(),read('<i',d,at)[0]
+def slot(i,j):
+    t = typ(i)
+    assert j < t[21]
+    v, = read('<I',b,h[36]+4*(t[14]+j))
+    assert v >> 29 == 3
+    return (v & 0x1fffffff) >> 1
+def op(site):
+    return next(md.disasm(pe.get_data(site,15),site))
+def ref(site,kind):
+    u = op(site)
+    assert u.mnemonic == 'mov' and 'rip' in u.op_str
+    at = site+u.size+read('<i',u.bytes,u.size-4)[0]
+    v, = read('<Q',pe.get_data(at,8))
+    assert v >> 29 == kind
+    return (v & 0x1fffffff) >> 1
+def literal(site):
+    n,p = read('<II',b,h[2]+8*ref(site,5))
+    return b[h[4]+p:h[4]+p+n]
+def direct(site,module,j,kind='call'):
+    m = read('<7I',b,h[12]+36*j)
+    t = typ(m[1])
+    row = m[6] & 0xffffff
+    assert t[9] <= j < t[9]+t[16] and m[6] >> 24 == 6
+    assert 0 < row <= read('<Q',d,module+8)[0]
+    target = read('<Q',d,ptr(module+16)+8*(row-1))[0]-base
+    u = op(site)
+    assert u.mnemonic == kind and int(u.op_str,16) == target,hex(site)
+
+ba,ms,aa = 0xb3c2ce0,0xcb2b550,0xcb6c580
+for module,dll in [(ba,b'BlueArchive.dll'),(ms,b'mscorlib.dll'),(aa,b'Unity.Addressables.dll')]:
+    assert pe.get_string_at_rva(read('<Q',d,module)[0]-base) == dll
+direct(0x1633918,ba,105578)
+assert field(16051,71996) == ('<_addressable>k__BackingField',32)
+assert [field(16029,j)[1] for j in range(71939,71945)] == list(range(16,57,8))
+assert [literal(s) for s in (0x1630088,0x16300cb)] == [b'catalog_Remote.bytes',b'catalog_Remote.hash']
+assert [literal(s) for s in (0x16302ea,0x1630300)] == [b'catalog_Windows.bytes',b'file://']
+assert [literal(s) for s in (0x24873f0,0x2489330,0x248764b)] == [b'PUB/Resource',b'Catalog',b'Windows']
+defaults = {j:b[h[18]+o] for j,ty,o in iter_unpack('<iii',b[h[16]:h[16]+h[17]]) if ty == 53475 and o >= 0}
+assert [defaults[j] for j in (130254,16047,16051)] == [4,2,0]
+assert ref(0x16302b6,6) == 612054
+assert read('<iii',d,ptr(0xc98ec78)+612054*12) == (24437,10934,-1)
+args = ptr(ptr(0xc98ec48)+8*10934)
+assert read('<Q',d,ptr(ptr(args+8)))[0] == 9884
+assert field(9884,43537) == ('<UseDownloadAssets>k__BackingField',32)
+assert op(0xe166a5).op_str == 'byte ptr [r15 + 0x20], 1'
+assert op(0x16302cb).op_str == 'byte ptr [rax + 0x20], 1'
+direct(0x16302fb,ba,26308)
+direct(0x1633ac7,ba,105395)
+assert field(25246,97605) == ('Empty',0)
+assert slot(26821,13) == 182739 and op(0x1628e77).op_str == 'qword ptr [rax + 0x208]'
+for cr,lf,c1,c2 in [(0x1628e97,0x1628ec3,0x1628ea4,0x1628ed0),
+                    (0x1635b21,0x1635b4e,0x1635b2b,0x1635b5b)]:
+    assert (literal(cr),literal(lf)) == (b'\r',b'\n')
+    direct(c1,ms,170275)
+    direct(c2,ms,170275)
+direct(0x163566e,ba,105708)
+table = 0xb0b7260
+assert [table+x for x in read('<4i',pe.get_data(table,16))] == [0x163598b,0x1635ae5,0x1635a05,0x1635a65]
+assert [slot(11308,j) for j in (4,7,6)] == [71866,71870,71869]
+assert ref(0x163714c,6) == 615288
+t = typ(16029)
+assert read('<ii',b,h[38]+8*t[15]) == (typ(16030)[2],4)
+assert ref(0x1635a98,1) == typ(16030)[2] == 52533
+assert [slot(16029,4+j) for j in (5,1,2)] == [105591,105592,105585]
+assert op(0x1635ad6).op_str == 'r8w, 2' and op(0x1635e40).op_str == 'qword ptr [rax]'
+direct(0x163052f,ba,19363)
+direct(0x1630545,ba,19362,'jmp')
+assert slot(26826,22) == 182789 and op(0x22ac783).op_str == 'qword ptr [rax + 0x298]'
+direct(0xa98a250,aa,259964)
+direct(0xa98a3bb,aa,259969)
+direct(0xa98a410,aa,259971,'jmp')
+assert literal(0xa98c3e7) == b'.bytes'
+direct(0xa98c5a1,aa,259963)
+direct(0xa98a5d8,aa,260016)
+direct(0xa98a7ca,aa,260006)
+assert [slot(26870,j) for j in (16,10,22,15,25)] == [183286,183280,183292,183285,183297]
+assert op(0xa98b29d).op_str == 'eax, 0x42444343' and op(0xa98b2c8).op_str == 'al, 1'
+direct(0x9e58a25,ms,183299)
+for site in (0xa98b5a5,0xa98b5ce,0xa98b798):
+    direct(site,aa,260005)
+for site in (0xa98b5f7,0xa98b620,0xa98b649,0xa98b672):
+    direct(site,aa,260009)
+assert [field(38115,j)[1] for j in range(152514,152520)] == list(range(192,233,8))
+print('jalur, slot, penulis dan pembaca cocok')
+'@ | python -
+```
+
+## Pasangan CCDB
+
+Untuk [B15](11-katalog-windows.md#4-dari-bukti-ke-kode) saya memakai
+dua cara: membandingkan berkas apa adanya, lalu membaca indeks sebagai
+himpunan lokasi. Contoh ini khusus pasangan yang sama dengan B12.
+Pemeriksaan kunci utama memakai himpunan lokasi yang benar-benar saya
+temukan dalam setiap daftar. Saya juga membuka JSON deskripsi untuk
+memastikan batas teks; nama aset tidak dicetak.
+
+```powershell
+@'
+from pathlib import Path
+from struct import unpack, iter_unpack
+from io import BytesIO
+from collections import Counter
+from hashlib import md5
+import json, re
+
+base = Path('D:/SteamLibrary/steamapps/common/BlueArchive/BlueArchive_Data/StreamingAssets')
+settings = json.loads((base/'aa/settings.json').read_bytes())
+remote,cache,main = settings['m_CatalogLocations']
+assert main['m_Dependencies'] == remote['m_Keys']+cache['m_Keys']
+assert remote['m_InternalId'] == cache['m_InternalId'] == '{UnityEngine.Application.persistentDataPath}/catalog_Remote.hash'
+assert main['m_InternalId'] == '{UnityEngine.Application.persistentDataPath}/catalog_Remote.bytes'
+win = base/'PUB/Resource/Catalog/Windows/catalog_Windows'
+profile = Path.home()/'AppData/LocalLow/Nexon Games/Blue Archive/catalog_Remote'
+data = win.with_suffix('.bytes').read_bytes()
+marker = win.with_suffix('.hash').read_bytes()
+assert data == profile.with_suffix('.bytes').read_bytes()
+assert profile.with_suffix('.hash').read_bytes() == marker+b'\r\n'
+assert re.fullmatch(b'[a-f0-9]{32}',marker) and md5(data).hexdigest().encode() != marker
+assert marker not in data and bytes.fromhex(marker.decode()) not in data
+print(len(data),'byte sama, tambahan CRLF')
+
+def integer(s):
+    return unpack('<i',s.read(4))[0]
+def take(s,n):
+    assert n >= 0
+    v = s.read(n)
+    assert len(v) == n
+    return v
+def text(s):
+    n = 0
+    for shift in range(0,35,7):
+        v = take(s,1)[0]
+        n += (v & 127) << shift
+        if v < 128:
+            return take(s,n).decode()
+    raise ValueError('panjang teks')
+def array(s):
+    return [text(s) for _ in range(integer(s))]
+
+s = BytesIO(data)
+assert s.read(5) == b'CCDB\x01' and text(s) == main['m_Keys'][0]
+for raw in [text(s),text(s),*array(s)]:
+    assert json.loads(raw)['m_Id']
+providers,ids = array(s),array(s)
+assert [v.rsplit('.',1)[1] for v in providers] == ['AssetBundleProvider','BundledAssetProvider']
+blocks = []
+for _ in range(4):
+    n = integer(s)
+    print(s.tell()-4,n)
+    blocks.append(take(s,n))
+types = [json.loads(x)['m_ClassName'] for x in array(s)]
+assert integer(s) == 0 and s.tell() == len(data)
+keys,buckets,entries,extra = map(BytesIO,blocks)
+count = integer(keys)
+assert count == integer(buckets)
+total = integer(entries)
+rows = list(iter_unpack('<7i',entries.read()))
+assert len(rows) == total
+deps = {r[2] for r in rows if r[2] != -1}
+targets = set()
+primary = set()
+tags = Counter()
+links = 0
+for j in range(count):
+    assert integer(buckets) == keys.tell()
+    tag = take(keys,1)[0]
+    tags[tag] += 1
+    if tag == 4:
+        integer(keys)
+    else:
+        take(keys,integer(keys)).decode({0:'ascii',1:'utf-16le'}[tag])
+    n = integer(buckets)
+    assert n > 0
+    members = set(unpack(f'<{n}i',take(buckets,4*n)))
+    assert len(members) == n and 0 <= min(members) <= max(members) < total
+    primary.update(i for i in members if rows[i][5] == j)
+    links += n
+    if j in deps:
+        targets.update(members)
+    if j == 333197:
+        assert members == {9,27327,27463,27324}
+assert not keys.read() and not buckets.read() and len(primary) == total
+assert all(rows[i][1] == 0 for i in targets)
+for internal,provider,dep,opaque,pos,key,kind in rows:
+    assert 0 <= internal < len(ids) and 0 <= kind < len(types)
+    if provider == 1:
+        assert 0 <= dep < count and pos == -1
+        continue
+    assert provider == 0 and dep == -1 and pos == extra.tell()
+    assert take(extra,1) == b'\x07'
+    for _ in range(2):
+        take(extra,take(extra,1)[0]).decode('ascii')
+    json.loads(take(extra,integer(extra)).decode('utf-16le'))
+assert not extra.read()
+print(len(ids),len(types),dict(tags),total,links)
+print(dict(Counter(r[1] for r in rows)),len(deps),len(targets))
+'@ | python -
+```
