@@ -28,6 +28,8 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 11 | [Katalog Windows dan salinan profil](11-katalog-windows.md) | Ikuti `file://`, penulisan `.hash` dan pembacaan empat blok CCDB hingga satu daftar dependensi. |
 | K-04 | [Kontrak perbandingan CCDB](kontrak/katalog-windows.md) | Pisahkan perubahan byte, penanda teks dan akhir baris. |
 | 12 | [Menguji `kei-ccdb`](12-pemeriksa-ccdb.md) | Bandingkan dua katalog, uji dependensi dan reproduksi 25 kasus CLI tambahan. |
+| 13 | [Dari `Includes` sampai `CharacterDB.Level`](13-definisi-karakter.md) | Ikuti nama, konteks generik, pembaca tabel serta pemakaian `CharacterId` dan `Level`. |
+| K-05 | [Kontrak anggota tabel](kontrak/anggota-tabel.md) | Cocokkan nama setiap ZIP tanpa membaca isi anggota. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

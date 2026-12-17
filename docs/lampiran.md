@@ -1076,7 +1076,9 @@ nilai permintaan dari proses.
 ## Pembaca katalog Windows
 
 Untuk [A20–A22](11-katalog-windows.md), saya periksa kembali bagian
-angka yang menentukan kesimpulan. Posisi modul dihitung dari awal
+angka yang menentukan kesimpulan. Saya memakai pemetaan DLL yang sama
+untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama.
+Posisi modul dihitung dari awal
 berkas DLL. `site` adalah RVA. Saya memeriksa tujuan langsung dan
 entri tabel fungsi secara terpisah.
 
@@ -1188,6 +1190,115 @@ for site in (0xa98b5f7,0xa98b620,0xa98b649,0xa98b672):
     direct(site,aa,260009)
 assert [field(38115,j)[1] for j in range(152514,152520)] == list(range(192,233,8))
 print('jalur, slot, penulis dan pembaca cocok')
+
+import zipfile
+def name(pos):
+    start = h[6]+pos
+    return b[start:b.index(0,start)].decode()
+def method(i):
+    return read('<7I4H',b,h[12]+36*i)
+def spec(j):
+    return read('<iii',d,ptr(0xc98ec78)+12*j)
+def params(i):
+    p = ptr(ptr(0xc98ec48)+8*i)
+    return [read('<Q',d,ptr(ptr(p+8)+8*k))[0] for k in range(read('<Q',d,p)[0])]
+
+sharp,flat = 0xb3c5110,0xb3c4c40
+for module,dll in [(sharp,b'ICSharpCode.SharpZipLib.dll'),(flat,b'FlatBuffers.dll')]:
+    assert pe.get_string_at_rva(read('<Q',d,module)[0]-base) == dll
+resource = game/'BlueArchive_Data/StreamingAssets/PUB/Resource'
+key = (literal(0x3a1cecc)+name(typ(10077)[0]).encode()+literal(0x3a1cef6)).lower()
+catalog = (resource/'Catalog/TableBundles/TableCatalog.bytes').read_bytes()
+assert catalog.count(key) == 1 and catalog.index(key) == 1810
+assert read('<ii',catalog,1802) == (~52,52)
+archive = resource/'Preload/TableBundles'/literal(0x1629202).decode()
+with zipfile.ZipFile(archive) as z:
+    member = z.infolist()[25]
+    assert member.filename.encode() == key.rsplit(b'/',1)[1]
+    assert (member.header_offset,member.file_size,member.compress_size) == (14039807,344,361)
+    assert (member.flag_bits,member.compress_type,member.CRC) == (9,8,0x927eaed5)
+for site in (0xe4c20d,0xe611db):
+    direct(site,ba,105712)
+direct(0x1634277,ba,105650,'jne')
+assert [field(i,j)[1] for i,j in [(16032,71963),(9804,43258),(9802,43257),
+        (9802,43254),(16032,71966)]] == [72,16,40,16,96]
+assert ref(0x1632888,6) == 122180 and spec(122180) == (181947,1141,-1)
+assert params(1141) == [25246,25246]
+assert field(16039,71993) == ('<UseTable>k__BackingField',18)
+assert op(0x162f9e1).op_str == 'byte ptr [rdi + 2], 1'
+actual = read('<ii',b,h[38]+8*typ(15996)[15])
+assert actual == (typ(17688)[2],4) and slot(15996,5) == 105408
+direct(0x162fa00,ba,105403)
+direct(0x3a1cf06,ba,26267)
+direct(0x24738d3,ba,105570,'jmp')
+direct(0x1629806,ms,170295)
+direct(0x1629818,ba,105410,'jmp')
+direct(0x162920c,ba,105407)
+direct(0x1629393,ms,183027)
+direct(0x162943f,sharp,266182)
+assert ref(0x162997e,6) == 597622
+direct(0x16299a4,ba,105411)
+direct(0x1629f05,ba,105651)
+direct(0x1629f4b,ba,105713,'jmp')
+assert ref(0x1632a29,6) == ref(0x16342df,6) == 122210
+direct(0x16299d1,ms,183027)
+direct(0x1629a8f,sharp,266182)
+assert slot(39013,34) == 266191 and op(0x1629b20).op_str == 'r10, qword ptr [rax + 0x358]'
+
+assert params(11301) == [10077] and params(11150) == [10078]
+for row,j,m,rva in [(545570,562540,109233,0x3a1ce20),(545666,562648,109285,0x3a25780),
+                    (545776,562762,109286,0x3a312a0),(545717,562700,109287,0x3a29610)]:
+    v,c = read('<ii',d,ptr(0xc98ec58)+16*row)
+    assert v == j and spec(j) == (m,-1,11301)
+    assert read('<Q',d,ptr(0xb217f00)+8*c)[0] == base+rva
+for row,owner,idx,j,m in [(530,109233,2781,562623,109285),(540,109285,2823,562739,109286)]:
+    token,start,n = read('<III',d,ptr(ba+72)+12*row)
+    assert token == method(owner)[6] and start <= idx < start+n
+    p = ptr(ba+88)+16*idx
+    assert read('<Q',d,p)[0] == 3 and read('<I',d,ptr(p+8))[0] == j and spec(j)[0] == m
+assert [ref(a,6) for a in (0x1b0f3d4,0x1b0d9fc,0x1b0db34)] == [562540,562700,352702]
+assert op(0x1b0f3de).op_str == '0x3a1ce20' and op(0x1b0da0e).op_str == '0x3a29610'
+assert slot(17176,9) == 113804 and slot(17176,6) == 113795
+direct(0x3a1cf47,ba,117292)
+direct(0x3a31386,flat,271356)
+direct(0x3a31444,ms,172575)
+direct(0x3a314b5,ms,179326)
+assert literal(0x3a313a7).decode()+name(typ(10077)[0]) == name(method(65006)[0])
+assert method(65006)[10] == 1 and method(65007)[10] == 2
+assert read('<I',b,h[22]+12*method(65006)[4]+8)[0] == typ(39929)[2]
+direct(0xedc965,flat,271379)
+assert spec(598570)[1] == spec(598573)[1] == 3398
+assert [ref(a,6) for a in (0x3a258a0,0x3a296ae)] == [598570,598573]
+assert params(32893) == [17176] and spec(ref(0x1b0c634,6)) == (109291,-1,32893)
+assert ref(0x1b0e0ab,6) == 562700
+direct(0x1b0e0cf,ba,65012)
+for site,j in [(0x1b0da18,65012),(0x1b0dad4,65010),(0x1b0db7f,65027),(0x1b0db99,113280),
+               (0x1b0dbcc,65031),(0x1b0dcbb,85312),(0x11998a9,85313),(0x1b0e2af,117348)]:
+    direct(site,ba,j)
+assert (method(65027)[2],method(65031)[2]) == (typ(25363)[2],typ(25362)[2])
+assert [op(a).op_str for a in (0x1b0dbd1,0x1b0dcae,0x11997b0,0x11998a6,0x1199ba0,0x1199cba,0x1199cbe)] == [
+    'dword ptr [rsp + 0x84], eax','r8d, dword ptr [rsp + 0x84]','esi, r8d','r9d, esi',
+    'dword ptr [rsp + 0x44], r9d','eax, dword ptr [rsp + 0x44]','dword ptr [r13 + 0x24], eax']
+assert field(13460,60789) == ('<Level>k__BackingField',36)
+assert field(17176,76365) == ('defaultCharacters',24)
+assert op(0x1b0e0e4).op_str == '0x1b0e28c'
+from collections import Counter
+tasks = Counter()
+start,end = 0x1a5b7a0,0x1a60072
+for ins in md.disasm(pe.get_data(start,end-start),start):
+    if ins.mnemonic != 'mov' or 'rip +' not in ins.op_str or not ins.op_str.endswith(']'):
+        continue
+    addr = ins.address+ins.size+read('<i',ins.bytes,ins.size-4)[0]
+    v, = read('<Q',pe.get_data(addr,8))
+    if v >> 29 != 6:
+        continue
+    m,cls,arg = spec((v & 0x1fffffff) >> 1)
+    nm = name(method(m)[0])
+    if nm in ('CreateLoadTask','CreateLoadDataFromAssetTask'):
+        tasks[nm] += 1
+        assert all(17176 not in params(j) for j in (cls,arg) if j >= 0)
+assert tasks == {'CreateLoadTask':116,'CreateLoadDataFromAssetTask':6}
+print('nama, pembaca, CharacterId dan Level cocok')
 '@ | python -
 ```
 
@@ -1302,3 +1413,77 @@ print(len(ids),len(types),dict(tags),total,links)
 print(dict(Counter(r[1] for r in rows)),len(deps),len(targets))
 '@ | python -
 ```
+
+## Direktori tabel
+
+Pembanding [B16](13-definisi-karakter.md) memakai `zipfile` untuk
+metadata direktori saja. Saya menguji urutan terpisah dari kesamaan
+himpunan. Pengukuran ini berlaku pada katalog instalasi saat diperiksa.
+
+```powershell
+@'
+from collections import Counter
+from pathlib import Path
+from struct import unpack_from
+from zipfile import ZipFile
+import xxhash
+
+root = Path('D:/SteamLibrary/steamapps/common/BlueArchive/BlueArchive_Data/StreamingAssets/PUB/Resource')
+data = (root/'Catalog/TableBundles/TableCatalog.bytes').read_bytes()
+assert xxhash.xxh32(data).intdigest() == 3410201042
+p = 5
+def text():
+    global p
+    inv,n = unpack_from('<ii',data,p)
+    assert inv == ~n and n > 0
+    p += 8+n
+    return data[p-n:p].decode('ascii')
+
+archives,names = set(),set()
+summary = Counter()
+maximum = largest = reordered = 0
+for i in range(unpack_from('<i',data,1)[0]):
+    start = p
+    name = text()
+    assert data[p] == 4
+    p += 1
+    assert text() == name and Path(name).name == name
+    crc,pre,n = unpack_from('<QBi',data,p)
+    p += 13
+    if n == -1:
+        continue
+    assert name.lower() not in archives and n > 0 and crc == 0
+    archives.add(name.lower())
+    paths = [text() for _ in range(n)]
+    assert all(k.startswith('rawdata/') and k == k.lower() for k in paths)
+    expected = [k.rsplit('/',1)[1] for k in paths]
+    if i == 4:
+        assert (start,name,n,pre) == (311,'Excel.zip',64,1)
+        assert expected[25] == 'defaultcharacterexceltable.bytes'
+    group = 'Preload' if pre else 'GameData'
+    path = root/group/'TableBundles'/name
+    with ZipFile(path) as z:
+        assert not z.comment
+        actual = z.namelist()
+        assert len(actual) == len(set(actual)) == n
+        assert not names.intersection(actual)
+        assert all(s.isascii() and s == s.lower() and '/' not in s for s in actual)
+        assert sorted(actual) == sorted(expected)
+        reordered += actual != expected
+        names.update(actual)
+        for m in z.infolist():
+            assert (m.flag_bits,m.compress_type,m.extra,m.comment) == (9,8,b'',b'')
+            assert m.header_offset+30+len(m.filename)+m.compress_size <= z.start_dir
+        maximum = max(maximum,path.stat().st_size-22-z.start_dir)
+        largest = max(largest,n)
+    summary[group] += n
+    summary[group+' ZIP'] += 1
+assert data[p:] == bytes(4)
+print(len(archives),len(names),maximum,largest,reordered)
+print(dict(summary))
+'@ | python -
+```
+
+Hasil: `6461 6976 22749 325 0`, lalu Preload 84 anggota dalam 16 ZIP
+dan GameData 6.892 anggota dalam 6.445 ZIP. Nol terakhir menghitung
+arsip dengan urutan nama yang berbeda.

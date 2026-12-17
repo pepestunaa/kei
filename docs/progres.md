@@ -1,5 +1,23 @@
 # Progres Kei
 
+## 17 Desember 2026 · pemakai definisi karakter
+
+**[Bab 13](13-definisi-karakter.md).** Saya mengikuti anggota nomor
+25 di `Excel.zip` dari rujukan tunggal B16 sampai pembentukan nama
+dari tipe 10077. Saya memeriksa cache dan pencarian lewat `_bundleMap`,
+dua rujukan konteks generik dan pembaca refleksi. Pemeriksa instruksi
+sempat berhenti di `0x1629f4b` karena mengharapkan `call`. Setelah
+koreksi ke `jmp`, pemeriksaan lulus sampai penyimpanan `Level` pada
+`CharacterDB`. Di 122 rujukan tugas pemuatan yang diperiksa, saya belum
+menemukan argumen langsung tipe 17176. `EchelonDBCreate` mengambil
+objek itu tetapi belum menunjukkan pendaftarannya.
+
+Saya membandingkan 6.976 nama pada 6.461 direktori pusat, termasuk
+pembagian Preload dan GameData. Semua cocok. Saya menetapkan
+[K-05](kontrak/anggota-tabel.md) untuk menguji hubungan nama di Zig.
+Isi anggota, kepemilikan pemain, sumber katalog sesi 6 dan U01 masih
+memerlukan pembanding masing-masing.
+
 ## 17 Desember 2026 · K-04 teruji
 
 **[Bab 12](12-pemeriksa-ccdb.md).** `8c358fa` → `4047e41` → `d6818d8`.

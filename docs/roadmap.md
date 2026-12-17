@@ -17,14 +17,13 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 02–03 · K-03 | [Prioritas per kunci](10-prioritas-dan-regresi.md) cocok dengan B14 dan kasus khusus global sintetis. | Dua JSON valid; [A18–A19](09-konfigurasi-startup.md) membatasi arti hasilnya. |
 | 01 · Katalog Windows | [B15 dan A20–A22](11-katalog-windows.md) memperlihatkan cabang lokal, pembacaan, kandidat penulis dan indeks CCDB. | Profil sesudah sesi 6, katalog instalasi, metadata dan DLL. |
 | 02–03 · K-04 | [Perbandingan CCDB](12-pemeriksa-ccdb.md) cocok dengan B15. | Dua pasang berkas `.bytes` dan `.hash` untuk membandingkan instalasi dengan profil. |
+| 01 · Definisi karakter | [B16 dan A23–A25](13-definisi-karakter.md) menghubungkan `Includes`, pembaca dan pemakaian `Level` secara statis. | Katalog, direktori ZIP, metadata dan DLL build yang sama. |
 | 03 · Regresi | [25 tes per mode dan 60 kasus CLI sintetis](12-pemeriksa-ccdb.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Sumber definisi lokal.** Mulai dari nama anggota `Includes` yang
-   cocok dengan direktori ZIP B05. Pilih satu rujukan, telusuri pembaca
-   dan pemakai nilainya. Utamakan definisi Student atau item jika ada
-   bukti. Jangan menetapkan format isi atau data pemain dari nama.
+1. **Anggota tabel.** Implementasikan [K-05](kontrak/anggota-tabel.md),
+   uji kesalahan rujukan antararsip dan cocokkan dengan B16.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks
@@ -39,6 +38,7 @@ mengujinya secara lokal. Nomor tahap mengikuti `PROMPT.md`.
 | Pekerjaan | Yang perlu dibuktikan di alurnya sendiri |
 |---|---|
 | Asal katalog dalam sesi 6 | Kaitkan pilihan `UseDownloadAssets`, alamat terpilih, pembacaan dan penulisan dalam satu sesi. B15 tidak membuktikan sumber. |
+| Definisi karakter bawaan | Buktikan pendaftaran dan penerima `DefaultSettingData`, pilihan pembaca dan contoh baris yang dapat dibandingkan. [Batas A25](13-definisi-karakter.md#7-batas-kesimpulan). |
 | Profil Sensei dan lobi | Kaitkan identitas sesi, sumber data pemain dan bagian yang benar-benar dibaca tampilan. Lobi sesi 6 memberi hasil layar saja. |
 | Koleksi → formasi; inventaris dan Student → level | Bedakan definisi dan kepemilikan. Cari contoh diterima/ditolak dan perubahan data sebelum menetapkan batas slot atau biaya. |
 | AP, misi dan hadiah | Periksa sumber nilai AP, kondisi mulai/selesai misi serta perubahan dan pengulangan hadiah. Buktikan hubungan satu per satu. |

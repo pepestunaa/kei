@@ -23,7 +23,10 @@
 - [x] Wajibkan pemeriksaan roadmap dan kelanjutan mandiri setelah setiap tahap.
 - [x] Telusuri pembaca dan kandidat penulis katalog Windows, ukur struktur B15 dan tetapkan K-04.
 - [x] Uji K-04 pada dua katalog, perubahan isi, penanda, akhir baris dan rujukan rusak.
-- [ ] Hubungkan satu rujukan Includes B05 dengan pembaca dan pemakai definisi lokal.
+- [x] Hubungkan satu rujukan Includes B05 dengan pembaca dan pemakai definisi lokal.
+- [ ] Implementasikan K-05 dan uji pasangan nama B16 beserta contoh ZIP sintetis.
+- [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
+- [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.
 - [ ] Bandingkan kelanjutan startup ketika hasil informasi server tidak tersedia.
 - [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.
