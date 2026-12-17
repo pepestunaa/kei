@@ -37,6 +37,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 17 | [Dari ID katalog ke ukuran bundle Windows](17-bundle-windows.md) | Ikuti dua akar properti dan cocokkan 27.567 nama dan ukuran. |
 | K-07 | [Kontrak pasangan bundle](kontrak/bundle-windows.md) | Bedakan berkas hilang, ukuran berbeda dan berkas sisa. |
 | 18 | [Memeriksa bundle tanpa membuka isinya](18-inventaris-bundle.md) | Uji indeks ID terbalik, opsi JSON dan pergantian halaman direktori Windows. |
+| 19 | [Dua jalur ke cache mata uang](19-sinkronisasi-akun.md) | Ikuti antrean sinkronisasi akun, 28 pilihan protokol dan percabangan saat data kosong. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

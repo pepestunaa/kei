@@ -1,5 +1,17 @@
 # Progres Kei
 
+## 17 Desember 2026 · dua penulis cache mata uang
+
+**[Bab 19](19-sinkronisasi-akun.md).** Dari `6fc3279` saya menguji
+A31–A33 pada DLL dan metadata yang sama. Saya membedakan tipe generik
+dari indeks kelas dan menemukan kode bersama untuk `Deserialize`.
+Sebanyak 28 nilai pada `NoPart` cocok dengan pembaca tipe balasan.
+`ItemListResponse` bernilai 4000 ada di tipe luar tanpa pasangan dalam
+daftar ini. `SyncCurrency` menerima data dari jalur sinkronisasi akun
+dan hasil parcel. Pemeriksa instruksi lulus. Saya lanjutkan dari
+`DBCache` ke waktu dan biaya masuk. Asal data suatu sesi dan jawaban
+U01 masih terbuka. Belum ada dasar baru untuk Arisu.
+
 ## 17 Desember 2026 · K-07 teruji
 
 **[Bab 18](18-inventaris-bundle.md).** `ef71fd8` → `1f19794` → `6881d3e`.

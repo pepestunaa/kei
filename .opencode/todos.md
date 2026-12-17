@@ -29,6 +29,7 @@
 - [x] Implementasikan K-06 dan bandingkan inventaris beserta kasus ambigu dengan B17.
 - [x] Cocokkan ID internal dan ukuran bundle B15 dengan lokasi fisik Windows serta pembaca opsi.
 - [x] Implementasikan K-07 dan uji selisih nama dan ukuran terhadap B18.
+- [x] Ikuti dua sumber AccountCurrencyDB sampai penulisan cache serta periksa pilihan protokol NoPart.
 - [ ] Telusuri AP dari data akun dan waktu hingga pemeriksaan biaya WeekDungeonTask.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.

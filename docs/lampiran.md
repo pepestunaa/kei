@@ -1078,8 +1078,10 @@ nilai permintaan dari proses.
 Untuk [A20–A22](11-katalog-windows.md), saya periksa kembali bagian
 angka yang menentukan kesimpulan. Saya memakai pemetaan DLL yang sama
 untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
-dan [A26–A28](15-jalur-media.md) setelah baris kedua. Bagian terakhir
-memeriksa [A29–A30](17-bundle-windows.md).
+dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
+saya memeriksa [A29–A30](17-bundle-windows.md) dan
+[A31–A33](19-sinkronisasi-akun.md). Saya memakai kembali fungsi
+pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
 berkas DLL. `site` adalah RVA. Saya memeriksa tujuan langsung dan
 entri tabel fungsi secara terpisah.
@@ -1412,6 +1414,125 @@ assert op(0xac5fb20).mnemonic == 'je'
 assert operands(0xac5f9b0,0xac5fb11,0xac5fb20,0xac5fbb3,0xac5fbd7) == [
     'rsi, rcx','edi, edi','0xac5fbd7','rdi, qword ptr [rsi + 0x40]','rax, rdi']
 print('akar Windows dan field ukuran cocok')
+
+# A31: cocokkan kedua jalur penambahan pada List dengan getter tiap tipe balasan.
+def entry(j):
+    row = method(j)[6] & 0xffffff
+    assert 0 < row <= read('<Q',d,ba+8)[0]
+    return read('<Q',d,ptr(ba+16)+8*(row-1))[0]-base
+def generic_type(index):
+    p = ptr(ptr(0xc98ec68)+8*index)
+    assert (read('<I',d,p+8)[0] >> 16) & 255 == 0x15
+    cls = ptr(p)
+    args = ptr(cls+8)
+    return read('<Q',d,ptr(cls))[0], [read('<Q',d,ptr(ptr(args+8)+8*k))[0]
+                                     for k in range(read('<Q',d,args)[0])]
+def backing(owner,j,label,off):
+    assert field(owner,j) == ('<'+label+'>k__BackingField',off)
+def protocol(owner):
+    t = typ(owner)
+    j, = [k for k in range(t[9],t[9]+t[16]) if name(method(k)[0]) == 'get_Protocol']
+    assert method(j)[2] == typ(12185)[2]
+    u = op(entry(j))
+    assert u.mnemonic == 'mov' and u.op_str.startswith('eax, ')
+    assert op(u.address+u.size).mnemonic == 'ret'
+    return int(u.op_str.split(', ')[1],0)
+assert method(20775)[1] == 3279 and typ(3279)[3] == typ(3287)[2]
+assert name(typ(3287)[0]) == 'LoginTask' and entry(20775) == 0x230ac70
+assert spec(ref(0x230b5eb,6)) == (71535,-1,34869) and params(34869) == [2009]
+arg = ptr(ptr(ptr(ptr(0xc98ec48)+8*34869)+8))
+assert (read('<I',d,arg+8)[0] >> 16) & 255 == 0x12
+shared,code = read('<ii',d,ptr(0xc98ec58)+16*558321)
+assert spec(shared) == (71535,-1,122)
+assert int(op(0x230b5f2).op_str,16) == read('<Q',d,ptr(0xb217f00)+8*code)[0]-base
+assert spec(ref(0x230b600,6)) == (182194,11415,-1) and params(11415) == [11271]
+assert name(method(182194)[0]) == 'Enqueue' and op(0x230b60a).op_str == 'rdx, rax'
+assert name(typ(12185)[0]) == 'Protocol'
+assert typ(2009)[4] == typ(2011)[2] and slot(2009,8) == 12986
+assert name(typ(2009)[0]) == 'AccountLoginSyncNoPartNetworkTask'
+assert method(12989)[9] == 8 and name(method(12989)[0]) == 'get_SyncProtocols'
+assert ref(0x21d88e9,1) == method(12986)[2] == method(12989)[2] == 24478
+assert generic_type(24478) == (26730,[12185])
+assert spec(ref(0x21d8910,6)) == (182090,10383,-1) and params(10383) == [12185]
+assert name(method(182090)[0]) == 'Add'
+start = entry(12986)
+assert start == 0x21d88b0
+ops = list(md.disasm(pe.get_data(start,0x21d923d-start),start))
+assert ops[-1].address == 0x21d923c and ops[-1].mnemonic == 'ret'
+def constants(prefix):
+    return [int(u.op_str[len(prefix):],0) for u in ops
+            if u.mnemonic == 'mov' and u.op_str.startswith(prefix)]
+requested = constants('dword ptr [rax + rcx*4 + 0x20], ')
+assert requested == constants('edx, ') and len(requested) == len(set(requested)) == 28
+assert sum(u.mnemonic == 'call' and u.op_str == 'qword ptr [r8 + 8]' for u in ops) == 28
+assert requested[:3] == [20000,1003,2000]
+assert protocol(12121) == protocol(12122) == 0x3fb
+for j,label,v in [(56401,'Account_CurrencySync',1003),(56417,'Account_LoginSync',1019),
+                  (56424,'Character_List',2000)]:
+    assert name(read('<I',b,h[24]+12*j)[0]) == label
+    off, = [o for k,ty,o in iter_unpack('<iii',b[h[16]:h[16]+h[17]]) if k == j and ty == 53475]
+    assert read('>H',b,h[18]+off)[0] == 0x8000 | (v << 1)
+assert typ(12122)[8] == 56256 and typ(12122)[18] == 36
+responses = {}
+for j in range(56257,56286):
+    i = field_type(j)
+    v = protocol(i)
+    assert v not in responses
+    responses[v] = (j,i,field(12122,j)[1])
+assert set(requested) <= responses.keys() and responses.keys()-set(requested) == {4000}
+assert responses[4000] == (56262,12725,0x88) and name(typ(12725)[0]) == 'ItemListResponse'
+assert responses[1003] == (56258,12088,0x68)
+print('NoPart',len(requested),'tipe balasan',len(responses),'tambahan',4000)
+
+# A32: pengirim, penerima, percabangan dan badan generik bersama.
+assert ref(0x21db225,1) == typ(2010)[2] and typ(2010)[3] == typ(2011)[2]
+assert field(2010,8501) == ('<>4__this',32)
+assert entry(12996) == 0x21db2b0 and method(12996)[1] == 2010
+assert operands(0x21db251,0x21db365,0x21db46c) == [
+    'qword ptr [rdi + 0x20], rsi','rdi, qword ptr [rsi + 0x20]','qword ptr [rax + 0x1b8]']
+backing(12121,56254,'SyncProtocols',64)
+backing(12121,56255,'SkillCutInOption',72)
+assert operands(0x21db476,0x21db489) == ['qword ptr [rbx + 0x40], rax','qword ptr [rbx + 0x48], r14']
+assert [ref(a,3) for a in (0x21db4ad,0x21db4da,0x21db524)] == [12990,12988,12992]
+for a,j in [(0x21db45a,77085),(0x21db504,71757),(0x21db599,71531),(0x21d9374,71762)]:
+    direct(a,ba,j)
+direct(0x21db435,ms,173381)
+direct(0x21db556,core,225415)
+assert operands(0x21db4f8,0x21db4fb,0x21db4fe) == ['rcx, rbx','rdx, r14','r8, r15']
+backing(11271,53355,'SessionFinished',48)
+assert op(entry(12992)).op_str == 'eax, byte ptr [rcx + 0x30]'
+assert generic_type(method(71762)[2]) == (25430,[12185,25246])
+assert operands(0x21d9385,0x21d9388,0x21d93ce) == [
+    'ebx, dword ptr [rax + 0x10]','dword ptr [rsp + 0x2c], 0x3fb','rdx, qword ptr [rdi + 0x18]']
+direct(0x21d93c5,ms,173379)
+assert op(0x21d93cc).mnemonic == 'je' and op(0x21d93cc).op_str == '0x21d9432'
+assert slot(2011,7) == 71588 and op(0x21d944e).op_str == 'qword ptr [rax + 0x1a8]'
+assert op(0x21d9454).mnemonic == 'xor' and op(0x21d9454).op_str == 'eax, eax'
+assert spec(ref(0x21d93d2,6)) == (71580,-1,35636) and params(35636) == [12122]
+shared,code = read('<ii',d,ptr(0xc98ec58)+16*560234)
+assert spec(shared) == (71580,-1,122) and params(122) == [25565]
+assert name(typ(25565)[0]) == 'Object' and name(method(71580)[0]) == 'Deserialize'
+assert int(op(0x21d93e7).op_str,16) == read('<Q',d,ptr(0xb217f00)+8*code)[0]-base
+
+# A33: dua masukan untuk cache yang sama.
+backing(12122,56258,'AccountCurrencySyncResponse',104)
+backing(12088,56170,'AccountCurrencyDB',88)
+backing(13373,60287,'AccountCurrencyDB',32)
+assert field(1314,6081) == ('CurrencyInfo',104) and field_type(6081) == 1287
+backing(1287,5993,'DBCache',16)
+assert [field_type(j) for j in (56170,60287,5993)] == [13407]*3
+assert operands(0x21d93f5,0x21d9554,0x21d955b,0x21d95d0,0x21d95dd) == [
+    'rsi, rax','rdi, qword ptr [rsi + 0x68]','0x21d9679',
+    'rcx, qword ptr [rax + 0x68]','rdx, qword ptr [rdi + 0x58]']
+assert operands(0x199c850,0x199c9f5,0x199ca02) == [
+    'rdi, r9','rcx, qword ptr [rsi + 0x68]','rdx, qword ptr [rdi + 0x20]']
+direct(0x21d95e7,ba,8075)
+direct(0x199ca09,ba,8075)
+assert [op(a).mnemonic for a in (0x21d955b,0x1993f5d,0x1993f60,0x1993f62)] == ['je','test','je','mov']
+assert operands(0x1993f5d,0x1993f60,0x1993f62,0x199b200,0x199b209) == [
+    'rdx, rdx','0x1993fcf','qword ptr [rcx + 0x10], rdx',
+    'rax, qword ptr [rsi + 0x68]','rsi, qword ptr [rax + 0x10]']
+print('pengirim, dua jalur ke cache dan pembaca cocok')
 '@ | python -
 ```
 
