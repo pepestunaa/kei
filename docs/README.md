@@ -44,6 +44,8 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 23 | [Dua ID untuk inventaris dan kepemilikan Student](23-inventaris-student.md) | Ikuti daftar akun dan hasil misi sampai kunci kamus dan pemeriksaan layar detail. |
 | 24 | [Nomor tim, kapasitas dan ID anggota](24-formasi.md) | Bandingkan indeks tiga metode dan bedakan daftar tim dari tempat anggota. |
 | 25 | [Nomor tim dan ID dalam preset](25-nomor-dan-preset.md) | Cocokkan tujuh jenis WeekDungeon dan ikuti perubahan ID Main/Support menjadi Striker/Special. |
+| 26 | [Riwayat preset di profil lokal](26-riwayat-preset.md) | Bandingkan dua kamus dan tiga berkas, termasuk perbedaan antara APC absen dan `null`. |
+| K-08 | [Kontrak riwayat preset](kontrak/riwayat-preset.md) | Hitung posisi dan selisih bentuk tanpa mencetak ID atau label. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

@@ -30,13 +30,13 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Koleksi Student | [A43–A45](23-inventaris-student.md) membedakan dua mode sinkronisasi dan dua ID. | DLL dan metadata. Kepemilikan aktual belum teruji. |
 | 01 · Formasi | [A46–A48](24-formasi.md) memisahkan nomor tim, kapasitas dan pemeriksaan anggota. | DLL dan metadata. Belum menguji penerimaan formasi. |
 | 01 · Nomor dan preset | [A49–A51](25-nomor-dan-preset.md) menghubungkan ID anggota dengan preset. | DLL dan metadata. Batas nomor aktual belum diketahui. |
+| 01–02 · Riwayat preset | [B19 dan A52–A53](26-riwayat-preset.md) memberi bentuk masukan dan pembanding [K-08](kontrak/riwayat-preset.md). | Profil lokal atau data sintetis. |
 | 03 · Regresi | [35 tes per mode dan 143 kasus CLI sintetis](18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Riwayat preset.** Bandingkan pembentukan kamus dengan bentuk
-   berkas lokal. Tetapkan kontrak hitungan tersamarkan bila ada
-   contoh kosong dan terisi, lalu uji hasilnya.
+1. **K-08.** Implementasikan `kei-preset`, uji kasus sintetis dan
+   cocokkan kedua baris dengan Python untuk setiap berkas B19.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks

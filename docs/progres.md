@@ -1,5 +1,14 @@
 # Progres Kei
 
+## 17 Desember 2026 · pembanding riwayat preset
+
+**[Bab 26](26-riwayat-preset.md).** Dari `5e06ba9`, A52–A53
+dan B19 lulus. Saya memperbaiki `KeyError` pada sampel 428 byte
+dengan memisahkan `ApcUniqueIds` absen dari `null`. Tiga berkas
+memberi 11 objek dan 19 posisi kosong. Hash masing-masing stabil
+selama pengukuran. Belum ada bukti build penulis atau contoh larik
+APC di disk. [K-08](kontrak/riwayat-preset.md) siap diuji secara lokal.
+
 ## 17 Desember 2026 · nomor tim dan ID preset
 
 **[Bab 25](25-nomor-dan-preset.md).** Dari `c3be319`, 19 SHA-256,

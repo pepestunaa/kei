@@ -36,7 +36,8 @@
 - [x] Bandingkan daftar karakter akun dan hasil, kunci inventaris serta pembaca kepemilikan.
 - [x] Telusuri indeks tim, kapasitas lokal dan pemeriksaan ID anggota formasi.
 - [x] Bandingkan pemeriksaan nomor tim, jenis WeekDungeon dan ID preset Striker/Special.
-- [ ] Cocokkan bentuk riwayat preset dengan pembaca dan penulis lokal, lalu tetapkan kontrak pemeriksa.
+- [x] Cocokkan bentuk riwayat preset dengan pembaca dan penulis lokal, lalu tetapkan kontrak pemeriksa.
+- [ ] Implementasikan K-08, uji keluaran tersamarkan dan cocokkan dengan tiga berkas B19.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.

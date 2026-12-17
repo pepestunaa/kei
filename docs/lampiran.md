@@ -1082,8 +1082,8 @@ dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
 saya memeriksa [A29–A30](17-bundle-windows.md),
 [A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md),
 [A37–A39](21-biaya-masuk.md), [A40–A42](22-balasan-weekdungeon.md),
-[A43–A45](23-inventaris-student.md), [A46–A48](24-formasi.md)
-dan [A49–A51](25-nomor-dan-preset.md).
+[A43–A45](23-inventaris-student.md), [A46–A48](24-formasi.md),
+[A49–A51](25-nomor-dan-preset.md) dan [A52–A53](26-riwayat-preset.md).
 Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
@@ -2166,6 +2166,121 @@ dictionary(0x1fddd95,181946,2587)
 dictionary(0x1fdddb6,181946,2587)
 assert op(0x1fdddc0).mnemonic == 'xor' and operands(0x1fdddc0,0x1fdddc2) == ['edx, edx','r8, rdi']
 print('7 jenis WeekDungeon, 34 entri tabel nomor tim dan ID preset cocok')
+
+# A52: kamus luar memilih ekstensi, kamus dalam memilih posisi riwayat.
+for owner,j,label,inst in [(21519,82319,'RecentPresets',2455),(21517,82320,'EchelonPresetDBs',2587)]:
+    backing(owner,j,label,16)
+    assert generic_type(read('<I',b,h[24]+12*j+4)[0]) == (26711,params(inst))
+assert params(2455) == [10340,21517]
+for j,label,t in [(61152,'GroupIndex',25362),(61153,'Index',25362),(61154,'Label',25246),
+                  (61155,'LeaderUniqueId',25363),(61156,'TSSInteractionUniqueId',25363)]:
+    assert field_type(j) == t and field(13536,j)[0] == '<'+label+'>k__BackingField'
+backing(13536,61161,'MulliganUniqueIds',80)
+for j in (61159,61161):
+    assert generic_type(read('<I',b,h[24]+12*j+4)[0]) == (26730,[25363])
+assert read('<I',b,h[24]+12*61160+4)[0] == 35838
+p = ptr(ptr(0xc98ec68)+8*35838)
+assert (read('<I',d,p+8)[0] >> 16) & 255 == 0x1d and read('<Q',d,ptr(p))[0] == 25362
+assert [slot(21519,i) for i in (9,10,11)] == [144672,144208,144668]
+direct(0x1fdd579,ms,173367)
+direct(0x1fdd6d6,ba,144678)
+for a,j in [(0x1fdd6e4,181947),(0x1fddcee,181945)]:
+    dictionary(a,j,2455)
+for a,j in [(0x1fdd7f9,181951),(0x1fdd830,181947),(0x1fdc9ec,181938),(0x1fddd48,181938)]:
+    dictionary(a,j,2587)
+for a in (0x1fdd81f,0x1fdca16):
+    direct(a,ba,63677)
+assert operands(0x1fdd7f0,0x1fdd824,0x1fdd827,0x1fdd83a,0x1fdd83d,0x1fdd845,0x1fdd848) == [
+    'r14, qword ptr [rax + 0x10]','r15d, eax','r12d, r12d','edx, r12d','r8d, r8d','r12d','r12d, r15d']
+assert [op(a).mnemonic for a in (0x1fdd827,0x1fdd83d,0x1fdd845)] == ['xor','xor','inc']
+branches((0x1fdd82d,'jge',0x1fdd7d0),(0x1fdd84b,'jl',0x1fdd830),(0x1fdca1e,'jne',0x1fdc9a3))
+assert operands(0x1fdc9fb,0x1fdca1b,0x1fddcaa,0x1fddceb,0x1fddd03,0x1fdddd7) == [
+    'r13d, eax','r13d, eax','rcx, qword ptr [rsi + 0x10]','edx, dword ptr [rax + 0x28]',
+    'rbx, qword ptr [rax + 0x10]','qword ptr [rax + 0x1d8]']
+assert op(0x1fdddd7).mnemonic == 'call' and name(method(144208)[0]) == 'Save'
+
+# A53: pembanding gaya memakai nol untuk indeks di luar panjang.
+assert operands(0x1fdd033,0x1fdd037,0x1fdd040,0x1fdd06b,0x1fdd070) == [
+    'rcx, qword ptr [rsi + 0x48]','rdx, qword ptr [r15 + 0x48]','al, r12b','eax, 0xffffffff','eax, r14d']
+assert op(0x1fdd040).mnemonic == 'test' and op(0x1fdd070).mnemonic == 'cmove'
+direct(0x1fdd1e7,ms,171770)
+assert name(method(171770)[0]) == 'Max'
+assert operands(0x1fdd1aa,0x1fdd1ac,0x1fdd1b6,0x1fdd1c6,0x1fdd1ee) == [
+    'ebx, ebx','ebp, 0','ebp, dword ptr [rdi + 0x18]','ebx, dword ptr [rsi + 0x18]','al, 1']
+branches((0x1fdd043,'je',0x1fdcd60),(0x1fdd1b4,'je',0x1fdd1b9),(0x1fdd1c4,'je',0x1fdd1cb),
+         (0x1fdd1f2,'jle',0x1fdd2ca),(0x1fdd1fb,'je',0x1fdd267),(0x1fdd204,'je',0x1fdd297),
+         (0x1fdd229,'jl',0x1fdd240),(0x1fdd24e,'jge',0x1fdd236),(0x1fdd25b,'jne',0x1fdd2c8),
+         (0x1fdd263,'jne',0x1fdd220),(0x1fdd295,'jmp',0x1fdd2c8),(0x1fdd2c6,'je',0x1fdd2b0))
+assert operands(0x1fdd220,0x1fdd240,0x1fdd245,0x1fdd250,0x1fdd258,0x1fdd28d,0x1fdd2c1,0x1fdd2c8) == [
+    'r11d, 0','r11d, dword ptr [rdi + r9*4 + 0x20]','ebx, ebx','ebx, dword ptr [rsi + r9*4 + 0x20]',
+    'r11d, ebx','dword ptr [rdi + r8*4 + 0x20], 0','r10d, dword ptr [rsi + r9*4 + 0x20]','eax, eax']
+assert all(op(a).mnemonic == 'xor' for a in (0x1fdd245,0x1fdd2a2,0x1fdd2c8))
+print('dua kamus riwayat, inisialisasi dan pembanding gaya cocok')
+'@ | python -
+```
+
+## Riwayat preset lokal
+
+Untuk [B19](26-riwayat-preset.md), saya membaca berkas yang berakhiran
+`FormationPresetSaveData.save` di akar profil. Saya membandingkan
+SHA-256 sebelum dan sesudah pembacaan di memori. Jangan bagikan
+nama berkas, label, nilai ID atau isi profil. Urutan berdasarkan ukuran
+hanya untuk memudahkan pembandingan. Hasil ini khusus sampel B19.
+
+```powershell
+@'
+from pathlib import Path
+from hashlib import sha256
+import json
+
+root = Path.home()/'AppData/LocalLow/Nexon Games/Blue Archive'
+files = sorted(root.glob('*FormationPresetSaveData.save'),key=lambda f:f.stat().st_size)
+def unique(pairs):
+    assert len(pairs) == len(dict(pairs))
+    return dict(pairs)
+def ints(xs,bits):
+    assert type(xs) is list
+    assert all(type(n) is int and -(1 << (bits-1)) <= n < 1 << (bits-1) for n in xs)
+def measure(data):
+    doc = json.loads(data.decode('utf-8-sig'),object_pairs_hook=unique)
+    assert set(doc) == {'RecentPresets'}
+    groups = doc['RecentPresets']
+    assert set(groups) == {'Base','Extension'}
+    result = []
+    for ext,key in enumerate(('Base','Extension')):
+        assert set(groups[key]) == {'EchelonPresetDBs'}
+        rows = groups[key]['EchelonPresetDBs']
+        assert set(rows) == set(map(str,range(len(rows))))
+        used = [r for r in rows.values() if r is not None]
+        missing = nulls = lists = mismatch = 0
+        for r in used:
+            assert set(r) - {'ApcUniqueIds'} == set(
+                'GroupIndex Index Label LeaderUniqueId TSSInteractionUniqueId StrikerUniqueIds '
+                'SpecialUniqueIds CombatStyleIndex MulliganUniqueIds ExtensionType'.split())
+            assert type(r['Label']) is str
+            ints([r['Index'],r['GroupIndex'],r['ExtensionType']],32)
+            ints([r['LeaderUniqueId'],r['TSSInteractionUniqueId']],64)
+            for field in ('StrikerUniqueIds','SpecialUniqueIds','MulliganUniqueIds'):
+                ints(r[field],64)
+            ints(r['CombatStyleIndex'],32)
+            if 'ApcUniqueIds' not in r:
+                missing += 1
+            elif r['ApcUniqueIds'] is None:
+                nulls += 1
+            else:
+                ints(r['ApcUniqueIds'],64)
+                lists += 1
+            shape = tuple(len(r[k]) for k in ('StrikerUniqueIds','SpecialUniqueIds','CombatStyleIndex'))
+            mismatch += r['ExtensionType'] != ext or shape != ((4,2,6),(6,4,10))[ext]
+        result.append(f'{key}: posisi={len(rows)}, kosong={len(rows)-len(used)}, terisi={len(used)}, '
+                      f'apc-absen={missing}, apc-null={nulls}, apc-larik={lists}, berbeda={mismatch}')
+    return result
+for f in files:
+    data = f.read_bytes()
+    digest = sha256(data).digest()
+    lines = measure(data)
+    assert digest == sha256(f.read_bytes()).digest()
+    print(f'{len(data)} byte',*lines,sep='\n')
 '@ | python -
 ```
 
