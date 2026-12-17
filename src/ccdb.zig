@@ -1,4 +1,5 @@
 const std = @import("std");
+const bundles = @import("bundles.zig");
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
 const eql = std.mem.eql;
@@ -67,31 +68,33 @@ const Cursor = struct {
         return n;
     }
 
-    fn ascii(c: *Cursor, n: usize) !void {
+    fn ascii(c: *Cursor, n: usize) ![]const u8 {
         if (n == 0) return error.InvalidLength;
-        for (try c.take(n)) |b| if (!std.ascii.isAscii(b)) return error.InvalidText;
+        const s = try c.take(n);
+        for (s) |b| if (!std.ascii.isAscii(b)) return error.InvalidText;
+        return s;
     }
 
-    fn wide(c: *Cursor) !void {
+    fn wide(c: *Cursor) ![]const u8 {
         const n = try c.natural();
         if (n == 0 or n % 2 != 0) return error.InvalidLength;
-        _ = try c.take(n);
+        return c.take(n);
     }
 
     fn key(c: *Cursor) !void {
         switch (try c.byte()) {
-            0 => try c.ascii(try c.natural()),
-            1 => try c.wide(),
+            0 => _ = try c.ascii(try c.natural()),
+            1 => _ = try c.wide(),
             4 => _ = try c.int(),
             else => return error.UnknownKey,
         }
     }
 
-    fn extra(c: *Cursor) !void {
+    fn extra(c: *Cursor) !bundles.Options {
         if (try c.byte() != 7) return error.UnknownExtra;
-        try c.ascii(try c.byte());
-        try c.ascii(try c.byte());
-        try c.wide();
+        const assembly = try c.ascii(try c.byte());
+        const class = try c.ascii(try c.byte());
+        return .{ .assembly = assembly, .class = class, .json = try c.wide() };
     }
 };
 
@@ -118,6 +121,10 @@ const Summary = struct {
 };
 
 fn parse(allocator: Allocator, data: []const u8) !Summary {
+    return parseCatalog(allocator, data, null);
+}
+
+fn parseCatalog(allocator: Allocator, data: []const u8, inventory: ?*bundles.Inventory) !Summary {
     var c = Cursor{ .data = data };
     if (!eql(u8, try c.take(5), "CCDB\x01")) return error.UnsupportedCatalog;
     if (!eql(u8, try c.text(), "AddressablesMainContentCatalog")) return error.InvalidLocator;
@@ -128,7 +135,16 @@ fn parse(allocator: Allocator, data: []const u8) !Summary {
     if (try c.int() != 2 or
         !eql(u8, try c.text(), prefix ++ "AssetBundleProvider") or
         !eql(u8, try c.text(), prefix ++ "BundledAssetProvider")) return error.UnsupportedProviders;
-    const ids = try c.strings();
+    const ids = try c.natural();
+    if (ids == 0) return error.EmptyList;
+    // Setiap ID membutuhkan setidaknya satu byte panjang dan satu byte teks.
+    if (ids > (c.data.len - c.pos) / 2) return error.Truncated;
+    const offsets = if (inventory != null) try allocator.alloc(u32, ids) else null;
+    defer if (offsets) |list| allocator.free(list);
+    for (0..ids) |i| {
+        if (offsets) |list| list[i] = @intCast(c.pos);
+        _ = try c.text();
+    }
     var keys = try c.block();
     var buckets = try c.block();
     var rows = try c.block();
@@ -152,7 +168,7 @@ fn parse(allocator: Allocator, data: []const u8) !Summary {
     @memset(dependencies, false);
 
     for (locations) |*loc| {
-        _ = try rows.index(ids);
+        const id = try rows.index(ids);
         const provider = try rows.index(2);
         const dependency = try rows.int();
         _ = try rows.int();
@@ -161,7 +177,11 @@ fn parse(allocator: Allocator, data: []const u8) !Summary {
         _ = try rows.index(types);
         if (loc.bundle) {
             if (dependency != -1 or offset != extra.pos) return error.InvalidBundle;
-            try extra.extra();
+            const options = try extra.extra();
+            if (inventory) |inv| {
+                var item = Cursor{ .data = data, .pos = offsets.?[id] };
+                try inv.add(try item.text(), options);
+            }
             summary.bundles += 1;
         } else {
             if (dependency < 0 or dependency >= count or offset != -1) return error.InvalidDependency;
@@ -249,13 +269,28 @@ fn inspect(init: std.process.Init, resource: []const u8, profile: []const u8) !v
     try out.interface.flush();
 }
 
+fn inspectBundles(init: std.process.Init, resource: []const u8) !void {
+    const pair = try Pair.read(init.io, init.arena.allocator(), resource, "Catalog/Windows/catalog_Windows");
+    var inv = bundles.Inventory.init(init.gpa);
+    defer inv.deinit();
+    _ = try parseCatalog(init.gpa, pair.data, &inv);
+    const root = try Io.Dir.cwd().openDir(init.io, resource, .{});
+    defer root.close(init.io);
+    try inv.compare(root, init.io);
+}
+
 pub fn main(init: std.process.Init) !u8 {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
     if (args.len != 3) {
-        std.debug.print("Penggunaan: kei-ccdb <direktori Resource> <direktori profil Unity>\n", .{});
+        std.debug.print(
+            \\Penggunaan: kei-ccdb <direktori Resource> <direktori profil Unity>
+            \\            kei-ccdb bundle <direktori Resource>
+            \\
+        , .{});
         return 2;
     }
-    inspect(init, args[1], args[2]) catch |err| {
+    const result = if (eql(u8, args[1], "bundle")) inspectBundles(init, args[2]) else inspect(init, args[1], args[2]);
+    result catch |err| {
         std.log.err("Pemeriksaan CCDB gagal: {t}", .{err});
         return 1;
     };
@@ -263,6 +298,15 @@ pub fn main(init: std.process.Init) !u8 {
 }
 
 const expectError = std.testing.expectError;
+
+test "K-07 menolak opsi yang hanya lolos pemeriksaan struktur K-04" {
+    var c = Cursor{ .data = "\x07\x01x\x01y\x04\x00\x00\x00{\x00}\x00" };
+    const opt = try c.extra();
+    try c.finish();
+    var inv = bundles.Inventory.init(std.testing.allocator);
+    defer inv.deinit();
+    try expectError(error.InvalidOptionsType, inv.add("{PlatformUtils.AddressableLoadPath}\\a.bundle", opt));
+}
 
 test "penanda membedakan perubahan nilai, akhir baris dan sisipan" {
     const sample = "0123456789abcdef0123456789abcdef";
