@@ -24,12 +24,13 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Bundle Windows | [B18 dan A29–A30](17-bundle-windows.md) menghubungkan ID internal dan ukuran fisik. | Katalog Windows, DLL, metadata dan dua direktori bundle. |
 | 02–03 · K-07 | [27.567 ukuran cocok](18-inventaris-bundle.md) dengan B18. | Katalog dan penanda instalasi serta dua direktori Windows. |
 | 01 · Sinkronisasi akun | [A31–A33](19-sinkronisasi-akun.md) menghubungkan pilihan protokol dan dua jalur penulisan cache mata uang. | DLL dan metadata. Pemeriksaan statis, belum menguji transaksi. |
+| 01 · AP | [A34–A36](20-saldo-ap.md) menghubungkan kunci 5, jam klien dan batas pengisian. | DLL dan metadata. Nilai saldo belum teruji. |
 | 03 · Regresi | [35 tes per mode dan 143 kasus CLI sintetis](18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **AP dan biaya masuk.** Ikuti pembacaan cache A33, waktu dan pembaca
-   batas level sampai perbandingan biaya dalam `WeekDungeonTask`.
+1. **Biaya masuk.** Ikuti kunci 5 sampai perbandingan biaya dalam
+   `WeekDungeonTask`. Periksa asal biaya dan syarat tiket terpisah.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks

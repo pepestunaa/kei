@@ -30,7 +30,8 @@
 - [x] Cocokkan ID internal dan ukuran bundle B15 dengan lokasi fisik Windows serta pembaca opsi.
 - [x] Implementasikan K-07 dan uji selisih nama dan ukuran terhadap B18.
 - [x] Ikuti dua sumber AccountCurrencyDB sampai penulisan cache serta periksa pilihan protokol NoPart.
-- [ ] Telusuri AP dari data akun dan waktu hingga pemeriksaan biaya WeekDungeonTask.
+- [x] Telusuri AP dari data akun ke salinan saldo, jam klien dan batas pengisian.
+- [ ] Hubungkan kunci 5 dan tiket dengan biaya WeekDungeonTask.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.

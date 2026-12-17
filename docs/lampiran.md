@@ -1079,8 +1079,9 @@ Untuk [A20–A22](11-katalog-windows.md), saya periksa kembali bagian
 angka yang menentukan kesimpulan. Saya memakai pemetaan DLL yang sama
 untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
 dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
-saya memeriksa [A29–A30](17-bundle-windows.md) dan
-[A31–A33](19-sinkronisasi-akun.md). Saya memakai kembali fungsi
+saya memeriksa [A29–A30](17-bundle-windows.md),
+[A31–A33](19-sinkronisasi-akun.md) dan [A34–A36](20-saldo-ap.md).
+Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
 berkas DLL. `site` adalah RVA. Saya memeriksa tujuan langsung dan
@@ -1533,6 +1534,103 @@ assert operands(0x1993f5d,0x1993f60,0x1993f62,0x199b200,0x199b209) == [
     'rdx, rdx','0x1993fcf','qword ptr [rcx + 0x10], rdx',
     'rax, qword ptr [rsi + 0x68]','rsi, qword ptr [rax + 0x10]']
 print('pengirim, dua jalur ke cache dan pembaca cocok')
+
+# A34: nilai enum, kamus dan dua pembaca.
+def enum_value(owner,j,label,value):
+    t = typ(owner)
+    assert t[8] <= j < t[8]+t[18] and field_type(j) == owner
+    assert name(read('<I',b,h[24]+12*j)[0]) == label
+    assert defaults[j] == 2*value < 128
+def dictionary(site,j,cls=2440):
+    assert spec(ref(site,6)) == (j,cls,-1),hex(site)
+enum_value(10436,46840,'ActionPoint',5)
+assert [name(typ(i)[0]) for i in (10436,25363,25306)] == ['CurrencyTypes','Int64','DateTime']
+for j,label,off in [(60521,'AccountLevel',16),(60522,'AcademyLocationRankSum',24),
+                    (60523,'CurrencyDict',32),(60524,'UpdateTimeDict',40)]:
+    backing(13407,j,label,off)
+assert field_type(60521) == field_type(60522) == 25363
+for j,cls in [(60523,2440),(60524,2438),(60240,2440)]:
+    assert generic_type(read('<I',b,h[24]+12*j+4)[0]) == (26711,params(cls))
+assert params(2440) == [10436,25363] and params(2438) == [10436,25306]
+assert [name(method(j)[0]) for j in (181952,181945,181946,181965)] == [
+    'ContainsKey','get_Item','set_Item','TryGetValue']
+direct(0x199b267,ba,8311)
+direct(0x199b27e,ba,84930,'jmp')
+direct(0x118b9f1,ba,85025,'jmp')
+assert operands(0x199b265,0x199b274,0x118b9e4) == ['esi, edx','edx, esi','rcx, qword ptr [rcx + 0x18]']
+assert entry(85025) == 0x118ac70 and op(0x118ac75).mnemonic == 'dec'
+assert operands(0x118ac75,0x118ac77,0x118ac8a) == ['edx','edx, 0x1c','rcx, dword ptr [rax + rdx*4]']
+tab = 0x118ac8a + read('<i',op(0x118ac83).bytes,3)[0]
+assert tab == 0xb0ae3f4 and tab+read('<i',pe.get_data(tab+4*(5-1),4))[0] == 0x118aec8
+assert op(0x118af10).op_str == '0x118b8f0' and op(0x118b8f0).mnemonic == 'xor'
+assert op(0x118b8f0).op_str == 'eax, eax'
+for a,b1,c,e in [(0x118aefd,0x118af04,0x118af23,0x118af2a),
+                 (0x1188dff,0x1188e06,0x1188e1d,0x1188e24)]:
+    dictionary(a,181952)
+    dictionary(c,181945)
+    assert operands(b1,e) == ['edx, 5']*2
+assert name(method(84903)[0]) == 'get_ActionPoint' and entry(84903) == 0x1188dc0
+
+# A35: periksa asal waktu dan penerusannya ke snapshot.
+for j,label,off in [(11916,'lastSyncedServerTimeInTick',32),(11917,'roundTripOffsetTicks',40),
+                    (11919,'elapsedSinceLastSync',56)]:
+    assert field(3375,j) == (label,off)
+assert operands(0x232fc84,0x232fc8b,0x232fc8d,0x232fc91) == [
+    'rdx, qword ptr [rsi + 0x20]','0x232fc97','rdx, qword ptr [rsi + 0x38]',
+    'rdx, qword ptr [rsi + 0x28]']
+assert [op(a).mnemonic for a in (0x232fc8b,0x232fc8d,0x232fc91)] == ['je','add','add']
+for a,j in [(0x232fcae,171166),(0x232fcbf,171168),(0x232fcd8,171116)]:
+    direct(a,ms,j)
+assert [entry(j) for j in (21500,21502,21503,21504)] == [0x23324d0,0x23325a0,0x2332630,0x2332690]
+assert operands(0x23325a8,0x2332638,0x2332690) == ['qword ptr [rcx + 0x20], rdx']*3
+direct(0x23324e1,core,225620)
+assert read('<f',pe.get_data(0x23324ee+read('<i',op(0x23324e6).bytes,4)[0],4))[0] == 10000000
+assert op(0x23324fb).mnemonic == 'add' and op(0x23324fb).op_str == 'qword ptr [rsi + 0x38], rax'
+direct(0x199b238,ba,21498)
+assert operands(0x199b23d,0x199b240) == ['rcx, rsi','rdx, rax']
+direct(0x199b24b,ba,84224,'jmp')
+direct(0x1157c0e,ba,84926)
+direct(0x118a683,ba,84226)
+direct(0x118a6a5,ba,85022)
+assert operands(0x118a666,0x118a66e,0x118a6aa,0x118a735) == [
+    'qword ptr [rsi + 0x20], rdi','qword ptr [rsi + 0x10], rbx',
+    'qword ptr [rsi + 0x18], rdi','qword ptr [rsi + 0x10], rbx']
+
+# A36: bedakan kedua batas dan saldo pada kunci 5.
+assert operands(0x1157fc4,0x1157fc8) == ['rdx, qword ptr [rsi + 0x10]','r8, qword ptr [rsi + 0x18]']
+for a,j in [(0x1157fcf,84227),(0x11586f3,112919),(0x11587cf,117996),(0x11589ec,124087),
+            (0x1158159,113770),(0x11581ee,124083),(0x11581fb,124084),(0x115820c,124088),
+            (0x1158230,84221)]:
+    direct(a,ba,j)
+assert operands(0x11586e7,0x11587c9,0x11587de,0x11587e3) == [
+    'r8, [rbp - 0x50]','rcx, [rbp - 0x50]','edx, 5','r8, rax']
+dictionary(0x11587d4,181947)
+dictionary(0x11589d1,181952)
+assert op(0x11589e5).mnemonic == 'jne' and op(0x11589e5).op_str == '0x1158a06'
+assert operands(0x1158013,0x11581b4) == ['rdx, qword ptr [rsi + 0x20]','rcx, qword ptr [rax + 0x28]']
+dictionary(0x1158020,181955)
+dictionary(0x115808b,181946)
+dictionary(0x1158173,181965)
+dictionary(0x115818e,181965)
+dictionary(0x11581c1,181965,2438)
+dictionary(0x1158235,181946)
+assert operands(0x11581aa,0x11581d6) == ['0x1158060']*2
+assert operands(0x1158211,0x1158216,0x115821b,0x115821f,0x1158223,0x1158226,0x115822d) == [
+    'qword ptr [rsp + 0x30], rax','qword ptr [rsp + 0x28], rsi','dword ptr [rsp + 0x20], ebx',
+    'rcx, qword ptr [rbp + 0x68]','rdx, r14','r8, qword ptr [rbp + 0x90]','r9d, edi']
+m = method(84221)
+args = [read('<3I',b,h[22]+12*j) for j in range(m[4],m[4]+m[10])]
+assert [name(a[0]) for a in args] == [
+    'lastValue','lastUpdateTime','serverTime','autoChargeMsec','autoChargeAmount','autoChargeLimit','maxLimit']
+assert [a[2] for a in args] == [53511,45143,45143,53475,53475,53511,53511]
+assert [op(a).mnemonic for a in (0x11572cb,0x1157333,0x11573e3,0x11573e7,0x11573ec,0x11573f0)] == [
+    'jl','jle','divsd','cvttsd2si','imul','add']
+direct(0x1157304,ms,171782,'jmp')
+for a,j in [(0x1157327,171195),(0x115737f,172293),(0x1157391,172286),(0x115739f,172310),
+            (0x11573b0,172315),(0x11573da,172279),(0x1157416,171782),(0x1157441,171782)]:
+    direct(a,ms,j)
+assert read('<d',pe.get_data(0x115738f+read('<i',op(0x1157387).bytes,4)[0],8))[0] == 1.0
+print('AP 5, waktu dan batas cocok')
 '@ | python -
 ```
 

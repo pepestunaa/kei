@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 17 Desember 2026 · saldo AP
+
+**[Bab 20](20-saldo-ap.md).** Dari `fc8493f` saya memeriksa kunci 5
+di dua pembaca. Hanya mengikuti `get_ActionPoint` melewatkan pembaca
+umum 8313. Waktu untuk salinan saldo bisa berasal dari jam lokal.
+`APAutoChargeMax` dan `OverChargeLimit` diteruskan terpisah. A34–A36
+lulus pemeriksaan statis. Pencarian teks ASCII pada katalog tabel tidak
+memberi contoh baris. Saya lanjutkan ke biaya masuk dan tiket, tanpa
+menetapkan kontrak pengisian dari nama field.
+
 ## 17 Desember 2026 · dua penulis cache mata uang
 
 **[Bab 19](19-sinkronisasi-akun.md).** Dari `6fc3279` saya menguji
