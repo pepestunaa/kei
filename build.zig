@@ -36,8 +36,15 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(b.addExecutable(.{ .name = "kei-ccdb", .root_module = ccdb }));
 
+    const preset = b.createModule(.{
+        .root_source_file = b.path("src/preset.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(b.addExecutable(.{ .name = "kei-preset", .root_module = preset }));
+
     const test_step = b.step("test", "Uji semua pemeriksa luring");
-    for ([_]*std.Build.Module{ module, trace, config, ccdb }) |root| {
+    for ([_]*std.Build.Module{ module, trace, config, ccdb, preset }) |root| {
         const tests = b.addTest(.{ .root_module = root });
         test_step.dependOn(&b.addRunArtifact(tests).step);
     }
