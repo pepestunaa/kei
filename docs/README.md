@@ -47,6 +47,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 26 | [Riwayat preset di profil lokal](26-riwayat-preset.md) | Bandingkan dua kamus dan tiga berkas, termasuk perbedaan antara APC absen dan `null`. |
 | K-08 | [Kontrak riwayat preset](kontrak/riwayat-preset.md) | Hitung posisi dan selisih bentuk tanpa mencetak ID atau label. |
 | 27 | [Memeriksa satu berkas riwayat preset](27-pemeriksa-preset.md) | Cocokkan enam baris hasil dan tiga hash serta ulangi regresi CLI. |
+| 28 | [Indeks fokus, nomor tim dan pilihan urutan](28-fokus-tim.md) | Ikuti indeks dari layar ke nomor tim dan bandingkan dua jenis berkas profil. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

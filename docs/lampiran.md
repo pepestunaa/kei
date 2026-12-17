@@ -1083,7 +1083,8 @@ saya memeriksa [A29–A30](17-bundle-windows.md),
 [A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md),
 [A37–A39](21-biaya-masuk.md), [A40–A42](22-balasan-weekdungeon.md),
 [A43–A45](23-inventaris-student.md), [A46–A48](24-formasi.md),
-[A49–A51](25-nomor-dan-preset.md) dan [A52–A53](26-riwayat-preset.md).
+[A49–A51](25-nomor-dan-preset.md), [A52–A53](26-riwayat-preset.md)
+dan [A54–A56](28-fokus-tim.md).
 Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
@@ -2216,6 +2217,104 @@ assert operands(0x1fdd220,0x1fdd240,0x1fdd245,0x1fdd250,0x1fdd258,0x1fdd28d,0x1f
     'r11d, ebx','dword ptr [rdi + r8*4 + 0x20], 0','r10d, dword ptr [rsi + r9*4 + 0x20]','eax, eax']
 assert all(op(a).mnemonic == 'xor' for a in (0x1fdd245,0x1fdd2a2,0x1fdd2c8))
 print('dua kamus riwayat, inisialisasi dan pembanding gaya cocok')
+
+# A54: nilai awal yang diberikan pemanggil atau fokus yang diingat.
+assert field(6766,28849) == ('indexDic',392)
+assert field(6766,28829) == ('UIEchelonInfo',232) and field_type(28829) == 6748
+assert field(6766,28856) == ('formationModel',448) and field_type(28856) == 6667
+assert field(6667,28397) == ('CurrentEchelonId',48) and field_type(28397) == 25363
+assert arguments(41956)[5] == ('startIndex',53502)
+assert read('<Q',d,ptr(ptr(0xc98ec68)+8*53502))[0] == 25362
+assert slot(6766,38) == 41941 and method(41941)[2] == 46518
+assert slot(21542,10) == 144208 and params(2458) == [10339,25362]
+for i,key in enumerate(('Base','Extension')):
+    assert field(21542,82369+i) == ('FocusEchelonIndexDic_'+key,16+8*i)
+for j in (82369,82370,28849):
+    assert generic_type(read('<I',b,h[24]+12*j+4)[0]) == (26711,params(2458))
+for a in (0x28f3d11,0x28f9d9b):
+    assert spec(ref(a,6)) == (145032,11502,31830) and params(31830) == [21542]
+assert operands(0x28f3b28,0x28f3c69,0x28f3c7a,0x28f3cab,0x28f3cce) == [
+    'rsp, 0x38','ebx, dword ptr [rsp + 0xa0]','ebx, -1','r14, qword ptr [rsi + 0x188]','r8d, ebx']
+branches((0x28f3c7d,'je',0x28f3ce4),(0x1fe2448,'je',0x1fe2454),(0x1fe244c,'jne',0x1fe246e))
+for a in (0x28f3cb4,0x28f3d55,0x28f3dbf,0x28f9bc3,0x28f9ddf,0x28f9e17):
+    direct(a,ba,41600)
+direct(0x28f3d83,ba,144810)
+assert operands(0x28f3d69,0x28f3d7b,0x28f3d7d,0x28f3d88,0x28f3db6,0x28f3dd9) == [
+    'qword ptr [rax + 0x398]','edx, ebp','r8d, eax','ebp, eax','r14, qword ptr [rsi + 0x188]','r8d, ebp']
+assert operands(0x1fe2417,0x1fe243d,0x1fe2445,0x1fe244e,0x1fe2454,0x1fe2464,0x1fe246e) == [
+    'edi, r8d','dword ptr [rsp + 0x2c], 0','edi, 1','rcx, qword ptr [rsi + 0x10]',
+    'rcx, qword ptr [rsi + 0x18]','r8, [rsp + 0x2c]','eax, dword ptr [rsp + 0x2c]']
+dictionary(0x1fe245d,181965,2458)
+for a in (0x28f3cc2,0x28f3dcd,0x28f9bd1,0x1fe1eec,0x28f8677):
+    dictionary(a,181946,2458)
+direct(0x28f861e,ba,12330)
+assert operands(0x28f862c,0x28f865f,0x28f8683) == [
+    'dword ptr [rax + 0x18], 1','rsi, qword ptr [r12 + 0x188]','r8d, r8d']
+branches((0x28f8630,'jne',0x28f868b))
+assert op(0x28f8683).mnemonic == 'xor'
+
+# A55: indeks dipertahankan untuk fokus dan ditambah satu untuk pemilihan tim.
+assert arguments(41935) == [('value',40068),('current',53475)]
+assert arguments(144805) == [('echelonType',46585),('index',53475),('extensionType',46518)]
+assert operands(0x28f9b2a,0x28f9b2d,0x28f9b66,0x28f9b6e,0x28f9b7e,0x28f9b84,0x28f9bba,0x28f9bdd) == [
+    'edi, r8d','ebx, edx','bl, bl','rax, qword ptr [rsi + 0x1c0]','ecx, [rdi + 1]',
+    'qword ptr [rax + 0x30], rcx','rbx, qword ptr [rsi + 0x188]','r8d, edi']
+branches((0x28f9b68,'je',0x28f9e65),(0x28f9b88,'je',0x28f9e65),
+         (0x1fe1ed7,'je',0x1fe1ee3),(0x1fe1edb,'jne',0x1fe1ef8))
+for a in (0x28f9c42,0x28f9cb5,0x28f9d2e,0x28f9e21,0x28f6eb9):
+    dictionary(a,181945,2458)
+direct(0x28f9c58,ba,41906)
+direct(0x28f9cda,ba,41624)
+for a in (0x28f9ccf,0x28f9d48,0x28f6ed3):
+    assert op(a).mnemonic == 'inc' and operands(a,a+2) == ['eax','rdx, eax']
+assert slot(6748,13) == 41637 and arguments(41637) == [('echelonEntityId',53511)]
+assert op(0x28f9d5a).op_str == op(0x28f6ee5).op_str == 'qword ptr [rax + 0x208]'
+for i,j,label,refsite,arg,store,load,call,target,reg in [
+        (6721,28690,'entityId',0x28dd829,0x28dd807,0x28dd861,0x28e8e5a,0x28e8e61,12352,'rdx, qword ptr [rbx + 0x28]'),
+        (6727,28720,'echelonEntityId',0x28dede9,0x28dedc7,0x28dee21,0x28eb918,0x28eb925,12350,'r9, qword ptr [rsi + 0x28]')]:
+    assert ref(refsite,1) == typ(i)[2] and field(i,j) == (label,40)
+    assert operands(arg,store,load) == ['rsi, rdx','qword ptr [rbx + 0x28], rsi',reg]
+    direct(call,ba,target)
+assert operands(0x28eb719,0x28eb911,0x28eb914,0x21b51d8,0x21b5277) == [
+    'rsi, rcx','edx, dword ptr [rax + 0x28]','r8d, dword ptr [rax + 0x38]','rsi, r9','rsi']
+assert field(6748,28654) == ('formationModel',320) and field_type(28654) == 6667
+assert field(6667,28396) == ('EchelonType',40) and field(6667,28398) == ('_extensionType',56)
+assert operands(0x28eb79a,0x28eb7aa,0x28eb7ae,0x28eb8fc,0x28f9d63) == [
+    'rax, qword ptr [rdi + 0x140]','rcx, qword ptr [rsi + 0x28]','qword ptr [rax + 0x30], rcx',
+    'rax, qword ptr [rdi + 0x140]','rdx, rax']
+branches((0x28f9cdf,'jmp',0x28f9d60))
+direct(0x28f9d69,core,225244)
+assert operands(0x28f9e0e,0x28f9e32,0x28f9e41,0x28f9e5a,0x28f9e5d) == [
+    'r14, qword ptr [rsi + 0x188]','ebp, eax','qword ptr [rax + 0x398]','r8d, ebp','r9d, eax']
+direct(0x28f9e60,ba,144805)
+assert operands(0x1fe1ea8,0x1fe1ed4,0x1fe1edd,0x1fe1ee3,0x1fe1efb,0x1fe1f14) == [
+    'edi, r9d','edi, 1','rcx, qword ptr [rsi + 0x10]','rcx, qword ptr [rsi + 0x18]',
+    'r8, qword ptr [rax + 0x1d8]','r8']
+assert op(0x1fe1f14).mnemonic == 'jmp'
+
+# A56: pengurutan memakai kamus lain dengan jenis tim sebagai kunci.
+assert field(21472,82205) == ('SavedSubSortingRule',24)
+backing(21472,82206,'CurrentEchelonType',32)
+assert field_type(82206) == 10339 and params(2459) == [10339,3144]
+assert generic_type(10944) == (26711,params(2459)) and name(typ(3144)[0]) == 'SortingRuleWrapper'
+assert spec(ref(0x295b275,6)) == (145032,11502,31799) and params(31799) == [21472]
+direct(0x295b2c9,ba,144438)
+assert operands(0x295b2c0,0x1fd5729,0x1fd572c,0x1fd574f) == [
+    'edx, dword ptr [rax + 0x28]','dword ptr [rsi + 0x20], edx','rcx, qword ptr [rsi + 0x18]',
+    'r8, qword ptr [rax + 0x1c8]']
+assert slot(21472,9) == 144429 and op(0x1fd574b).mnemonic == 'ret'
+branches((0x1fd5743,'je',0x1fd574c),(0x1fd568b,'jne',0x1fd56c7),(0x1fd56a7,'je',0x1fd56da))
+enum_value(3124,10958,'WeekDungeonSchoolBuff',56)
+assert arguments(144437) == [('sortingRule',65774)]
+assert operands(0x1fd5657,0x1fd5688,0x1fd5696,0x1fd56b2,0x1fd56c7,0x1fd56da,0x1fd56dd) == [
+    'ebx, r8d','ebx, 0x38','edx, dword ptr [rdi + 0x20]','r8d, dword ptr [rdi + 0x20]',
+    'dword ptr [rsi], ebx','xmm0, xmm0','xmmword ptr [rsi], xmm0']
+assert op(0x1fd56da).mnemonic == 'xorps'
+for a,j in [(0x1fd5735,181952),(0x1fd5699,181952),(0x1fd56b6,181945),(0x1fd5624,181946)]:
+    dictionary(a,j,2459)
+for a,j in [(0xc78fc3,144437),(0xc78fd6,19714),(0xc783b7,144437),(0xc7846b,144436)]:
+    direct(a,ba,j)
+print('fokus, indeks + 1 dan pilihan pengurutan cocok')
 '@ | python -
 ```
 

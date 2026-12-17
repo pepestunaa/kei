@@ -32,17 +32,15 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Nomor dan preset | [A49–A51](25-nomor-dan-preset.md) menghubungkan ID anggota dengan preset. | DLL dan metadata. Batas nomor aktual belum diketahui. |
 | 01–02 · Riwayat preset | [B19 dan A52–A53](26-riwayat-preset.md) memberi bentuk masukan dan pembanding [K-08](kontrak/riwayat-preset.md). | Profil lokal atau data sintetis. |
 | 03 · K-08 | [Enam baris ringkasan](27-pemeriksa-preset.md) cocok dengan B19. | Satu berkas riwayat per pemeriksaan. |
+| 01 · Fokus tim | [B20 dan A54–A56](28-fokus-tim.md) membedakan indeks UI, nomor tim, riwayat dan pengurutan. | DLL, metadata dan dua jenis berkas profil. Belum mengamati perubahan pilihan. |
 | 03 · Regresi | [37 tes per mode dan 172 kasus CLI sintetis](27-pemeriksa-preset.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Fokus tim.** Ikuti `SaveFocusEchelonIndex` dan
-   `GetFocusEchelonIndex`. Bedakan indeks pilihan dari nomor A46
-   serta posisi riwayat A52.
-2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
-   berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
-   bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks
-   dan progres. Pertahankan pengukuran lama beserta koreksinya.
+**Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
+berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
+bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks
+dan progres. Pertahankan pengukuran lama beserta koreksinya.
 
 Untuk setiap alur yang punya masukan, pembanding dan kriteria gagal,
 saya bisa langsung menulis kontrak lalu mengimplementasikan dan
@@ -56,6 +54,7 @@ mengujinya secara lokal. Nomor tahap mengikuti `PROMPT.md`.
 | Definisi karakter bawaan | Buktikan pendaftaran dan penerima `DefaultSettingData`, pilihan pembaca dan contoh baris yang dapat dibandingkan. [Batas A25](13-definisi-karakter.md#7-batas-kesimpulan). |
 | Profil Sensei dan lobi | Kaitkan identitas sesi, sumber data pemain dan bagian yang benar-benar dibaca tampilan. Lobi sesi 6 memberi hasil layar saja. |
 | Koleksi → formasi; inventaris dan Student → level | Bedakan definisi dan kepemilikan. Cari contoh diterima/ditolak dan perubahan data sebelum menetapkan batas slot atau biaya. |
+| Fokus dan riwayat | Kaitkan satu pilihan dengan dua keadaan profil. [B19](26-riwayat-preset.md) dan [B20](28-fokus-tim.md) hanya potret lokal. Periksa `startIndex`, ekstensi dan perubahan sesudah `OnOpened` sebelum mengaitkan pilihan dengan transaksi. |
 | AP, misi dan hadiah | Periksa sumber nilai AP, kondisi mulai/selesai misi serta perubahan dan pengulangan hadiah. Buktikan hubungan satu per satu. |
 
 Panah adalah urutan penelitian yang diusulkan. Menjawab U01 saja belum

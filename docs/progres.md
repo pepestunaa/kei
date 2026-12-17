@@ -1,5 +1,21 @@
 # Progres Kei
 
+## 17 Desember 2026 · indeks fokus dan pengurutan
+
+**[Bab 28](28-fokus-tim.md).** Dari `d978b90`, A54–A56 lulus
+pemeriksaan DLL. Cabang `startIndex = −1` mengambil fokus tersimpan.
+`OnOpened` dapat menulis nol bila hanya ada satu tim. Pada jalur
+41935 → 41637 → 41761 → 12350, indeks bertambah satu lalu berkurang
+satu. B20 menunjukkan kamus fokus dan pengurutan yang berbeda.
+Kedua hash stabil; B11 tidak memuat lima nama yang dicari.
+
+Belum ada dua keadaan profil yang terikat pada satu perubahan
+pilihan. Jika tersedia, periksa indeks sebelum dan sesudah `OnOpened`
+serta perubahan K-08 pada berkas yang sama. Untuk definisi karakter
+masih perlu penerima dan contoh baris; untuk asal katalog perlu
+pilihan aktual dan jejak tulis. [U01](#titik-lanjut-sesudah-sesi-6)
+tetap terbuka. B19 dan B20 belum memberi alasan baru untuk Arisu.
+
 ## 17 Desember 2026 · K-08 teruji
 
 **[Bab 27](27-pemeriksa-preset.md).** `fa95a9f` dan `24fd6b9`
