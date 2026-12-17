@@ -34,6 +34,8 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 15 | [Lokasi dan jenis media](15-jalur-media.md) | Telusuri kedua enum, kecocokan nama logo dan pembentukan nama `.molru`. |
 | K-06 | [Kontrak inventaris media](kontrak/jalur-media.md) | Hitung jalur langsung, kandidat dalam lokasi yang sama dan berkas sisa. |
 | 16 | [Menghitung jalur dan berkas media](16-inventaris-media.md) | Bedakan 75.461 rujukan dari 1.180 nama kandidat dan uji kasus ambigu. |
+| 17 | [Dari ID katalog ke ukuran bundle Windows](17-bundle-windows.md) | Ikuti dua akar properti dan cocokkan 27.567 nama dan ukuran. |
+| K-07 | [Kontrak pasangan bundle](kontrak/bundle-windows.md) | Bedakan berkas hilang, ukuran berbeda dan berkas sisa. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

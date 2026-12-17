@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 17 Desember 2026 · nama dan ukuran bundle
+
+**[Bab 17](17-bundle-windows.md).** Saya mengikuti B15 dari dua lokasi
+dependensi ke nama properti dan `m_BundleSize`. Setelah memperbaiki
+pemisah dan melepaskan pola nama yang menolak 141 berkas, saya mendapat
+27.567 pasangan dan 17.824.373.034 byte. Pemeriksa A29–A30 dan Python
+B18 lulus. `ComputeSize` punya cabang yang menghasilkan nol; ukuran
+fisik bukan pengukuran jaringan. Saya menetapkan [K-07](kontrak/bundle-windows.md)
+untuk menguji inventaris tanpa profil. U01 tetap terbuka.
+
 ## 17 Desember 2026 · K-06 teruji
 
 **[Bab 16](16-inventaris-media.md).** `f5e146a` → `c07f545` → `8bedf44`.

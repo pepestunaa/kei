@@ -1078,7 +1078,8 @@ nilai permintaan dari proses.
 Untuk [A20–A22](11-katalog-windows.md), saya periksa kembali bagian
 angka yang menentukan kesimpulan. Saya memakai pemetaan DLL yang sama
 untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
-dan [A26–A28](15-jalur-media.md) setelah baris kedua.
+dan [A26–A28](15-jalur-media.md) setelah baris kedua. Bagian terakhir
+memeriksa [A29–A30](17-bundle-windows.md).
 Posisi modul dihitung dari awal
 berkas DLL. `site` adalah RVA. Saya memeriksa tujuan langsung dan
 entri tabel fungsi secara terpisah.
@@ -1371,6 +1372,46 @@ assert literal(0xf8a31d) == b'.molru' and op(0xf8a324).op_str == 'rcx, rax'
 direct(0xf8a32a,ms,170249)
 assert literal(0xfa2e5e) == b'.zip'
 print('tipe, jalur dan nama berkas media cocok')
+
+rm = 0xcb80a60
+assert pe.get_string_at_rva(read('<Q',d,rm)[0]-base) == b'Unity.ResourceManager.dll'
+for site,i in [(0xa98feb2,259957),(0xa98ff38,260007),(0xa98ff60,259549),
+               (0xa96cea4,260067),(0xa96cede,260067),(0xa97b709,260068),
+               (0xa9901dc,260029)]:
+    direct(site,aa,i)
+direct(0xa970af0,aa,259683,'jmp')
+assert ref(0xa97b6d1,3) == 260066
+assert operands(0xa97b6fd,0xa97b701) == ['dx, 0x7b','r8w, 0x7d']
+direct(0xa9891cf,ms,175857)
+direct(0xa98920d,ms,179725)
+direct(0xa98923b,0xcb8fc90,271331)
+assert name(method(271331)[0]) == 'FromJson'
+for module,i,addr in [(ba,26295,0x2474700),(ba,26296,0x2474810),
+                      (rm,261163,0xac5f8d0),(rm,261175,0xac5fc10),(rm,261172,0xac5f9a0)]:
+    row = method(i)[6] & 0xffffff
+    assert read('<Q',d,ptr(module+16)+8*(row-1))[0]-base == addr
+for delta,prop,member in [(0,'AddressableLoadPath','0x10'),(0x110,'AddressablePreLoadPath','8')]:
+    i = 26295 + int(delta != 0)
+    assert name(method(i)[0]) == 'get_'+prop and method(i)[1] == 4277
+    direct(0x2474750+delta,core,222156)
+    assert literal(0x247476d+delta) == b'PUB/Resource'
+    direct(0x247477a+delta,ms,183449)
+    assert ref(0x247477f+delta,1) == 60945
+    assert op(0x247478d+delta).op_str == f'r8, qword ptr [rcx + {member}]'
+    assert literal(0x2474798+delta) == b'/' and literal(0x2474791+delta) == b'/Windows'
+    direct(0x24747ab+delta,ms,170251)
+direct(0xa992988,ms,172582)
+assert name(typ(38282)[0]) == 'AssetBundleRequestOptions'
+assert field(38282,153064) == ('m_BundleSize',64) and field_type(153064) == 25363
+assert field(38282,153057) == ('m_Crc',24) and field_type(153057) == 25442
+assert [name(typ(i)[0]) for i in (25363,25442)] == ['Int64','UInt32']
+assert operands(0xac5f8d0,0xac5fc10) == ['rax, qword ptr [rcx + 0x40]','eax, dword ptr [rcx + 0x18]']
+assert literal(0xac5fb0a) == b'http'
+direct(0xac5fb19,ms,170189)
+assert op(0xac5fb20).mnemonic == 'je'
+assert operands(0xac5f9b0,0xac5fb11,0xac5fb20,0xac5fbb3,0xac5fbd7) == [
+    'rsi, rcx','edi, edi','0xac5fbd7','rdi, qword ptr [rsi + 0x40]','rax, rdi']
+print('akar Windows dan field ukuran cocok')
 '@ | python -
 ```
 
@@ -1655,3 +1696,84 @@ dan kecocokan nama kandidat dalam kelompok yang sama. Hasil pembanding:
 [((1, True, False), 6), ((2, False, True), 1380), ((2, True, False), 11), ((3, False, True), 74081), ((3, True, False), 488)]
 1693 1180 23795 8
 ```
+
+## Ukuran bundle Windows
+
+Untuk [B18](17-bundle-windows.md), saya membaca katalog instalasi
+secara mandiri. Saya memakai indeks ID dari lokasi dan posisi rekaman
+tambahan, lalu menghapus pasangan **lokasi dan nama** dari inventaris
+setelah memeriksa ukuran. Pemeriksaan ini tidak memerlukan profil.
+
+```powershell
+@'
+from collections import Counter
+from io import BytesIO
+from pathlib import Path
+from struct import unpack, iter_unpack
+import json, os, re
+
+root = Path('D:/SteamLibrary/steamapps/common/BlueArchive/BlueArchive_Data/StreamingAssets/PUB/Resource')
+groups = {'{PlatformUtils.AddressableLoadPath}':'GameData',
+          '{PlatformUtils.AddressablePreLoadPath}':'Preload'}
+files = {}
+for group in groups.values():
+    with os.scandir(root/group/'Windows') as entries:
+        for f in entries:
+            assert f.is_file(follow_symlinks=False)
+            files[group,f.name] = f.stat(follow_symlinks=False).st_size
+def num(s):
+    n, = unpack('<i',s.read(4))
+    assert n >= 0
+    return n
+def text(s):
+    size = 0
+    for shift in range(0,35,7):
+        v = s.read(1)[0]
+        size |= (v & 127) << shift
+        if v < 128:
+            return s.read(size).decode('utf8')
+    raise ValueError('panjang')
+def strings(s):
+    return [text(s) for _ in range(num(s))]
+
+s = BytesIO((root/'Catalog/Windows/catalog_Windows.bytes').read_bytes())
+assert s.read(5) == b'CCDB\x01' and text(s) == 'AddressablesMainContentCatalog'
+text(s),text(s),strings(s)
+assert strings(s)[0].endswith('.AssetBundleProvider')
+ids = strings(s)
+for _ in range(2):
+    s.seek(num(s),1)
+rows = BytesIO(s.read(num(s)))
+options = BytesIO(s.read(num(s)))
+n = num(rows)
+assert n * 28 == len(rows.getbuffer()) - 4
+counts,sizes = Counter(),Counter()
+exceptions = 0
+for i,provider,dep,opaque,offset,key,kind in iter_unpack('<7i',rows.read()):
+    if provider != 0:
+        continue
+    prefix,name = ids[i].split('\\')
+    group = groups[prefix]
+    assert name.endswith('.bundle') and len(name) > 7
+    exceptions += not re.fullmatch(r'[a-zA-Z0-9_-]+_[0-9]+\.bundle',name)
+    assert offset == options.tell() and options.read(1) == b'\x07'
+    asm,cls = [options.read(options.read(1)[0]).decode('ascii') for _ in range(2)]
+    assert asm == 'Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'
+    assert cls == 'UnityEngine.ResourceManagement.ResourceProviders.AssetBundleRequestOptions'
+    obj = json.loads(options.read(num(options)).decode('utf-16le'))
+    size = obj['m_BundleSize']
+    assert type(size) is int and 0 < size < 2**63
+    assert obj['m_Hash'] == '' and obj['m_Crc'] == 0
+    assert files.pop((group,name)) == size
+    counts[group] += 1
+    sizes[group] += size
+    if i in (9,27324):
+        print(i,group,offset,size)
+assert not options.read() and not files
+print(dict(counts),dict(sizes),sum(sizes.values()),exceptions)
+'@ | python -
+```
+
+Dua baris pertama memberi indeks ID, grup, posisi dan ukuran. Baris
+terakhir memberi jumlah dan ukuran per grup, total byte dan jumlah
+nama yang ditolak pola awal.
