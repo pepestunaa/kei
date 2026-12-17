@@ -42,6 +42,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 21 | [Riwayat, jadwal dan biaya masuk WeekDungeon](21-biaya-masuk.md) | Ikuti kunci tiket dan bandingkan dua cara memeriksa saldo. |
 | 22 | [Dari balasan WeekDungeon ke riwayat dan awal pertempuran](22-balasan-weekdungeon.md) | Bedakan penggantian daftar, pembaruan per tahap dan arti hasil penangan. |
 | 23 | [Dua ID untuk inventaris dan kepemilikan Student](23-inventaris-student.md) | Ikuti daftar akun dan hasil misi sampai kunci kamus dan pemeriksaan layar detail. |
+| 24 | [Nomor tim, kapasitas dan ID anggota](24-formasi.md) | Bandingkan indeks tiga metode dan bedakan daftar tim dari tempat anggota. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

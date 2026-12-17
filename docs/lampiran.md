@@ -1081,8 +1081,8 @@ untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
 dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
 saya memeriksa [A29–A30](17-bundle-windows.md),
 [A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md),
-[A37–A39](21-biaya-masuk.md), [A40–A42](22-balasan-weekdungeon.md)
-dan [A43–A45](23-inventaris-student.md).
+[A37–A39](21-biaya-masuk.md), [A40–A42](22-balasan-weekdungeon.md),
+[A43–A45](23-inventaris-student.md) dan [A46–A48](24-formasi.md).
 Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
@@ -1931,6 +1931,127 @@ assert operands(0x4c1c991,0x4c1c99c,0x4c1c9a5,0x4c1c9bf) == [
 assert slot(928,10) == 6237 and entry(6237) == 0x10e8450
 assert op(0x10e8450).op_str == 'al, 1' and op(0x10e8452).mnemonic == 'ret'
 print('dua mode sinkronisasi, ServerId dan UniqueId cocok')
+
+# A46: dari daftar formasi ke penulis dan dua pembaca tim.
+assert requested[4] == 5000 and responses[5000] == (56263,12521,144)
+backing(12122,56263,'EchelonListResponse',144)
+backing(12521,57722,'EchelonDBs',88)
+assert field(1314,6082) == ('EchelonInfo',112) and field_type(6082) == 1900
+assert generic_type(read('<I',b,h[24]+12*57722+4)[0]) == (26730,[13526])
+assert operands(0x21d9a07,0x21d9a86,0x21d9a93,0x21b3796) == [
+    'rdi, qword ptr [rsi + 0x90]','rcx, qword ptr [rax + 0x70]','rdx, rdi','rdi, qword ptr [rdi + 0x58]']
+branches((0x21d9a11,'je',0x21d9a9e),(0x21b37c6,'je',0x21b37e1),(0x21b3858,'je',0x21b3999))
+direct(0x21d9a99,ba,12338)
+assert ref(0x21b37ae,3) == 12374 and spec(ref(0x21b37c8,6)) == (182115,7676,-1)
+assert params(7676) == [13526] and name(method(182115)[0]) == 'ForEach'
+direct(entry(12374),ba,12339,'jmp')
+direct(0x21b387c,ba,12446)
+assert field(1900,8190) == ('container',16)
+for j,label,off,t in [(61119,'EchelonType',24,10339),(61120,'EchelonNumber',32,25363),
+                      (61121,'ExtensionType',40,10340)]:
+    backing(13526,j,label,off)
+    assert field_type(j) == t
+assert operands(0x21b3854,0x21b3881,0x21b3885,0x21b3888,0x21b38c6) == [
+    'dword ptr [rsi + 0x18], 0','rbx, qword ptr [rbx + 0x10]','edx, dword ptr [rsi + 0x18]',
+    'r8d, dword ptr [rsi + 0x28]','rcx, qword ptr [rsi + 0x20]']
+assert params(12195) == [10339,10340] and params(8496) == [1907]
+for pair,lookup,get,dec,convert,item,access in [
+        (0x21b3895,0x21b38af,181945,0x21b38e8,0x21b38ed,0x21b38fb,182086),
+        (0x21b5235,0x21b524b,181945,0x21b5277,0x21b527f,0x21b5289,182085),
+        (0x21b5340,0x21b535f,181965,0x21b5391,0x21b539b,0x21b53b9,182085)]:
+    assert spec(ref(pair,6)) == (172777,12195,-1)
+    dictionary(lookup,get,2327)
+    assert op(dec).mnemonic == 'dec'
+    direct(convert,ms,170951)
+    assert spec(ref(item,6)) == (access,8496,-1)
+assert [name(method(j)[0]) for j in (182086,182085)] == ['set_Item','get_Item']
+branches((0x21b537a,'je',0x21b53d9),(0x21b53a8,'jne',0x21b53db),(0x21b53b7,'jge',0x21b53d9))
+assert operands(0x21b53b4,0x21b53d9,0x21b53db) == ['eax, dword ptr [rcx + 0x18]','ebx, ebx','eax, ebx']
+
+# A47: bedakan jumlah tim dari kapasitas setiap tim.
+enum_value(10340,45788,'Base',0)
+enum_value(10340,45789,'Extension',1)
+for v,label in enumerate(['Explosion','Pierce','Mystic','Sonic','Chemical'],28):
+    enum_value(10339,45752+v,'TacticalRelay'+label,v)
+assert ref(0x21b2dc3,2) == typ(10339)[2]
+direct(0x21b2e0f,ms,173367)
+assert [n for n,k in arguments(12373)][:2] == ['baseCount','extensionCount']
+assert operands(0x21b3042,0x21b3046,0x21b304c,0x21b3072) == [
+    'r12d, -3','r12d, 0x1f','eax, 0xc0700ef7','eax, 0x3e000000']
+assert op(0x21b3051).mnemonic == op(0x21b3077).mnemonic == 'bt'
+branches((0x21b2f6c,'je',0x21b2e60),(0x21b304a,'ja',0x21b3095),
+         (0x21b3055,'jae',0x21b3072),(0x21b307b,'jae',0x21b3095))
+assert operands(0x21b305a,0x21b305f,0x21b3080,0x21b3085,0x21b3098,0x21b309d) == [
+    'edx, 1','r8d, 1','edx, 5','r8d, r8d','edx, 4','r8d, 4']
+assert op(0x21b3085).mnemonic == 'xor'
+assert [defaults[j] for j in range(45752,45787)] == list(range(0,70,2))
+for a in (0x21b2fc3,0x21b302c):
+    dictionary(a,181947,2327)
+for a in (0x21b32db,0x21b33de):
+    dictionary(a,181945,2327)
+for a in (0x21b3068,0x21b308b,0x21b30a6):
+    direct(a,ba,12373)
+for a in (0x21b331d,0x21b341b):
+    assert spec(ref(a,6)) == (182090,8496,-1)
+for a in (0x21b330f,0x21b3411):
+    direct(a,ba,12445)
+assert operands(0x21b32ca,0x21b33ca) == ['r8d, r8d','r8d, 1']
+branches((0x21b336d,'jne',0x21b32b1),(0x21b3463,'jne',0x21b33b1))
+for db,helper,alloc,n in [(86933,95533,0x21b3b17,4),(86934,95532,0x21b3bdd,2)]:
+    x,y = entry(db),entry(helper)
+    assert op(x+2).op_str == 'dword ptr [rcx + 0x28], 0' and op(y+2).op_str == 'ecx, ecx'
+    assert op(x+6).mnemonic == op(y+4).mnemonic == op(alloc-3).mnemonic == 'setne'
+    assert operands(x+9,y+7,alloc) == [f'{reg}, [rax*2 + {n}]' for reg in ('eax','eax','edx')]
+    assert op(x+16).mnemonic == op(y+14).mnemonic == 'ret'
+assert entry(86935) == 0x11b4430 and entry(95531) == 0x13b7f60 and entry(95534) == 0x13b7fa0
+for eq,shift,cmp,below,both in [(0x11b4437,0x11b443a,0x11b443d,0x11b4440,0x11b4443),
+        (0x13b7f62,0x13b7f65,0x13b7f68,0x13b7f6b,0x13b7f6e),
+        (0x21b3ca3,0x21b3ca6,0x21b3ca9,0x21b3cac,0x21b3caf),
+        (0x13b7fa4,0x13b7fb4,0x13b7fb7,0x13b7fba,0x13b7fbd)]:
+    assert [op(a).mnemonic for a in (eq,shift,cmp,below,both)] == ['sete','add','cmp','setb','and']
+    assert op(shift).op_str.endswith(', -0x1c') and op(cmp).op_str.endswith(', 5')
+assert operands(0x11b4448,0x13b7f73,0x21b3cb4,0x13b7fb0,0x13b7fc2,0x13b7fc5) == [
+    'eax, eax','eax, eax','edx, edx','eax, [r8 + rax*2]','eax, [rax + rcx*2]','eax, 6']
+assert op(0x13b7fa7).mnemonic == 'setne' and op(0x13b7fc8).mnemonic == 'ret'
+assert operands(0x21b3af1,0x21b3bb7,0x21b3c7d,0x21b3c80) == [
+    'ebp, dword ptr [rsi + 0x28]','ebp, dword ptr [rsi + 0x28]',
+    'ebp, dword ptr [rsi + 0x18]','r12d, dword ptr [rsi + 0x28]']
+assert operands(0x21b3b2e,0x21b3bf4,0x21b3cc6) == [
+    'qword ptr [rdi + 0x30], rax','qword ptr [rdi + 0x38], rax','qword ptr [rdi + 0x40], rax']
+
+# A48: daftar sumber, larik tujuan dan pemeriksaan keanggotaan.
+for i,label in enumerate(['Main','Support','APC']):
+    backing(13526,61123+i,label+'SlotServerIds',56+8*i)
+    backing(1907,8246+i,label+'ServerId',48+8*i)
+    assert generic_type(read('<I',b,h[24]+12*(61123+i)+4)[0]) == (26730,[25363])
+    assert read('<I',b,h[24]+12*(8246+i)+4)[0] == 35857
+for k in (35856,35857):
+    p = ptr(ptr(0xc98ec68)+8*k)
+    assert (read('<I',d,p+8)[0] >> 16) & 255 == 0x1d and read('<Q',d,ptr(p))[0] == 25363
+assert [ref(a,1) for a in (0x21b3b1e,0x21b3be4,0x21b3cb6)] == [35856]*3
+for i,(first,last,load,get,store,b1,b2,stop) in enumerate([
+        (0x21b3cf8,0x21b3d63,0x21b3d25,0x21b3d3b,0x21b3d56,0x21b3d23,0x21b3d39,0x21b3d6f),
+        (0x21b3d74,0x21b3dd4,0x21b3d95,0x21b3dab,0x21b3dc7,0x21b3d93,0x21b3da9,0x21b3de0),
+        (0x21b3de5,0x21b3e55,0x21b3e16,0x21b3e2c,0x21b3e48,0x21b3e14,0x21b3e2a,0x21b3e61)]):
+    direct(first,ba,86933+i)
+    direct(last,ba,86933+i)
+    assert op(load).op_str == f'rcx, qword ptr [rsi + {56+i*8:#x}]'
+    assert spec(ref(get,6)) == (182085,458,-1) and op(store).op_str.endswith('*8 + 0x20], rax')
+    branches((b1,'jge',stop),(b2,'jge',stop))
+assert ref(0x21b360b,3) == 12376 and spec(ref(0x21b3631,6)) == (238023,-1,8496)
+direct(0x21b8564,ba,24515)
+direct(0x21b857c,ba,86967,'jmp')
+direct(0x11b657e,ba,86951)
+assert spec(ref(0x11b6588,6)) == (182099,458,-1)
+for i,(load,predicate,where) in enumerate([(0x11b4c9e,0x11b4d0c,0x11b4d49),
+        (0x11b4d5e,0x11b4dd3,0x11b4e13),(0x11b4e3a,0x11b4eaf,0x11b4eef)]):
+    assert op(load).op_str.endswith(f'[rsi + {56+i*8:#x}]')
+    assert ref(predicate,3) == 86974+i and spec(ref(where,6)) == (237949,-1,458)
+    x = entry(86974+i)
+    assert op(x).op_str == 'rdx, rdx' and [op(x+k).mnemonic for k in (0,3,6)] == ['test','setne','ret']
+assert spec(ref(0x11b4e25,6)) == spec(ref(0x11b4f01,6)) == (237972,-1,458)
+assert spec(ref(0x11b4f13,6)) == (237994,-1,458)
+print('formasi 5000, indeks, kapasitas dan ID nonnol cocok')
 '@ | python -
 ```
 

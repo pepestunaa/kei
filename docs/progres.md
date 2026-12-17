@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 17 Desember 2026 · indeks dan kapasitas formasi
+
+**[Bab 24](24-formasi.md).** Dari `cea7b53`, A46–A48 lulus.
+Saya mengikuti fungsi per entri `ForEach` dan membaca 86935 sampai
+`ret` karena potongan awal terhenti sebelum syarat ekstensi.
+Jumlah objek awal terpisah dari kapasitas tiap tim. Pencarian anggota
+memakai tiga daftar ID server pada DB. B11 tidak memuat empat nama
+yang diperiksa. Saya lanjutkan ke pemeriksaan nomor dan pemetaan
+preset tanpa menganggap kapasitas sebagai aturan penerimaan.
+
 ## 17 Desember 2026 · dua ID Student
 
 **[Bab 23](23-inventaris-student.md).** Dari `8b073fd`, A43–A45

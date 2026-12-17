@@ -28,13 +28,14 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Biaya masuk | [A37–A39](21-biaya-masuk.md) membedakan pemeriksaan jadwal dan dua pemakai biaya. | DLL dan metadata. Harga dan hasil aktual belum diketahui. |
 | 01 · Balasan WeekDungeon | [A40–A42](22-balasan-weekdungeon.md) menghubungkan tiga penangan dengan riwayat, parcel dan awal pertempuran. | DLL dan metadata. B11 tidak memberikan pembanding transaksi. |
 | 01 · Koleksi Student | [A43–A45](23-inventaris-student.md) membedakan dua mode sinkronisasi dan dua ID. | DLL dan metadata. Kepemilikan aktual belum teruji. |
+| 01 · Formasi | [A46–A48](24-formasi.md) memisahkan nomor tim, kapasitas dan pemeriksaan anggota. | DLL dan metadata. Belum menguji penerimaan formasi. |
 | 03 · Regresi | [35 tes per mode dan 143 kasus CLI sintetis](18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Formasi.** Ikuti `EchelonListResponse` dari A31. Bandingkan
-   indeks penulisan dan pembacaan tim, kapasitas lokal serta ID
-   yang diperiksa ketika mencari anggota.
+1. **Nomor tim dan preset.** Bandingkan pilihan jenis WeekDungeon
+   dengan `IsEchelonNumberValid` dan ikuti `ToPresetDB` dari ID
+   server ke ID Striker dan Special.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks
