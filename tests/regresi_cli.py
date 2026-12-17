@@ -501,12 +501,85 @@ def bundle(root):
     fail("InvalidMarker")
 
 
+def preset(root):
+    path = root / f"{PRIVATE} riwayat.save"
+    check("preset", 2)
+    check("preset", 2, path, path)
+    check("preset", 1, path, error="FileNotFound")
+    assert not path.exists()
+    check("preset", 1, root, error="NotRegularFile")
+
+    def document(base, extension):
+        return json.dumps({"RecentPresets": {
+            "Extension": {"EchelonPresetDBs": extension},
+            "Base": {"EchelonPresetDBs": base},
+        }}).encode()
+
+    def verify(data, error=None):
+        path.write_bytes(data)
+        lines = check("preset", 1 if error else 0, path, error=error)
+        assert path.read_bytes() == data
+        return lines
+
+    empty = document({"0": None}, {})
+    assert verify(empty) == [
+        "Base: posisi=1, kosong=1, terisi=0, apc-absen=0, apc-null=0, apc-larik=0, berbeda=0",
+        "Extension: posisi=0, kosong=0, terisi=0, apc-absen=0, apc-null=0, apc-larik=0, berbeda=0",
+    ]
+    base = {
+        "GroupIndex": -(2**31), "Index": 2**31 - 1, "Label": PRIVATE,
+        "LeaderUniqueId": 2**63 - 1, "TSSInteractionUniqueId": -(2**63),
+        "StrikerUniqueIds": [2**63 - 1, 0, 0, 0], "SpecialUniqueIds": [0, 0],
+        "CombatStyleIndex": [0] * 6, "MulliganUniqueIds": [], "ExtensionType": 0,
+    }
+    ext = dict(base, StrikerUniqueIds=[0] * 6, SpecialUniqueIds=[0] * 4,
+               CombatStyleIndex=[0] * 10, ExtensionType=1, ApcUniqueIds=None)
+    data = document(
+        {"3": dict(base, ApcUniqueIds=[0]), "0": base, "2": ext, "1": None},
+        {"0": ext, "1": dict(ext, ExtensionType=0), "2": dict(ext, CombatStyleIndex=[])},
+    )
+    padded = (b"\xef\xbb\xbf" + data).ljust(65536)
+    assert verify(padded) == [
+        "Base: posisi=4, kosong=1, terisi=3, apc-absen=1, apc-null=1, apc-larik=1, berbeda=1",
+        "Extension: posisi=3, kosong=0, terisi=3, apc-absen=0, apc-null=3, apc-larik=0, berbeda=2",
+    ]
+    for data, error in (
+        (padded + b" ", "StreamTooLong"),
+        (b"{", "UnexpectedEndOfInput"),
+        (b"{}", "MissingField"),
+        (empty + b"{}", "SyntaxError"),
+        (empty.replace(b'"Base"', b'"base"'), "UnknownField"),
+        (empty.replace(b'"0": null', b'"0": null, "\\u0030": null'), "DuplicateField"),
+        (document({"00": None}, {}), "InvalidPosition"),
+        (document({}, {"0": None, "2": None}), "InvalidPosition"),
+        (document({}, {"0": {}}), "MissingField"),
+        (document({}, {"0": ext}).replace(b'"Label":', b'"Label":"", "Label":'), "DuplicateField"),
+        (document({}, {"0": ext}).replace(PRIVATE.encode(), b"\xff"), "SyntaxError"),
+        (document({}, {"0": ext}).replace(b'"Index": 2147483647', b'"Index": 1e2'), "ExpectedInteger"),
+    ):
+        verify(data, error)
+    for change, error in (
+        ({PRIVATE: 0}, "UnknownField"),
+        ({"Index": 2**31}, "ExpectedInteger"),
+        ({"ExtensionType": True}, "ExpectedInteger"),
+        ({"Label": None}, "ExpectedString"),
+        ({"LeaderUniqueId": "1"}, "ExpectedInteger"),
+        ({"TSSInteractionUniqueId": -(2**63) - 1}, "ExpectedInteger"),
+        ({"StrikerUniqueIds": [2**63]}, "ExpectedInteger"),
+        ({"SpecialUniqueIds": [1.0]}, "ExpectedInteger"),
+        ({"MulliganUniqueIds": None}, "ExpectedArray"),
+        ({"ApcUniqueIds": [None]}, "ExpectedInteger"),
+        ({"CombatStyleIndex": [-(2**31) - 1]}, "ExpectedInteger"),
+    ):
+        verify(document({"0": base}, {"0": ext | change}), error)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Jalankan tanpa -O agar pemeriksaan aktif.")
     tmp = ROOT / ".opencode" / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    for test in (katalog, anggota, media, jejak, konfig, ccdb, bundle):
+    for test in (katalog, anggota, media, jejak, konfig, ccdb, bundle, preset):
         with TemporaryDirectory(dir=tmp, prefix=f"{PRIVATE} ") as folder:
             test(Path(folder))
         name = ("katalog " if test in (anggota, media) else "") + test.__name__
