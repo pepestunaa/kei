@@ -2,6 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 const catalog = @import("catalog.zig");
 const members = @import("members.zig");
+const inventory = @import("media.zig");
 
 const Pair = struct {
     data: []const u8,
@@ -32,13 +33,20 @@ fn checkFile(dir: Io.Dir, io: Io, table: catalog.Table) !void {
     if (offset != stat.size or crc.final() != expected) return error.CrcMismatch;
 }
 
-fn inspect(init: std.process.Init, path: []const u8, check_members: bool) !void {
+const Mode = enum { summary, members, media };
+
+fn inspect(init: std.process.Init, path: []const u8, mode: Mode) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const root = try Io.Dir.cwd().openDir(io, path, .{});
     defer root.close(io);
+    if (mode == .media) {
+        const pair = try Pair.read(root, io, arena, "PUB/Resource/Catalog/MediaResources/MediaCatalog");
+        const result = try inventory.measure(root, io, arena, pair.data);
+        return result.print(io);
+    }
     const tables = try Pair.read(root, io, arena, "Catalog/TableBundles/TableCatalog");
-    if (check_members) return members.inspect(root, io, arena, tables.data);
+    if (mode == .members) return members.inspect(root, io, arena, tables.data);
     const media = try Pair.read(root, io, arena, "Catalog/MediaResources/MediaCatalog");
     const media_count = try catalog.mediaCount(media.data);
     var it = try catalog.Tables.init(tables.data);
@@ -74,17 +82,33 @@ fn inspect(init: std.process.Init, path: []const u8, check_members: bool) !void 
 
 pub fn main(init: std.process.Init) !u8 {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
-    const check_members = args.len > 1 and std.mem.eql(u8, args[1], "anggota");
-    const path_index: usize = if (check_members) 2 else 1;
+    const first = if (args.len > 1) args[1] else "";
+    const mode: Mode = if (std.mem.eql(u8, first, "anggota"))
+        .members
+    else if (std.mem.eql(u8, first, "media"))
+        .media
+    else
+        .summary;
+    const path_index: usize = if (mode == .summary) 1 else 2;
     if (args.len != path_index + 1) {
-        std.debug.print("Penggunaan: kei-katalog [anggota] <direktori Resource>\n", .{});
+        std.debug.print(
+            \\Penggunaan: kei-katalog [anggota] <direktori Resource>
+            \\            kei-katalog media <direktori StreamingAssets>
+            \\
+        , .{});
         return 2;
     }
-    inspect(init, args[path_index], check_members) catch |err| {
+    inspect(init, args[path_index], mode) catch |err| {
         std.log.err("Pemeriksaan katalog gagal: {t}", .{err});
         return 1;
     };
     return 0;
+}
+
+test "katalog kosong bisa dihitung K-01 tetapi tidak menjadi pengukuran media K-06" {
+    const empty = "\x02\x00\x00\x00\x00\x00\x00\x00\x00";
+    try std.testing.expect(try catalog.mediaCount(empty) == 0);
+    try std.testing.expectError(error.EmptyMedia, inventory.measure(.cwd(), std.testing.io, std.testing.allocator, empty));
 }
 
 test "mode anggota memeriksa ekor katalog sebelum menyimpulkan tidak ada ZIP" {

@@ -117,18 +117,43 @@ pub const Tables = struct {
     }
 };
 
-pub fn mediaCount(data: []const u8) !u32 {
-    var c = Cursor{ .rest = data };
-    const count = try c.header();
-    for (0..count) |_| {
-        _ = try c.text();
-        if (try c.int(u8) != 3) return error.UnsupportedMedia;
-        _ = try c.text();
-        // Kedua nilai belum ditafsirkan sebagai enum.
-        _ = try c.int(u32);
-        _ = try c.int(u32);
+pub const Media = struct {
+    key: []const u8,
+    path: []const u8,
+    storage: i32,
+    kind: i32,
+};
+
+pub const MediaEntries = struct {
+    cursor: Cursor,
+    remaining: u32,
+
+    pub fn init(data: []const u8) !MediaEntries {
+        var cursor = Cursor{ .rest = data };
+        const count = try cursor.header();
+        return .{ .cursor = cursor, .remaining = count };
     }
-    try c.finish();
+
+    pub fn next(self: *MediaEntries) !?Media {
+        const c = &self.cursor;
+        if (self.remaining == 0) {
+            try c.finish();
+            return null;
+        }
+        const key = try c.text();
+        if (try c.int(u8) != 3) return error.UnsupportedMedia;
+        const path = try c.text();
+        const storage = try c.int(i32);
+        const kind = try c.int(i32);
+        self.remaining -= 1;
+        return .{ .key = key, .path = path, .storage = storage, .kind = kind };
+    }
+};
+
+pub fn mediaCount(data: []const u8) !u32 {
+    var it = try MediaEntries.init(data);
+    const count = it.remaining;
+    while (try it.next() != null) {}
     return count;
 }
 
@@ -214,6 +239,12 @@ test "tolak jalur, kunci berbeda dan flag yang tidak dikenal" {
 test "media mempunyai bentuk berbeda dari tabel" {
     const media = one ++ db ++ "\x03" ++ zip ++ "\x03\x00\x00\x00\x01\x00\x00\x00" ++ end;
     try expect(try mediaCount(media) == 1);
+    var it = try MediaEntries.init(media);
+    const row = (try it.next()).?;
+    try expect(row.storage == 3 and row.kind == 1);
+    try std.testing.expectEqualStrings("a.db", row.key);
+    try std.testing.expectEqualStrings("a.zip", row.path);
+    try expect(try it.next() == null);
     try expectError(error.UnsupportedMedia, mediaCount(one ++ db_entry ++ end));
     try expectError(error.UnsupportedTable, consume(media));
     try expectError(error.Truncated, mediaCount(media[0 .. media.len - 1]));
