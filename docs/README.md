@@ -43,6 +43,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 22 | [Dari balasan WeekDungeon ke riwayat dan awal pertempuran](22-balasan-weekdungeon.md) | Bedakan penggantian daftar, pembaruan per tahap dan arti hasil penangan. |
 | 23 | [Dua ID untuk inventaris dan kepemilikan Student](23-inventaris-student.md) | Ikuti daftar akun dan hasil misi sampai kunci kamus dan pemeriksaan layar detail. |
 | 24 | [Nomor tim, kapasitas dan ID anggota](24-formasi.md) | Bandingkan indeks tiga metode dan bedakan daftar tim dari tempat anggota. |
+| 25 | [Nomor tim dan ID dalam preset](25-nomor-dan-preset.md) | Cocokkan tujuh jenis WeekDungeon dan ikuti perubahan ID Main/Support menjadi Striker/Special. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

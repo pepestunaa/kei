@@ -35,7 +35,8 @@
 - [x] Telusuri pemakaian balasan daftar, masuk dan hasil WeekDungeon.
 - [x] Bandingkan daftar karakter akun dan hasil, kunci inventaris serta pembaca kepemilikan.
 - [x] Telusuri indeks tim, kapasitas lokal dan pemeriksaan ID anggota formasi.
-- [ ] Bandingkan pemeriksaan nomor tim, jenis WeekDungeon dan ID preset Striker/Special.
+- [x] Bandingkan pemeriksaan nomor tim, jenis WeekDungeon dan ID preset Striker/Special.
+- [ ] Cocokkan bentuk riwayat preset dengan pembaca dan penulis lokal, lalu tetapkan kontrak pemeriksa.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.

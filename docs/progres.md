@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 17 Desember 2026 · nomor tim dan ID preset
+
+**[Bab 25](25-nomor-dan-preset.md).** Dari `c3be319`, 19 SHA-256,
+manifest dan B11 cocok. A49–A51 lulus. Ketujuh jenis WeekDungeon
+memilih satu pembaca batas pada 84253, tetapi pencarian langsung
+belum memperlihatkan pemanggilnya. 12453 mengubah ID Main/Support
+ke `UniqueId` Striker/Special. Saya menemukan tiga berkas riwayat
+di profil. Saya lanjutkan dengan membandingkan bentuknya secara
+luring. U01 tetap terbuka; pemeriksaan ini tidak memerlukan Arisu.
+
 ## 17 Desember 2026 · indeks dan kapasitas formasi
 
 **[Bab 24](24-formasi.md).** Dari `cea7b53`, A46–A48 lulus.

@@ -166,7 +166,7 @@ format, contoh sah, contoh rusak dan pembanding isi.
 | Sesi pemain dan profil Sensei | Sumber identitas sesi, data milik pemain dan pembaca profil; contoh saat data tidak tersedia. | Pisahkan preferensi perangkat dari data pemain. B14 tidak memberi profil Sensei. |
 | Lobi | Bukti layar memakai hasil sesi dan bagian profil tertentu; bandingkan bila masukan belum ada. | Petakan pembaca tampilan dan sumber data. Lobi sesi 6 hanya bukti layar tercapai. |
 | Koleksi Student | Hubungan definisi lokal dengan daftar milik pemain serta contoh daftar kosong. | [A43–A45](23-inventaris-student.md) memisahkan kunci `ServerId` dari pemeriksaan `UniqueId` dan gaya di layar detail. |
-| Formasi Striker/Special | Masukan koleksi, batas slot dan contoh formasi yang diterima serta ditolak. | Telusuri sumber klasifikasi dan pemakaian slot tanpa menetapkan jumlahnya. |
+| Formasi Striker/Special | Masukan koleksi, batas slot dan contoh formasi yang diterima serta ditolak. | [A46–A48](24-formasi.md) memisahkan nomor dan kapasitas. [A49–A51](25-nomor-dan-preset.md) mengikuti perubahan ID untuk preset. Pemeriksaan riwayat lokal tidak membutuhkan Arisu. |
 | Inventaris | Definisi item, sumber jumlah milik pemain dan dua keadaan yang bisa dibandingkan. | Bedakan referensi item dari kuantitas. Penelitian ini tidak memerlukan formasi. |
 | Peningkatan level | Keadaan Student, syarat perubahan dan sumber biaya jika ada; bandingkan hasil serta kegagalan terhadap inventaris. | Cari pembaca syarat dan biaya. Jangan mengisi rumus dari nama tabel. |
 | AP | Sumber jumlah dan waktu bila relevan; bukti perubahan atau penolakan. | [A33](19-sinkronisasi-akun.md) dan [A34–A36](20-saldo-ap.md) memisahkan cache dari saldo pada satu waktu. |

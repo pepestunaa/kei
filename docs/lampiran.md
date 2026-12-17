@@ -1082,7 +1082,8 @@ dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
 saya memeriksa [A29–A30](17-bundle-windows.md),
 [A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md),
 [A37–A39](21-biaya-masuk.md), [A40–A42](22-balasan-weekdungeon.md),
-[A43–A45](23-inventaris-student.md) dan [A46–A48](24-formasi.md).
+[A43–A45](23-inventaris-student.md), [A46–A48](24-formasi.md)
+dan [A49–A51](25-nomor-dan-preset.md).
 Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
@@ -2052,6 +2053,119 @@ for i,(load,predicate,where) in enumerate([(0x11b4c9e,0x11b4d0c,0x11b4d49),
 assert spec(ref(0x11b4e25,6)) == spec(ref(0x11b4f01,6)) == (237972,-1,458)
 assert spec(ref(0x11b4f13,6)) == (237994,-1,458)
 print('formasi 5000, indeks, kapasitas dan ID nonnol cocok')
+
+# A49: dua tabel dengan indeks dan isi yang berbeda.
+def table_at(site):
+    u = op(site)
+    assert u.mnemonic == 'lea' and 'rip' in u.op_str
+    return site+u.size+read('<i',u.bytes,u.size-4)[0]
+direct(0xd5a25e,ba,143140)
+direct(0xd5a274,ba,116980)
+direct(0x1c000e2,ba,117026,'jmp')
+direct(0xd5a27b,ba,58668)
+assert operands(0xd5a26f,0xd5a279,0x1c000f6,0x1c000f9,0x1c00107) == [
+    'edx, eax','edx, eax','eax, [rcx - 1]','eax, 7','eax, dword ptr [rcx + rax*4]']
+branches((0x1c000fc,'jae',0x1c00111))
+week = read('<7I',pe.get_data(table_at(0x1c00100),28))
+assert week == (5,8,9,10,7,33,34)
+for i,v in enumerate(week,1):
+    label = field(10293,45255+i)[0]
+    enum_value(10339,45752+v,'WeekDungeon'+label,v)
+assert entry(84253) == 0x115be00 and arguments(84253) == [('requestEchelonDB',46511)]
+assert operands(0x115be16,0x115be19,0x115be1b,0x115be2b,0x115be2f,0x115be32) == [
+    'eax, dword ptr [rcx + 0x18]','eax','eax, 0x21','rax, dword ptr [rdx + rax*4]','rax, rdx','rax']
+assert [op(a).mnemonic for a in (0x115be19,0x115be2b,0x115be2f,0x115be32)] == ['dec','movsxd','add','jmp']
+branches((0x115be1e,'ja',0x115bfbc))
+tab = table_at(0x115be24)
+targets = [tab+delta for delta in read('<34i',pe.get_data(tab,136))]
+assert all(targets[v-1] == 0x115be34 and 0xc0700ef7 >> (v-3) & 1 for v in week)
+assert targets[26] == 0x115bfbc
+direct(0x115bfe0,ms,171887)
+groups = [
+    (0x115be34,64838,[3,4,5,7,8,9,10,12,13,14,18,23,24,25,33,34]),
+    (0x115be5f,64866,[28,29,30,31,32]),(0x115be8a,64836,[2,20,21,22,26]),
+    (0x115beb5,64852,[6,19]),(0x115bee0,64844,[16]),(0x115bf0b,64840,[11]),
+    (0x115bf33,64850,[17]),(0x115bf5b,64834,[1]),(0x115bf83,64842,[15])]
+for start,getter,values in groups:
+    assert [v for v,t in enumerate(targets,1) if t == start] == values
+    assert op(start).op_str == 'rsi, qword ptr [rcx + 0x20]'
+    direct(start+11,ba,113682)
+    direct(start+33,ba,getter)
+    if start+38 != 0x115bfa9:
+        branches((start+38,'jmp',0x115bfa9))
+assert operands(0x115bfab,0x115bfae) == ['rsi, rax','al']
+assert [op(a).mnemonic for a in (0x115bfa9,0x115bfab,0x115bfae)] == ['cdqe','cmp','setle']
+
+# A50: dari ID server ke dua larik preset.
+assert method(12453)[2] == typ(13536)[2] and arguments(12453) == [('groupIndex',53475),('extensionType',46518)]
+assert operands(0x21b9dd0,0x21b9dd5,0x21b9e7d,0x11aaf18,0x11aaf7b) == [
+    'ebx, r8d','rsi, rcx','r9d, ebx','edi, r9d','dword ptr [rsi + 0x58], edi']
+direct(0x21b9e80,ba,87029)
+backing(13536,61162,'ExtensionType',88)
+for j,label,off,ctor,getter,n in [(61157,'StrikerUniqueIds',48,0x11aaf85,87025,4),
+                                  (61158,'SpecialUniqueIds',56,0x11aafc2,87026,2)]:
+    backing(13536,j,label,off)
+    assert read('<I',b,h[24]+12*j+4)[0] == 35857
+    x = entry(getter)
+    assert op(x+2).op_str == 'dword ptr [rcx + 0x58], 0' and op(x+6).mnemonic == 'setne'
+    assert operands(ctor,x+9) == [f'{reg}, [rax*2 + {n}]' for reg in ('edx','eax')]
+assert arguments(8346) == arguments(8253) == [('serverId',53511)]
+assert spec(ref(0x19a2861,6)) == (8253,369,-1)
+assert field(1314,6105) == ('ClanAssistInventory',296) and field(1314,6106) == ('SystemAssistInventory',304)
+assert operands(0x19a2858,0x19a2875,0x19a28a2) == [
+    'rcx, qword ptr [rdi + 0x48]','rcx, qword ptr [rdi + 0x128]','rcx, qword ptr [rdi + 0x130]']
+branches((0x19a2873,'jne',0x19a289b),(0x19a2899,'je',0x19a28a2))
+direct(0x19a2887,ba,9332)
+direct(0x19a28ba,ba,12499,'jmp')
+for off,src,load,find,dest,uid,convert,store in [
+        (48,0x21b9ee3,0x21b9efd,0x21b9fb4,0x21b9fb9,0x21b9fc5,0x21b9fcb,0x21b9fe6),
+        (56,0x21ba08c,0x21ba0a6,0x21ba154,0x21ba159,0x21ba169,0x21ba16f,0x21ba18a)]:
+    assert operands(src,load,find-6,dest,uid,store) == [
+        f'rax, qword ptr [rsi + {off:#x}]','r14, qword ptr [rax + r12*8 + 0x20]','rdx, r14',
+        f'r13, qword ptr [rdi + {off:#x}]','rcx, qword ptr [rax + 0x18]','qword ptr [r13 + r12*8 + 0x20], rax']
+    direct(find,ba,8346)
+    direct(convert,ba,24515)
+branches((0x21b9f05,'je',0x21b9f40),(0x21ba0ae,'je',0x21ba0e0),
+         (0x21b9fc0,'je',0x21ba040),(0x21ba160,'je',0x21ba200),(0x21ba210,'jb',0x21ba080))
+for a in (0x21b9f59,0x21ba0f9,0x21ba056,0x21ba080):
+    assert op(a).mnemonic == 'mov' and op(a).op_str.endswith('r12*8 + 0x20], 0')
+
+# A51: indeks gaya dan daftar APC mempunyai jalur sendiri.
+backing(13526,61129,'CombatStyleIndex',104)
+backing(13536,61160,'CombatStyleIndex',72)
+backing(13536,61159,'ApcUniqueIds',64)
+assert params(139) == [25362] and spec(ref(0x21b9e97,6)) == (237993,-1,139)
+assert operands(0x21b9e8e,0x21b9ea7,0x21b9ecc,0x21ba1cb,0x21ba1ce,0x21ba1f2) == [
+    'rcx, qword ptr [rax + 0x68]','qword ptr [rdi + 0x48], rax','dword ptr [r14 + r12*4 + 0x20], eax',
+    'r13d, eax','r13, r12','dword ptr [r14 + rcx*4 + 0x20], eax']
+assert op(0x21ba1ce).mnemonic == 'add'
+branches((0x21ba035,'jb',0x21b9ecc),(0x21ba1d5,'jge',0x21ba089))
+for a,j in [(0x21ba029,6121),(0x21ba1b9,87025),(0x21ba1e0,6121),(0x21ba3ec,8346),(0x21ba402,24515)]:
+    direct(a,ba,j)
+assert operands(0x21ba228,0x21ba231,0x21ba27b,0x21ba3fc,0x21ba442) == [
+    'rax, qword ptr [rsi + 0x10]','rbx, qword ptr [rax + 0x48]','qword ptr [rdi + 0x40], r15',
+    'rcx, qword ptr [rax + 0x18]','qword ptr [rcx + r8*8 + 0x20], rax']
+assert spec(ref(0x21ba239,6)) == (89017,-1,458) and spec(ref(0x21ba410,6)) == (182090,458,-1)
+direct(0x222fb52,ba,71762)
+assert op(0x222fb66).op_str == 'dword ptr [rsp + 0x34], 0x1388'
+assert spec(ref(0x222fbb0,6)) == (71580,-1,35758) and params(35758) == [12521]
+assert op(0x222fbc5).op_str == op(0x21d93e7).op_str
+direct(0x222fc6b,ba,12338)
+direct(0x21b8b87,ba,12453)
+direct(0x1fddbb0,ba,12453)
+assert operands(0x1fddb94,0x1fddba1,0x1fddba8,0x1fddbb5,0x1fddd0a) == [
+    'rax, qword ptr [rbx + 0x10]','r8d, dword ptr [rax + 0x28]','edx, 0xffffffff','rdi, rax','rdx, rdi']
+direct(0x1fddd0d,ba,144670)
+direct(0x1fdd03b,ba,144677)
+branches((0x1fddd18,'jne',0x1fddd72))
+direct(0x1fddd21,ba,113685)
+direct(0x1fddd37,ba,63677)
+assert params(2587) == [25362,13536] and op(0x1fddd15).op_str == 'eax, -1'
+dictionary(0x1fddd80,181945,2587)
+dictionary(0x1fddd95,181946,2587)
+dictionary(0x1fdddb6,181946,2587)
+assert op(0x1fdddc0).mnemonic == 'xor' and operands(0x1fdddc0,0x1fdddc2) == ['edx, edx','r8, rdi']
+print('7 jenis WeekDungeon, 34 entri tabel nomor tim dan ID preset cocok')
 '@ | python -
 ```
 
