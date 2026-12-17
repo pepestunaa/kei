@@ -1,6 +1,6 @@
 # Daftar temuan Kei
 
-## Steam 3557620 · build 27374523 · 16 Desember 2026
+## Steam 3557620 · build 27374523 · 16–17 Desember 2026
 
 ID B, A, R, K, U dan T adalah nomor catatan Kei. ID `ev_` berasal dari
 REA. **Diamati pada artefak** mencakup struktur berkas dan panggilan
@@ -45,13 +45,17 @@ memunculkan dugaan terpisah. Perubahan build memerlukan tabel baru.
 | A19 | `FindLastServer` membaca tabel di memori. `InitGameData` dapat mengganti pilihan. `GameMain.OnDestroy` dan `LoginTask.OnLoginFinish` memiliki panggilan ke `SaveLocal`. | Diamati pada artefak | [Jejak nilai](09-konfigurasi-startup.md#4-dari-bukti-ke-kode). Waktu tulis B12 tidak mengidentifikasi penulis atau membuktikan asal `Data`. |
 | R01 | Astralis `b1f25ea` memisahkan layanan dan pembuatan data. Asterism `a35533a` melakukan integrasi klien Stella Sora. | Diamati pada artefak | Hanya bukti sumber Stella Sora. [Perbandingan](03-arsitektur.md). |
 | R02 | K-01 dan K-02 tidak memerlukan Arisu. Evaluasi lagi jika ada hambatan khusus klien saat menguji transaksi. | Keputusan desain lokal | [Kriteria proyek terpisah](03-arsitektur.md). Belum ada bukti bahwa integrasi diperlukan untuk U01. |
+| R03 | K-03 juga berjalan mandiri. Saya memisahkan pekerjaan luring, kontrak startup dan bukti masing-masing fitur. | Keputusan desain lokal | [Ketergantungan antarfitur](03-arsitektur.md#ketergantungan-antarfitur), [roadmap](roadmap.md). Hubungan domain masih perlu diuji. |
 | K-01 | Memeriksa struktur katalog, lokasi berkas tabel, dan nilai pembanding tanpa menjalankan klien. | Keputusan desain lokal | [Kontrak](kontrak/katalog-lokal.md) `de488af` → [implementasi](../src/main.zig) `84a753f`. |
 | K-02 | Memasangkan status aplikasi setelah pembaruan yang sesuai atau meringkas penanda teks tanpa isi sekitarnya. | Keputusan desain lokal | [Kontrak](kontrak/jejak-startup.md) `79cbe2a` → [implementasi](../src/trace.zig) `d455bcc`, koreksi pembanding `d524524`. |
+| K-03 | Menggabungkan per kunci untuk dua konfigurasi valid, meringkas tiga tabel dan menyamarkan pilihan server serta region. | Keputusan desain lokal | [Kontrak](kontrak/prioritas-konfigurasi.md) `eeabe8b` → [implementasi dan lima tes](../src/config.zig) `a27e34f`. Cabang dua objek A18 saja. |
 | T01 | Zig lokal 0.17.1; salah versi ditolak, Zig default 0.16.0. | Diamati saat dijalankan · pemilih | [Pemilih](../zig.ps1) `ccf6aa4`, [uji](04-toolchain.md). |
 | T02 | 6/6 tes, ReleaseSafe 3/3 langkah, ringkasan katalog dan uji direktori sementara sesuai pembanding. | Diamati saat dijalankan · Kei | [Hasil](05-pemeriksa-katalog.md), [tes parser](../src/catalog.zig), [tes CRC](../src/main.zig). Bukan kompatibilitas game. |
 | T03 | Sesudah K-02: format lulus, Debug dan ReleaseSafe masing-masing 11/11 tes, build ReleaseSafe 5/5 langkah, 13 kasus CLI lulus. | Diamati saat dijalankan · Kei | [Lima tes jejak](../src/trace.zig), [uji CLI dan koreksi penghitung](07-jejak-startup.md). Mode `klien` diuji dengan data sintetis. |
 | T04 | K-02 pada B10–B11: enam pasangan, 18 `CoInitalize` dan `250 GalatNegara`; 19 label. | Diamati saat dijalankan · Kei | [Pembanding log asli](08-sesi-diagnostik.md), [kode](../src/trace.zig) dan [kontrak](kontrak/jejak-startup.md). Hitungan label tidak mengukur jumlah panggilan. |
-| U01 | Balasan pertama yang diperlukan, format, kondisi kegagalan dan kelanjutan startup. | Belum diketahui | REA U1–U3; [bukti yang diperlukan](progres.md). B11 membatasi syarat keberhasilan `GetCountry`, bukan `ServerInfoData`. |
+| T05 | K-03 pada dua konfigurasi B14: 20 kunci teks, 5 angka dan 11 boolean. Kedua pilihan terisi dari lokal. SHA-256 masing-masing masukan tetap sama. | Diamati saat dijalankan · Kei | [Hasil dan pembanding](10-prioritas-dan-regresi.md#dengan-sumber-lokal-build-yang-cocok). Kunci khusus global hanya ada pada contoh sintetis. Tidak mengukur `configs` selama sesi 6. |
+| T06 | Regresi: 8 tes K-01, 7 K-02 dan 5 K-03 lulus di Debug dan ReleaseSafe. Build 7/7 langkah; 35 kasus CLI sintetis lulus. B05, B10–B11 dan B14 cocok. | Diamati saat dijalankan · Kei | [Tes katalog](../src/catalog.zig) dan [jejak](../src/trace.zig) `6e5d875`, [CLI](../tests/regresi_cli.py) `cb7e2a2`, [koreksi kompilasi](10-prioritas-dan-regresi.md#5-kesalahan-dan-koreksi). |
+| U01 | **Terbuka.** Saat klien mulai berjalan, data apa yang dibacanya secara lokal, dan pada titik mana ia membutuhkan balasan server? | Belum diketahui · sebagian jalur lokal terpetakan | REA U1–U3; [bukti yang diperlukan](progres.md#titik-lanjut-sesudah-sesi-6). B11 membatasi syarat keberhasilan `GetCountry`. T05 tidak membuktikan asal `ServerInfoData`. |
 
 ## REA
 

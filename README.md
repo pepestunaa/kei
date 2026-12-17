@@ -1,9 +1,10 @@
 # Kei
 
 Proyek penelitian emulator server lokal Blue Archive Steam Windows.
-Ada dua pemeriksa luring: `kei-katalog` untuk katalog dan CRC basis data,
-serta `kei-jejak` untuk sesi Steam dan penanda log klien. Alur server
-masih dalam tahap pembuktian.
+Tiga pemeriksa luring dapat diuji tanpa menjalankan game: `kei-katalog`
+untuk katalog dan CRC basis data, `kei-jejak` untuk sesi Steam dan
+penanda log, serta `kei-konfig` untuk prioritas konfigurasi. U01 tentang
+titik wajib balasan server masih terbuka.
 
 ## Menjalankan pemeriksa
 
@@ -13,23 +14,28 @@ PowerShell, Windows x64, dari akar proyek:
 .\zig.ps1 setup
 .\zig.ps1 build test
 .\zig.ps1 build -Doptimize=ReleaseSafe
-$resource = 'D:\SteamLibrary\steamapps\common\BlueArchive\BlueArchive_Data\StreamingAssets\PUB\Resource'
-.\zig-out\bin\kei-katalog.exe $resource
 ```
 
 `setup` memasang Zig 0.17.1 ke `.tools` tanpa mengubah PATH.
-Pengujian unit memakai data sintetis. Perintah `kei-katalog` memerlukan
-instalasi game. Target acuan: App ID `3557620`, build `27374523`.
+Tes unit memakai data sintetis. Untuk menguji hasil build tanpa
+instalasi game, jalankan `python .\tests\regresi_cli.py` dengan Python
+3.12 dan `xxhash` 4.0.2. Lihat [35 kasus CLI](docs/10-prioritas-dan-regresi.md#6-verifikasi-dan-cara-mengulang).
 
-Untuk meringkas sesi setelah pembaruan terakhir, jalankan sesudah game
-ditutup:
+Contoh dengan berkas asli sesudah game ditutup (App ID `3557620`,
+build `27374523`). Setiap perintah dapat dijalankan sendiri:
 
 ```powershell
+$resource = 'D:\SteamLibrary\steamapps\common\BlueArchive\BlueArchive_Data\StreamingAssets\PUB\Resource'
+.\zig-out\bin\kei-katalog.exe $resource
 .\zig-out\bin\kei-jejak.exe steam 'C:\Program Files (x86)\Steam\logs\content_log.txt'
+$profil = Join-Path $HOME 'AppData\LocalLow\Nexon Games\Blue Archive'
+.\zig-out\bin\kei-konfig.exe $profil
 ```
 
 [Bab 07](docs/07-jejak-startup.md) menjelaskan cara memeriksa pembanding
-proses dan menggunakan mode `klien` tanpa mencetak isi log.
+proses dan menggunakan mode `klien` tanpa mencetak isi log. [K-03](docs/kontrak/prioritas-konfigurasi.md)
+membaca `GlobalConfig.json` dan `LocalConfig.json` lalu melaporkan
+hitungan dan asal dua pilihan tanpa mencetak nilainya.
 
 - [Buku teknis dan langkah reproduksi](docs/README.md)
 - [Progres](docs/progres.md) · [Roadmap](docs/roadmap.md) · [Bukti](docs/temuan.md)

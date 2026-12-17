@@ -7,12 +7,14 @@ dimuat, nilai lokal menggantikan nilai global untuk kunci yang sama.
 Ketika `Data` kosong, ada jalur yang menunggu pengambilan informasi
 server. Pada sesi keenam SDK mencatat galat negara dan pengguna mencapai
 lobi. Saya belum melihat kapan `Data` terisi atau balasan mana yang wajib.
+U01 tetap terbuka. [Tiga pemeriksa](10-prioritas-dan-regresi.md)
+dapat diuji tanpa game dengan masukan sintetis.
 
 | Urutan | Bab | Yang dapat diulang |
 |---|---|---|
 | 01 | [Identifikasi klien](01-identifikasi-klien.md) | Cocokkan Steam, SHA-256, Unity, IL2CPP, profil, katalog dan skrip scene. |
 | 02 | [Alur awal](02-alur-awal.md) | Ikuti pembacaan lokal, titik tunggu `Data`, pembaca respons dan pemeriksaan grup. |
-| 03 | [Arsitektur dan keputusan Arisu](03-arsitektur.md) | Bedakan referensi Astralis/Asterism dari kebutuhan Blue Archive. |
+| 03 | [Arsitektur dan keputusan Arisu](03-arsitektur.md) | Bedakan referensi Astralis/Asterism dari kebutuhan Blue Archive dan lihat [ketergantungan antarfitur](03-arsitektur.md#ketergantungan-antarfitur). |
 | 04 | [Toolchain Windows](04-toolchain.md) | Pasang compiler, periksa versi, format, tes dan build. |
 | K-01 | [Kontrak katalog lokal](kontrak/katalog-lokal.md) | Baca profil format, pembanding, dan syarat lulus sebelum kode. |
 | 05 | [Pemeriksa katalog](05-pemeriksa-katalog.md) | Ikuti satu nilai CRC dari byte sampai keluaran, termasuk kasus gagal. |
@@ -21,6 +23,8 @@ lobi. Saya belum melihat kapan `Data` terisi atau balasan mana yang wajib.
 | 07 | [Empat sesi Steam dan titik tunggu startup](07-jejak-startup.md) | Cocokkan proses, waktu cache dan keluaran `kei-jejak`; uji 13 kasus dari baris perintah. |
 | 08 | [Galat negara dalam sesi yang mencapai lobi](08-sesi-diagnostik.md) | Bedakan sesi 5 dan 6, dua callback SDK, sumber region, kemungkinan penulis profil dan galat akhir proses. |
 | 09 | [Prioritas konfigurasi saat startup](09-konfigurasi-startup.md) | Ikuti `LastServer` dari dua berkas ke memori, periksa cabang nilai bawaan dan bedakan waktu baca dari waktu simpan. |
+| K-03 | [Kontrak prioritas konfigurasi](kontrak/prioritas-konfigurasi.md) | Bedakan kunci absen, kosong dan terisi pada dua JSON valid. |
+| 10 | [Prioritas dan regresi tiga pemeriksa](10-prioritas-dan-regresi.md) | Uji `kei-konfig`, bandingkan dengan B14 dan ulangi [35 kasus CLI sintetis](../tests/regresi_cli.py) tanpa instalasi. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

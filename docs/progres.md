@@ -1,5 +1,50 @@
 # Progres Kei
 
+## 17 Desember 2026 · K-03 dan regresi selesai
+
+**[Bab 10](10-prioritas-dan-regresi.md) · U01 tetap terbuka.** Saya
+menambahkan `kei-konfig` untuk cabang A18 yang memuat kedua objek.
+[Kontrak](kontrak/prioritas-konfigurasi.md) `eeabe8b` → [kode dan tes](../src/config.zig)
+`a27e34f`. Dengan masukan B14 saya mendapat 20, 5 dan 11 kunci akhir
+untuk teks, angka dan boolean. Kedua pilihan terisi dari lokal. SHA-256
+masukan sama sebelum dan sesudah. Profil asli tidak membedakan
+penggantian seluruh objek dari penggabungan; pada data sintetis kunci
+khusus global bertahan, sedangkan `""`, `0` dan `false` lokal menang
+pada konflik. Lima baris contoh kontrak cocok dengan keluaran program.
+
+**Verifikasi dan koreksi.** Di `6e5d875` saya menambah empat regresi:
+syarat DB, ZIP Preload, batas pembaruan kedua dan CR tunggal pada baris
+LF. K-01 dan K-02 lulus 8 dan 7 tes di kedua mode. Kompilasi K-03
+sempat gagal saat `inline for` memakai `std.meta.fieldNames`. Setelah
+saya memakai `@typeInfo` langsung, lima tes K-03 lulus di setiap mode
+dan Zig memakai cache untuk 15 tes lain. Format lulus, Debug dan
+ReleaseSafe masing-masing 20 tes, build ReleaseSafe 7/7 langkah.
+[Pembanding CLI](../tests/regresi_cli.py) `cb7e2a2`: 6 + 13 + 16 kasus
+sintetis lulus. Saya juga mengulang 13 kasus bab 07 dengan log Steam.
+Pada sumber asli, K-01 cocok dengan B05, K-02 memberi enam pasangan
+dan 19 label seperti T04. Hasil T05–T06 menguji alat luring.
+
+**Arsitektur.** [Peta ketergantungan](03-arsitektur.md#ketergantungan-antarfitur)
+memisahkan prasyarat penelitian dari urutan pesan yang belum terbukti.
+Saya memeriksa tipe dua `.init` yang dihubungkan graf ke modul katalog:
+di kedua sumber ini merupakan pembuat `Io.File.Writer`. HEAD Astralis
+kini `92155ff`; delapan berkas rujukan sama dengan `b1f25ea` pada kedua
+revisi. Asterism tetap `a35533a`. K-03 juga tidak memerlukan Arisu.
+Saya memeriksa 317 tautan lokal, tujuh bagian pada masing-masing dari
+sepuluh bab, sintaks 33 blok PowerShell, 15 contoh Python dan dua
+contoh JSON. Saya memeriksa sumber diagram; `mmdc` dan modul Mermaid
+tidak tersedia di proyek untuk pratinjau visual.
+
+**Titik lanjut.** Setelah mencocokkan identitas, ikuti [jalur mandiri](roadmap.md#dapat-dilanjutkan-tanpa-u01):
+telusuri pembaca katalog Windows B04 dan pasangan cache B12, kemudian
+hubungkan satu nama `Includes` B05 dengan pembaca definisi. Bila muncul
+diagnostik baru, ikuti [titik lanjut sesudah sesi 6](#titik-lanjut-sesudah-sesi-6).
+Belum ada jejak yang menghubungkan sumber `Data`, hasil grup dan
+kelanjutan dalam satu transaksi, atau pembanding gagal dengan keadaan
+cache diketahui. Kontrak startup dan keputusan integrasi menunggu
+bukti itu. Tidak diperlukan peluncuran ulang atau masukan pengguna
+untuk melanjutkan pemeriksaan luring.
+
 ## 17 Desember 2026 · jalur luring sesudah `9fd96fe`
 
 **U01 tetap terbuka.** Saya mencocokkan App ID `3557620`, BuildID dan

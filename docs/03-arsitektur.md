@@ -2,11 +2,12 @@
 
 ## 1. Pertanyaan dan hasil
 
-Saya menyimpulkan **Arisu belum diperlukan untuk pekerjaan yang telah
-dibuktikan**. Kei dapat memeriksa data instalasi dan log secara mandiri. Kebutuhan
-komponen sisi klien untuk menguji transaksi dengan server lokal masih
-terbuka. Saya memakai nama **Arisu** untuk calon proyek itu, bukan untuk
-`kei-katalog`, `kei-jejak` atau klien resmi.
+**Katalog, jejak dan konfigurasi dapat diuji mandiri.** Ketiganya
+mempunyai masukan dan pembanding sendiri. [U01](temuan.md) masih
+terbuka: saya belum bisa menetapkan kapan balasan server pertama
+dibutuhkan. Pertanyaan ini membatasi kontrak startup dan uji menyeluruh
+dengan klien. **Arisu** adalah nama calon proyek integrasi sisi klien.
+Saya belum menemukan kebutuhan Arisu untuk ketiga pemeriksa.
 
 ## 2. Kondisi awal
 
@@ -46,18 +47,21 @@ flowchart LR
         O --> G
     end
     subgraph Blue["Blue Archive · bukti dan rancangan"]
-        B[Klien Steam] --> L[Konfigurasi dan katalog lokal]
+        B[Klien Steam] --> L[Katalog dan berkas tabel]
+        B --> P[Dua konfigurasi profil]
         K[kei-katalog] -->|baca saja| L
         J[kei-jejak] -->|baca satu berkas| H[Log Steam atau log klien pilihan]
+        Cfg[kei-konfig] -->|baca saja| P
+        B -. kontrak startup terbuka .-> V[Kei: calon layanan lokal]
         B -. kebutuhan belum terbukti .-> A[Arisu: opsi integrasi]
-        A -. kontrak belum tersedia .-> V[Kei: calon layanan lokal]
     end
 ```
 
 Bagian Stella Sora menggambarkan pembagian fungsi, bukan urutan paket.
-Untuk Blue Archive, garis putus-putus berarti hipotesis. Alat katalog
-membaca dua pasangan katalog serta berkas tabel, tanpa membuka profil.
-`kei-jejak` hanya membaca berkas yang disebut saat dipanggil.
+Untuk Blue Archive, garis penuh menunjukkan sumber yang bisa dibaca
+berdasarkan kode; garis putus-putus berarti hipotesis. Saya tidak
+menyimpulkan urutan eksekusi dari diagram. Arisu tidak menjadi langkah
+wajib di antara klien dan calon layanan.
 
 ## 4. Dari bukti ke kode
 
@@ -119,6 +123,56 @@ pilihan itu belum terbukti sebagai alamat layanan atau masukan untuk
 mengisi `ServerInfoData`. Saya mempertahankan keputusan di atas:
 penentuan kebutuhan Arisu masih bergantung pada transaksi pembanding.
 
+### Jalur pemeriksaan mandiri
+
+**Keputusan desain lokal · build `27374523`.** Di [build.zig](../build.zig)
+saya memakai satu modul akar per program. Ketiganya memakai Zig 0.17.1
+dan diikutkan dalam `build test`. Nomor kontrak menandai urutan pekerjaan,
+bukan rantai pemanggilan. Saya dapat menguji K-03 tanpa memasang game,
+memuat katalog, memiliki log atau mengetahui alamat layanan.
+
+| Program | Masukan → pemeriksaan → keluaran | Pembanding dan batas |
+|---|---|---|
+| [K-01](kontrak/katalog-lokal.md) · `kei-katalog` | Direktori `Resource` → [pembaca format](../src/catalog.zig) dan [pemeriksa berkas](../src/main.zig) → hitungan, XXH32 dan kecocokan CRC. | [B05](lampiran.md#katalog). Nama ZIP dan CRC tidak menetapkan aturan permainan atau kepemilikan Student. |
+| [K-02](kontrak/jejak-startup.md) · `kei-jejak` | Satu log pilihan → [pencocokan awal dan akhir sesi atau pencarian penanda](../src/trace.zig) → waktu dan baris Steam, atau label tetap. | [B10](lampiran.md#sesi-steam), [B11](08-sesi-diagnostik.md). Kaitan log dengan proses harus diperiksa terpisah. |
+| [K-03](kontrak/prioritas-konfigurasi.md) · `kei-konfig` | Dua JSON → [validasi dan penggabungan](../src/config.zig) → hitungan serta keadaan dua kunci. | [B14, A18–A19](09-konfigurasi-startup.md). Hasil bersyarat tepat sesudah penggabungan, bukan keadaan saat login. |
+
+Contoh menggabungkan **bukti**, bukan keluaran program: K-02 menempatkan
+sesi 6 pada `22:10:56–22:12:11`. Waktu tulis konfigurasi lokal
+`22:11:59.215` ada di dalam jendela itu. K-03 dapat menghitung bahwa
+`LastServer` akan terisi dari lokal untuk pasangan B14. Namun A19
+memperlihatkan penulis lain sesudah pembacaan. Dua hasil yang cocok
+belum menunjukkan kapan `Data` terisi atau siapa yang menulis berkas.
+Simpan build, waktu pengamatan dan sumber bersama hasil setiap alat.
+
+### Ketergantungan antarfitur
+
+Saya membedakan **prasyarat untuk menyusun uji** dari urutan operasi
+klien. Tabel ini adalah **keputusan desain lokal** untuk memecah kerja.
+Kaitan fitur permainan masih **dugaan** yang harus diuji pada alur
+masing-masing. Saya tidak menjadikan seluruh jawaban U01 syarat untuk
+meneliti satu fitur. Misalnya, suatu pembaca tabel cukup memerlukan
+format, contoh sah, contoh rusak dan pembanding isi.
+
+| Tujuan | Masukan yang harus saya buktikan sebelum implementasi | Yang dapat diteliti tanpa U01 |
+|---|---|---|
+| Startup sampai pemilihan grup | Keadaan awal `Data`, sumber hasil, pemakaian grup, kelanjutan sukses dan gagal pada cache yang diketahui. | Periksa kembali katalog, profil dan log bila berubah. Hanya jalur transaksi ini langsung menunggu U01. |
+| Sesi pemain dan profil Sensei | Sumber identitas sesi, data milik pemain dan pembaca profil; contoh saat data tidak tersedia. | Pisahkan preferensi perangkat dari data pemain. B14 tidak memberi profil Sensei. |
+| Lobi | Bukti layar memakai hasil sesi dan bagian profil tertentu; bandingkan bila masukan belum ada. | Petakan pembaca tampilan dan sumber data. Lobi sesi 6 hanya bukti layar tercapai. |
+| Koleksi Student | Hubungan definisi lokal dengan daftar milik pemain serta contoh daftar kosong. | Cari definisi dan kunci rujukannya secara statis. Entri katalog bukan bukti kepemilikan. |
+| Formasi Striker/Special | Masukan koleksi, batas slot dan contoh formasi yang diterima serta ditolak. | Telusuri sumber klasifikasi dan pemakaian slot tanpa menetapkan jumlahnya. |
+| Inventaris | Definisi item, sumber jumlah milik pemain dan dua keadaan yang bisa dibandingkan. | Bedakan referensi item dari kuantitas. Penelitian ini tidak memerlukan formasi. |
+| Peningkatan level | Keadaan Student, syarat perubahan dan sumber biaya jika ada; bandingkan hasil serta kegagalan terhadap inventaris. | Cari pembaca syarat dan biaya. Jangan mengisi rumus dari nama tabel. |
+| AP | Sumber jumlah dan waktu bila relevan; bukti perubahan atau penolakan. | Telusuri tampilan dan pembaca waktu secara terpisah dari inventaris. |
+| Misi | Definisi misi, bukti pemeriksaan formasi atau AP bila berlaku, hasil mulai dan selesai. | Cari referensi definisi. Verifikasi prasyarat masuk dan hasil selesai secara terpisah. |
+| Hadiah | Pemicu yang sah, tujuan perubahan seperti inventaris, hasil sebelum/sesudah dan perilaku pengulangan. | Cari hubungan hadiah dengan sumbernya. Jangan menganggap semua hadiah berasal dari misi. |
+
+Jika satu fitur memperoleh pembanding sendiri, saya bisa menyusun
+kontrak dan menguji bagian itu secara lokal. Untuk menguji rangkaian
+dari peluncuran hingga fitur tersebut di klien, saya masih perlu
+menunjukkan setiap transisi yang dilalui, termasuk startup. Lihat
+[urutan pekerjaan dan syarat lanjut](roadmap.md).
+
 ### Keputusan desain lokal jika integrasi kelak diperlukan
 
 | Komponen | Masukan dan keluaran | Uji penerimaan |
@@ -142,6 +196,12 @@ peran Asterism. Setelah membaca kedua README dan `main`, saya menambahkan
 langkah evaluasi tersendiri. Perubahan ini tidak membatalkan hash depot,
 hasil analisis lokal, maupun kontrak K-01.
 
+Saat menambah K-03 saya juga memeriksa ketergantungan di sumber. Graf
+simbol menghubungkan `.init` di `inspect` milik K-02 dan K-03 dengan
+`Tables.init` di modul katalog. Deklarasi variabel di kedua fungsi menunjukkan tipe
+`Io.File.Writer`. Saya mengoreksi peta berdasarkan tipe, impor dan
+modul akar; alat jejak dan konfigurasi bisa berjalan tanpa `Resource`.
+
 ## 6. Verifikasi dan cara mengulang
 
 ```powershell
@@ -158,6 +218,21 @@ git -C $i show a35533a:src/main.zig | Select-String 'pub fn main|UnityMain'
 Saya menemukan kedua referensi silang, pemilih pesan dan titik masuk
 Unity tersebut. `git show` mengacu ke revisi tertentu walaupun pohon kerja
 berubah. Tidak ada uji integrasi Stella Sora atau Arisu.
+
+Pada 17 Desember, HEAD lokal Astralis sudah `92155ff`, Asterism tetap
+`a35533a`. Saya memeriksa apakah sumber perbandingan ikut berubah:
+
+```powershell
+$paths = 'README.md','tools/serve_all.zig','servers/sdk/main.zig','servers/sdk/routes.zig',
+         'servers/game/main.zig','servers/game/messaging.zig','build.zig','build.zig.zon'
+git -C $a diff --exit-code --stat b1f25ea 92155ff -- $paths
+$LASTEXITCODE
+```
+
+Hasil 0 tanpa daftar perubahan untuk delapan berkas pada dua revisi
+tersebut. Untuk memeriksa pemisahan di Kei, lihat [pengujian tanpa
+instalasi](10-prioritas-dan-regresi.md#6-verifikasi-dan-cara-mengulang).
+Setiap program mendapat direktori sementara sendiri.
 
 ## 7. Batas kesimpulan
 
