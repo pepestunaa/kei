@@ -92,7 +92,7 @@ memunculkan dugaan terpisah. Perubahan build memerlukan tabel baru.
 | K-05 | Memeriksa keunikan nama akhir `Includes` dan mencocokkan direktori pusat per ZIP, tanpa ekstraksi. | Keputusan desain lokal | [Kontrak](kontrak/anggota-tabel.md) `3c29d4b` → [iterator](../src/catalog.zig) dan [pemeriksa](../src/members.zig) `4b46cf1`. |
 | K-06 | Mengukur jalur media langsung dan kandidat `.molru` per lokasi. | Keputusan desain lokal | [Kontrak](kontrak/jalur-media.md) `f5e146a` → [inventaris](../src/media.zig) `c07f545`. |
 | K-07 | Mengukur pasangan nama dan ukuran bundle per grup. | Keputusan desain lokal | [Kontrak](kontrak/bundle-windows.md) `ef71fd8` → [inventaris](../src/bundles.zig) `1f19794`. |
-| K-08 | Mengukur posisi riwayat, keadaan APC dan selisih bentuk per ekstensi. | Keputusan desain lokal | [Kontrak](kontrak/riwayat-preset.md), [B19](26-riwayat-preset.md). |
+| K-08 | Mengukur posisi riwayat, keadaan APC dan selisih bentuk per ekstensi. | Keputusan desain lokal | [Kontrak](kontrak/riwayat-preset.md) `b604943` → [pemeriksa](../src/preset.zig) `fa95a9f`. |
 | T01 | Zig lokal 0.17.1; salah versi ditolak, Zig default 0.16.0. | Diamati saat dijalankan · pemilih | [Pemilih](../zig.ps1) `ccf6aa4`, [uji](04-toolchain.md). |
 | T02 | 6/6 tes, ReleaseSafe 3/3 langkah, ringkasan katalog dan uji direktori sementara sesuai pembanding. | Diamati saat dijalankan · Kei | [Hasil](05-pemeriksa-katalog.md), [tes parser](../src/catalog.zig), [tes CRC](../src/main.zig). Bukan kompatibilitas game. |
 | T03 | Sesudah K-02: format lulus, Debug dan ReleaseSafe masing-masing 11/11 tes, build ReleaseSafe 5/5 langkah, 13 kasus CLI lulus. | Diamati saat dijalankan · Kei | [Lima tes jejak](../src/trace.zig), [uji CLI dan koreksi penghitung](07-jejak-startup.md). Mode `klien` diuji dengan data sintetis. |
@@ -103,6 +103,7 @@ memunculkan dugaan terpisah. Perubahan build memerlukan tabel baru.
 | T08 | K-05 cocok dengan B16, K-01 dengan B05. 29 tes per mode termasuk cache, build 9/9 langkah, 85 kasus CLI lulus. | Diamati saat dijalankan · Kei | [Bab 14](14-anggota-tabel.md), [CLI](../tests/regresi_cli.py) `3078939`. SHA-256 pasangan katalog tabel dan `Excel.zip` tetap sama. |
 | T09 | K-06 cocok dengan B17. Lima hash tetap. 32 tes per mode termasuk cache, build 9/9 langkah, 114 kasus CLI lulus. | Diamati saat dijalankan · Kei | [Bab 16](16-inventaris-media.md), [CLI](../tests/regresi_cli.py) `8bedf44`. |
 | T10 | K-07 cocok dengan B18, K-04 cocok dengan B15. Empat hash tetap. 35 tes per mode termasuk cache, build 9/9 langkah, 143 kasus CLI lulus. | Diamati saat dijalankan · Kei | [Bab 18](18-inventaris-bundle.md), [CLI](../tests/regresi_cli.py) `6881d3e`. |
+| T11 | K-08 cocok dengan enam baris B19, tiga hash tetap. 37 tes per mode termasuk cache, build 11/11 langkah, 172 kasus CLI lulus. | Diamati saat dijalankan · Kei | [Bab 27](27-pemeriksa-preset.md), [CLI](../tests/regresi_cli.py) `24fd6b9`. |
 | U01 | **Terbuka.** Saat klien mulai berjalan, data apa yang dibacanya secara lokal, dan pada titik mana ia membutuhkan balasan server? | Belum diketahui · sebagian jalur lokal terpetakan | REA U1–U3; [bukti yang diperlukan](progres.md#titik-lanjut-sesudah-sesi-6). B11 membatasi syarat keberhasilan `GetCountry`. T05 tidak membuktikan asal `ServerInfoData`. |
 
 ## REA

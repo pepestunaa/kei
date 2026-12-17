@@ -7,7 +7,7 @@ dimuat, nilai lokal menggantikan nilai global untuk kunci yang sama.
 Ketika `Data` kosong, ada jalur yang menunggu pengambilan informasi
 server. Pada sesi keenam SDK mencatat galat negara dan pengguna mencapai
 lobi. Saya belum melihat kapan `Data` terisi atau balasan mana yang wajib.
-U01 tetap terbuka. [Empat pemeriksa](16-inventaris-media.md)
+U01 tetap terbuka. [Lima pemeriksa](27-pemeriksa-preset.md)
 dapat diuji tanpa game dengan masukan sintetis.
 
 | Urutan | Bab | Yang dapat diulang |
@@ -46,6 +46,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 25 | [Nomor tim dan ID dalam preset](25-nomor-dan-preset.md) | Cocokkan tujuh jenis WeekDungeon dan ikuti perubahan ID Main/Support menjadi Striker/Special. |
 | 26 | [Riwayat preset di profil lokal](26-riwayat-preset.md) | Bandingkan dua kamus dan tiga berkas, termasuk perbedaan antara APC absen dan `null`. |
 | K-08 | [Kontrak riwayat preset](kontrak/riwayat-preset.md) | Hitung posisi dan selisih bentuk tanpa mencetak ID atau label. |
+| 27 | [Memeriksa satu berkas riwayat preset](27-pemeriksa-preset.md) | Cocokkan enam baris hasil dan tiga hash serta ulangi regresi CLI. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

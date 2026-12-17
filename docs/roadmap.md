@@ -31,12 +31,14 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Formasi | [A46–A48](24-formasi.md) memisahkan nomor tim, kapasitas dan pemeriksaan anggota. | DLL dan metadata. Belum menguji penerimaan formasi. |
 | 01 · Nomor dan preset | [A49–A51](25-nomor-dan-preset.md) menghubungkan ID anggota dengan preset. | DLL dan metadata. Batas nomor aktual belum diketahui. |
 | 01–02 · Riwayat preset | [B19 dan A52–A53](26-riwayat-preset.md) memberi bentuk masukan dan pembanding [K-08](kontrak/riwayat-preset.md). | Profil lokal atau data sintetis. |
-| 03 · Regresi | [35 tes per mode dan 143 kasus CLI sintetis](18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
+| 03 · K-08 | [Enam baris ringkasan](27-pemeriksa-preset.md) cocok dengan B19. | Satu berkas riwayat per pemeriksaan. |
+| 03 · Regresi | [37 tes per mode dan 172 kasus CLI sintetis](27-pemeriksa-preset.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **K-08.** Implementasikan `kei-preset`, uji kasus sintetis dan
-   cocokkan kedua baris dengan Python untuk setiap berkas B19.
+1. **Fokus tim.** Ikuti `SaveFocusEchelonIndex` dan
+   `GetFocusEchelonIndex`. Bedakan indeks pilihan dari nomor A46
+   serta posisi riwayat A52.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks

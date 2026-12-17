@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 17 Desember 2026 · K-08 teruji
+
+**[Bab 27](27-pemeriksa-preset.md).** `fa95a9f` dan `24fd6b9`
+menambahkan `kei-preset` dan 29 kasus CLI. Kompilasi pertama gagal
+karena nama lokal `main`. Setelah saya ganti menjadi `main_slots`,
+kedua mode tes lulus (dua baru dan 35 dari cache), build 11/11,
+172 kasus CLI lulus. Enam baris cocok dengan B19, tiga hash tetap.
+Larik APC hanya teruji secara sintetis. Saya lanjutkan ke indeks
+fokus tim yang muncul pada berkas profil terpisah.
+
 ## 17 Desember 2026 · pembanding riwayat preset
 
 **[Bab 26](26-riwayat-preset.md).** Dari `5e06ba9`, A52–A53

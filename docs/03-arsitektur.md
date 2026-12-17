@@ -54,6 +54,7 @@ flowchart LR
         Cfg[kei-konfig] -->|baca saja| P
         W[kei-ccdb] -->|bandingkan| D[Katalog Windows dan salinan profil]
         W -->|bundle| BND[Katalog Windows dan panjang berkas per grup]
+        PR[kei-preset] -->|baca satu berkas| RP[Riwayat preset lokal]
         B -. kontrak startup terbuka .-> V[Kei: calon layanan lokal]
         B -. kebutuhan belum terbukti .-> A[Arisu: opsi integrasi]
     end
@@ -142,6 +143,7 @@ memuat katalog, memiliki log atau mengetahui alamat layanan.
 | [K-05](kontrak/anggota-tabel.md) · `kei-katalog anggota` | Katalog tabel dan direktori ZIP → [pasangan nama per arsip](../src/members.zig) → hitungan anggota menurut lokasi. | [B16 dan A23](13-definisi-karakter.md). Berbagi pembaca tabel dengan K-01. Tidak memerlukan berkas media, isi basis data atau profil. |
 | [K-06](kontrak/jalur-media.md) · `kei-katalog media` | `StreamingAssets` → [inventaris per lokasi](../src/media.zig) → kecocokan nama, kandidat unik dan sisa. | [B17 dan A26–A28](15-jalur-media.md). Berbagi pembaca media dengan K-01. Isi paket dan pemilihan aktual belum diketahui. |
 | [K-07](kontrak/bundle-windows.md) · `kei-ccdb bundle` | Katalog instalasi dan dua direktori → [pasangan nama dan ukuran](../src/bundles.zig) → hitungan per grup dan selisih. | [B18 dan A29–A30](17-bundle-windows.md). Berbagi pembaca CCDB dengan K-04 tanpa memerlukan profil atau Arisu. |
+| [K-08](kontrak/riwayat-preset.md) · `kei-preset` | Satu berkas → [pemeriksaan posisi](../src/preset.zig) → dua baris hitungan tanpa label atau ID. | [B19 dan A52–A53](26-riwayat-preset.md). Tidak menentukan kepemilikan atau penerimaan tim. |
 
 Contoh menggabungkan **bukti**, bukan keluaran program: K-02 menempatkan
 sesi 6 pada `22:10:56–22:12:11`. Waktu tulis konfigurasi lokal
