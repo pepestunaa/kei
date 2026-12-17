@@ -1,21 +1,22 @@
-# Checklist penyusunan buku praktik
+# Practice book checklist
 
-Ini catatan pengujian penulis, bukan tugas yang harus dikirim pembaca.
-Satu materi baru ditandai selesai sesudah contoh, jalur gagal, hasil,
-tautan dan hubungan ke sumber diperiksa. [Kurikulum](README.md) · [Audit](peta.md).
+This is the author's verification record. You can work at your own pace.
+Use the [curriculum](README.md) or [chapter map](peta.md). Each lesson
+needs a working example, a failure case, checked output, links and a
+connection to the original source.
 
-- [x] Petakan 28 bab, delapan kontrak dan lima program.
-- [ ] T01 · Dasar Zig dan lingkungan.
-- [ ] T02 · Bukti, alamat, pemicu dan arsitektur.
-- [ ] T03 · Sesi dan log.
-- [ ] T04 · Peta, alokasi dan nilai lama.
-- [ ] T05 · Penggabungan konfigurasi.
-- [ ] T06 · Riwayat preset.
-- [ ] T07 · Katalog biner.
-- [ ] T08 · ZIP dan media.
-- [ ] T09 · Blok dan rujukan CCDB.
-- [ ] T10 · Bundle.
-- [ ] T11 · Akun, saldo dan misi.
-- [ ] T12 · Student, formasi dan fokus.
-- [ ] T13 · Rakitan lengkap dan debugging.
-- [ ] Periksa glosarium, tautan silang, hasil latihan dan regresi produksi.
+- [x] Map 28 chapters, eight contracts and five programs.
+- [ ] T01 · Zig basics and setup.
+- [ ] T02 · Evidence, addresses, triggers and architecture.
+- [ ] T03 · Sessions and log markers.
+- [ ] T04 · Maps, allocation and old values.
+- [ ] T05 · Configuration merging.
+- [ ] T06 · Preset history.
+- [ ] T07 · Binary catalogs.
+- [ ] T08 · ZIP members and media.
+- [ ] T09 · CCDB blocks and references.
+- [ ] T10 · Bundle inventory.
+- [ ] T11 · Accounts, balances and missions.
+- [ ] T12 · Students, teams and focus.
+- [ ] T13 · Full build and debugging.
+- [ ] Check the glossary, cross-references, examples and production regressions.

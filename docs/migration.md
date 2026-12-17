@@ -11,7 +11,7 @@ Keep machine output, diagnostics and command arguments in their original form.
 
 - [x] Project guidance: `AGENTS.md` and `PROMPT.md`.
 - [ ] Project and technical book indexes: `README.md`, `docs/README.md`.
-- [ ] Tutorial index, chapter map and checklist.
+- [x] Tutorial index, chapter map and checklist.
 - [ ] Chapters 01–03: identity, startup and architecture.
 - [ ] Chapters 04–08: compiler, catalog, region and session evidence.
 - [ ] Chapters 09–14: configuration, regression, CCDB and ZIP members.
