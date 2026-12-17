@@ -1081,7 +1081,7 @@ untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
 dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
 saya memeriksa [A29–A30](17-bundle-windows.md),
 [A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md)
-dan [A37–A39](21-biaya-masuk.md).
+[A37–A39](21-biaya-masuk.md) dan [A40–A42](22-balasan-weekdungeon.md).
 Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
@@ -1716,6 +1716,116 @@ branches((0x19a0131,'je',0x19a01db),(0x19a0212,'ja',0x19a02a6),
          (0xd5a3d3,'jne',0xd5a400),(0xd5a3ee,'jge',0xd5a31a),
          (0xd5a3f4,'jmp',0xd5a65f),(0xd5a403,'jg',0xd5a31a))
 print('riwayat, jadwal, biaya AP dan tiket cocok')
+
+# A40–A42: cocokkan setiap pasangan permintaan dan balasan secara terpisah.
+def check_task(owner,make,iterator,ctor,handler,callback,send,parse,constant,compare,
+               mismatch,other,error_call,selection,deserialize,request,value):
+    assert slot(owner,7) == 71588 and slot(owner-1,6) == iterator
+    assert typ(owner-1)[3] == typ(owner)[2] and ref(make,1) == typ(owner-1)[2]
+    assert method(handler)[1] == owner and ref(callback,3) == handler
+    t = typ(request)
+    method_id, = [k for k in range(t[9],t[9]+t[16]) if name(method(k)[0]) == '.ctor']
+    direct(ctor,ba,method_id)
+    assert operands(send-12,send-9,send-6) == ['rcx, rbx','rdx, r14','r8, r15']
+    direct(send,ba,71757)
+    direct(parse,ba,71762)
+    assert protocol(request) == protocol(request+1) == value
+    assert op(constant).op_str.endswith(', '+hex(value))
+    direct(compare,ms,173379)
+    branches((mismatch,'je',other))
+    assert op(error_call).mnemonic == 'call' and op(error_call).op_str == 'qword ptr [rax + 0x1a8]'
+    j,c,m = spec(ref(selection,6))
+    assert (j,c,params(m)) == (71580,-1,[request+1])
+    assert op(deserialize).mnemonic == 'call' and op(deserialize).op_str == op(0x21d93e7).op_str
+check_task(2964,0x228cd25,18764,0x228d00e,18760,0x228d02b,0x228d082,0x228ce16,
+           0x228ce2a,0x228ce67,0x228ce6e,0x228cef7,0x228cf13,0x228ce78,0x228ce8d,13110,23000)
+check_task(2962,0x228c765,18753,0x228cb3e,18745,0x228cb6b,0x228cbc2,0x228c858,
+           0x228c86c,0x228c8a9,0x228c8b0,0x228c8f6,0x228c912,0x228c8b6,0x228c8cb,13112,23001)
+check_task(2960,0x228bf95,18738,0x228c56e,18731,0x228c5b4,0x228c60b,0x228c0ca,
+           0x228c0de,0x228c11b,0x228c122,0x228c29b,0x228c2b7,0x228c12c,0x228c141,13114,23002)
+assert name(method(71588)[0]) == 'HandleWebAPIError'
+assert [ref(a,3) for a in (0x228d058,0x228cb98,0x228c5e1)] == [18761,18742,18733]
+assert operands(0x228cf10,0x228c90f,0x228c2b4) == ['r9b, 1']*3
+branches((0x228c918,'jmp',0x228ca0b),(0x228c2bd,'jmp',0x228c43f))
+assert operands(0x228cf19,0x228ca0b,0x228c43f) == ['al, 1']*3
+
+backing(13111,59639,'AdditionalStageIdList',88)
+backing(13111,59640,'WeekDungeonStageHistoryDBList',96)
+for j,i in [(59639,25363),(59640,13712),(59650,13712),(59651,13460)]:
+    assert generic_type(read('<I',b,h[24]+12*j+4)[0]) == (26730,[i])
+assert operands(0x228ced7,0x228cee6) == ['rdx, qword ptr [rsi + 0x60]','rdx, qword ptr [rsi + 0x58]']
+direct(0x228cee1,ba,21469)
+direct(0x228cef0,ba,21459)
+dictionary(0x23309fe,181951,3052)
+dictionary(0x2330a54,181947,3052)
+assert name(method(181951)[0]) == 'Clear'
+assert operands(0x23309f5,0x232fa5c,0x232fa78) == [
+    'rcx, qword ptr [rdi + 0x10]','rax, qword ptr [rsi + 0x28]','rcx, qword ptr [rsi + 0x28]']
+backing(13712,61942,'StageUniqueId',24)
+assert operands(0x2330a0a,0x2330a3a,0x232fa6c,0x232fa73) == [
+    'rsi, rsi','r15, qword ptr [rax + 0x18]','dword ptr [rax + 0x18], 0','rdx, rdx']
+branches((0x2330a0d,'je',0x2330a70),(0x232fa76,'je',0x232fa91))
+assert spec(ref(0x232fa85,6)) == (182093,458,-1) and name(method(182093)[0]) == 'AddRange'
+
+for owner,j,label,off,t in [(2962,10511,'SelectedStageId',64,25363),(2962,10512,'SelectedEchelon',72,25362),
+        (13112,59641,'StageUniqueId',64,25363),(13112,59642,'EchelonIndex',72,25363),
+        (13113,59643,'ParcelResultDB',88,13373),(13113,59644,'Seed',96,25362),
+        (13113,59645,'Sequence',100,25362),(2960,10507,'BattleSummary',64,15492),
+        (15492,69698,'StageId',32,25363),(13114,59646,'StageUniqueId',64,25363),
+        (13114,59647,'PassCheckCharacter',72,25297),(13114,59648,'Summary',80,15492),
+        (13115,59649,'WeekDungeonStageHistoryDB',88,13712),(13115,59652,'ParcelResultDB',112,13373)]:
+    backing(owner,j,label,off)
+    assert field_type(j) == t,j
+assert op(0x228cb4b).mnemonic == 'movsxd'
+assert [name(typ(i)[0]) for i in (25362,25297)] == ['Int32','Boolean']
+assert operands(0x228c9f6,0x2330d6a,0x2330e30) == [
+    'dword ptr [rsp + 0x20], ecx','ebp, dword ptr [rsp + 0x80]','rdx, r12']
+assert operands(0x228cb43,0x228cb47,0x228cb4b,0x228cb4f) == [
+    'rax, qword ptr [rdi + 0x40]','qword ptr [rbx + 0x40], rax',
+    'rax, dword ptr [rdi + 0x48]','qword ptr [rbx + 0x48], rax']
+assert operands(0x228c97f,0x228c9e7,0x228c9eb,0x228c9ef,0x228c9f3) == [
+    'r9, qword ptr [rdi + 0x58]','rdx, qword ptr [rsi + 0x40]','r8d, dword ptr [rsi + 0x48]',
+    'r9d, dword ptr [rdi + 0x60]','ecx, dword ptr [rdi + 0x64]']
+assert [field(3373,j) for j in (11909,11910,11912,11913)] == [
+    ('stageId',32),('echelonNumber',40),('seed',56),('sequence',60)]
+assert operands(0x2330e14,0x2330e19,0x2330e1e,0x2330e23) == [
+    'qword ptr [r12 + 0x20], rbx','dword ptr [r12 + 0x28], edi',
+    'dword ptr [r12 + 0x38], esi','dword ptr [r12 + 0x3c], ebp']
+direct(0x2330e44,core,225244,'jmp')
+
+backing(13115,59650,'PrevStageHistoryDBs',96)
+backing(13115,59651,'LevelUpCharacterDBs',104)
+assert operands(0x228c573,0x228c580,0x228c584,0x228c593) == [
+    'rax, qword ptr [rdi + 0x40]','rax, qword ptr [rax + 0x20]',
+    'qword ptr [rbx + 0x40], rax','qword ptr [rbx + 0x50], rdx']
+assert operands(0x228c1c0,0x228c1cf,0x228c240,0x228c311) == [
+    'rdx, qword ptr [rbx + 0x58]','rdx, qword ptr [rbx + 0x60]',
+    'r9, qword ptr [rbx + 0x70]','rdx, qword ptr [rbx + 0x68]']
+for a,j in [(0x228c9a8,8316),(0x228ca06,21472),(0x228c173,19869),(0x228c1ca,21470),
+            (0x228c1d9,21471),(0x228c269,8316),(0x228c31b,6020),(0x228c32f,101917),
+            (0x228c37b,60814),(0x228c3c8,19858),(0x228c43a,71688),
+            (0x2330b59,84848),(0x2330bdf,84848)]:
+    direct(a,ba,j)
+dictionary(0x2330b7d,181952,3052)
+dictionary(0x2330bfd,181964,3052)
+dictionary(0x2330c47,181947,3052)
+dictionary(0x2330d14,181946,3052)
+assert [name(method(j)[0]) for j in (181964,181947,181946)] == ['Remove','Add','set_Item']
+assert ref(0x2330bac,3) == 21478 and spec(ref(0x2330bc1,6)) == (238004,-1,33087)
+assert name(method(238004)[0]) == 'First'
+assert operands(0x2331a61,0x2331a64,0x2330b5e,0x2330b89,0x2330be4) == [
+    'rcx, qword ptr [rsi]','rcx, qword ptr [rax + 0x18]','ebp, eax','r14d, r14d','r14d, eax']
+assert op(0x2331a68).mnemonic == 'sete' and op(0x2330b89).mnemonic == 'xor'
+branches((0x2330b51,'je',0x2330c53),(0x2330b8e,'je',0x2330c09),
+         (0x2330cc8,'je',0x2330d30),(0x2330cce,'jle',0x2330d30))
+assert operands(0x2330c09,0x2330cfa,0x2330d1e) == [
+    'ecx, ecx','r15, qword ptr [rax + 0x18]','rdx, r15']
+assert op(0x2330c09).mnemonic == 'xor'
+assert field(3374,11896) == ('LatestClearStageId',80)
+assert operands(0x2330c11,0x2330c27,0x2330c2e) == [
+    'r14d, ebp','rcx, qword ptr [rcx + 0x18]','qword ptr [rdx + 0x50], rcx']
+branches((0x2330c18,'je',0x2330c2e),(0x228c336,'je',0x228c380))
+print('WeekDungeon 23000, 23001 dan 23002 cocok')
 '@ | python -
 ```
 

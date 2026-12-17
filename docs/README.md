@@ -40,6 +40,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 19 | [Dua jalur ke cache mata uang](19-sinkronisasi-akun.md) | Ikuti antrean sinkronisasi akun, 28 pilihan protokol dan percabangan saat data kosong. |
 | 20 | [Saldo AP, jam klien dan batas pengisian](20-saldo-ap.md) | Bedakan nilai tersimpan, saldo pada satu waktu dan dua jenis batas. |
 | 21 | [Riwayat, jadwal dan biaya masuk WeekDungeon](21-biaya-masuk.md) | Ikuti kunci tiket dan bandingkan dua cara memeriksa saldo. |
+| 22 | [Dari balasan WeekDungeon ke riwayat dan awal pertempuran](22-balasan-weekdungeon.md) | Bedakan penggantian daftar, pembaruan per tahap dan arti hasil penangan. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

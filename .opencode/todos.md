@@ -32,7 +32,8 @@
 - [x] Ikuti dua sumber AccountCurrencyDB sampai penulisan cache serta periksa pilihan protokol NoPart.
 - [x] Telusuri AP dari data akun ke salinan saldo, jam klien dan batas pengisian.
 - [x] Hubungkan kunci 5 dan tiket dengan biaya WeekDungeonTask.
-- [ ] Telusuri pemakaian balasan daftar, masuk dan hasil WeekDungeon.
+- [x] Telusuri pemakaian balasan daftar, masuk dan hasil WeekDungeon.
+- [ ] Bandingkan daftar karakter akun dan hasil, kunci inventaris serta pembaca kepemilikan.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.

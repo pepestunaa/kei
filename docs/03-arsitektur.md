@@ -169,8 +169,8 @@ format, contoh sah, contoh rusak dan pembanding isi.
 | Formasi Striker/Special | Masukan koleksi, batas slot dan contoh formasi yang diterima serta ditolak. | Telusuri sumber klasifikasi dan pemakaian slot tanpa menetapkan jumlahnya. |
 | Inventaris | Definisi item, sumber jumlah milik pemain dan dua keadaan yang bisa dibandingkan. | Bedakan referensi item dari kuantitas. Penelitian ini tidak memerlukan formasi. |
 | Peningkatan level | Keadaan Student, syarat perubahan dan sumber biaya jika ada; bandingkan hasil serta kegagalan terhadap inventaris. | Cari pembaca syarat dan biaya. Jangan mengisi rumus dari nama tabel. |
-| AP | Sumber jumlah dan waktu bila relevan; bukti perubahan atau penolakan. | [A33](19-sinkronisasi-akun.md) menghubungkan dua sumber ke cache. Periksa waktu dan pemakaian saldo. |
-| Misi | Definisi misi, bukti pemeriksaan formasi atau AP bila berlaku, hasil mulai dan selesai. | Cari referensi definisi. Verifikasi prasyarat masuk dan hasil selesai secara terpisah. |
+| AP | Sumber jumlah dan waktu bila relevan; bukti perubahan atau penolakan. | [A33](19-sinkronisasi-akun.md) dan [A34–A36](20-saldo-ap.md) memisahkan cache dari saldo pada satu waktu. |
+| Misi | Definisi misi, bukti pemeriksaan formasi atau AP bila berlaku, hasil mulai dan selesai. | [A37–A39](21-biaya-masuk.md) dan [A40–A42](22-balasan-weekdungeon.md) memisahkan pemeriksaan lokal dari pemakaian balasan. Nilai kembali penangan tidak membuktikan penerimaan. |
 | Hadiah | Pemicu yang sah, tujuan perubahan seperti inventaris, hasil sebelum/sesudah dan perilaku pengulangan. | Cari hubungan hadiah dengan sumbernya. Jangan menganggap semua hadiah berasal dari misi. |
 
 Jika satu fitur memperoleh pembanding sendiri, saya bisa menyusun

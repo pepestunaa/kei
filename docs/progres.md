@@ -1,5 +1,16 @@
 # Progres Kei
 
+## 17 Desember 2026 · tiga penangan WeekDungeon
+
+**[Bab 22](22-balasan-weekdungeon.md).** Dari `7c1cb08`, setelah
+19 hash cocok, saya memeriksa protokol 23000–23002. A40–A42 lulus
+sesudah koreksi `call` menjadi `jmp` menuju `StartCoroutine`. Daftar
+mengganti riwayat, hasil memperbarui entri per ID. Ketiga penangan
+bisa memberi 1 setelah galat protokol. B11 cocok dengan hash acuan
+dan tidak memuat teks `WeekDungeon`. Belum ada pembanding transaksi
+atau alasan baru untuk Arisu. U01 tetap terbuka. Saya lanjutkan
+dari dua pemanggil 6020 ke inventaris karakter.
+
 ## 17 Desember 2026 · dua jalur pemeriksaan biaya
 
 **[Bab 21](21-biaya-masuk.md).** A37–A39 lulus pemeriksaan statis
