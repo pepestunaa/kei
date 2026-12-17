@@ -170,12 +170,85 @@ def konfig(root):
         assert (global_file.read_bytes(), local_file.read_bytes()) == (valid, data)
 
 
+def ccdb(root):
+    win = root / "Catalog/Windows/catalog_Windows"
+    cache = root / "catalog_Remote"
+    win.parent.mkdir(parents=True)
+    marker = b"0123456789abcdef" * 2
+    provider = b"UnityEngine.ResourceManagement.ResourceProviders."
+
+    def text(value):
+        n = len(value)
+        size = bytes([n]) if n < 128 else bytes([128 | (n & 127), n >> 7])
+        return size + value
+
+    def block(data):
+        return pack("<i", len(data)) + data
+
+    def catalog(*, asset=PRIVATE.encode(), primary=1, dep=0, offset=10, refs=(1,),
+                extra_offset=0, key_tag=0, count=2, tail=b"", extra_tag=7):
+        header = (b"CCDB\x01" + text(b"AddressablesMainContentCatalog") + text(b"{}") * 2
+                  + pack("<i", 1) + text(b"{}") + pack("<i", 2)
+                  + text(provider + b"AssetBundleProvider") + text(provider + b"BundledAssetProvider")
+                  + pack("<i", 2) + text(b"b" * 130) + text(asset))
+        keys = pack("<iB", 2, key_tag) + block(b"a") + b"\0" + block(b"b")
+        buckets = pack("<6i", 2, 4, 1, 0, offset, len(refs)) + pack(f"<{len(refs)}i", *refs)
+        rows = (pack("<i", count) + pack("<7i", 0, 0, -1, 0, extra_offset, 0, 0)
+                + pack("<7i", 1, 1, dep, 0, -1, primary, 0))
+        extra = bytes([extra_tag]) + b"\x01a\x01b" + block("{}".encode("utf-16le"))
+        return (header + block(keys) + block(buckets) + block(rows) + block(extra)
+                + pack("<i", 1) + text(b"{}") + bytes(4) + tail)
+
+    check("ccdb", 2, root)
+    check("ccdb", 1, root, root, error="FileNotFound")
+    good = catalog()
+    win.with_suffix(".bytes").write_bytes(good)
+    win.with_suffix(".hash").write_bytes(marker)
+    check("ccdb", 1, root, root, error="FileNotFound")
+    remote = cache.with_suffix(".bytes")
+    sidecar = cache.with_suffix(".hash")
+    for data, raw in (
+        (good, marker), (good, marker + b"\r\n"), (good, marker + b"\n"),
+        (catalog(asset=b"x" * len(PRIVATE)), marker + b"\r\n"),
+        (good, b"f" * 32), (catalog(asset=b"x"), b"f" * 32),
+    ):
+        remote.write_bytes(data)
+        sidecar.write_bytes(raw)
+        lines = check("ccdb", 0, root, root)
+        for line, name, size in zip(lines[:2], ("Windows", "Profil"), (len(good), len(data)), strict=True):
+            assert line == f"{name}: byte={size}, id=2, tipe=1, kunci=2, lokasi=2, bundle=1, rujukan=2"
+        a, b, c = ("sama" if match else "berbeda" for match in
+                   (data == good, raw == marker, raw.rstrip(b"\r\n") == marker))
+        assert lines[2:] == [f"Perbandingan: katalog={a}, hash-mentah={b}, hash-teks={c}"]
+        assert (remote.read_bytes(), sidecar.read_bytes()) == (data, raw)
+
+    for raw, error in ((marker + b"\r\n ", "StreamTooLong"), (marker[:31], "InvalidMarker"),
+                       (marker[:8] + b"\n" + marker[8:], "InvalidMarker")):
+        sidecar.write_bytes(raw)
+        check("ccdb", 1, root, root, error=error)
+    sidecar.write_bytes(marker)
+    for data, error in (
+        (good[:4] + b"\x02" + good[5:], "UnsupportedCatalog"),
+        (good[:-1], "Truncated"), (catalog(tail=b"x"), "UnexpectedTail"),
+        (catalog(key_tag=2), "UnknownKey"), (catalog(offset=9), "InvalidKeyOffset"),
+        (catalog(count=2**31-1), "InvalidLocationCount"),
+        (catalog(extra_offset=1), "InvalidBundle"), (catalog(extra_tag=0), "UnknownExtra"),
+        (catalog(refs=(2,)), "InvalidIndex"), (catalog(refs=(1, 1)), "DuplicateLocation"),
+        (catalog(primary=0), "MissingPrimary"), (catalog(dep=1), "InvalidDependency"),
+        (catalog(dep=-2), "InvalidDependency"),
+    ):
+        remote.write_bytes(data)
+        check("ccdb", 1, root, root, error=error)
+    assert win.with_suffix(".bytes").read_bytes() == good
+    assert win.with_suffix(".hash").read_bytes() == marker
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Jalankan tanpa -O agar pemeriksaan aktif.")
     tmp = ROOT / ".opencode" / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    for test in (katalog, jejak, konfig):
+    for test in (katalog, jejak, konfig, ccdb):
         with TemporaryDirectory(dir=tmp, prefix=f"{PRIVATE} ") as folder:
             test(Path(folder))
         print(f"kei-{test.__name__}: lulus")
