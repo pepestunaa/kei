@@ -31,7 +31,8 @@
 - [x] Implementasikan K-07 dan uji selisih nama dan ukuran terhadap B18.
 - [x] Ikuti dua sumber AccountCurrencyDB sampai penulisan cache serta periksa pilihan protokol NoPart.
 - [x] Telusuri AP dari data akun ke salinan saldo, jam klien dan batas pengisian.
-- [ ] Hubungkan kunci 5 dan tiket dengan biaya WeekDungeonTask.
+- [x] Hubungkan kunci 5 dan tiket dengan biaya WeekDungeonTask.
+- [ ] Telusuri pemakaian balasan daftar, masuk dan hasil WeekDungeon.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.

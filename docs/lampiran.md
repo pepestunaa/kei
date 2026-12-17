@@ -1080,7 +1080,8 @@ angka yang menentukan kesimpulan. Saya memakai pemetaan DLL yang sama
 untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
 dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
 saya memeriksa [A29–A30](17-bundle-windows.md),
-[A31–A33](19-sinkronisasi-akun.md) dan [A34–A36](20-saldo-ap.md).
+[A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md)
+dan [A37–A39](21-biaya-masuk.md).
 Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
@@ -1631,6 +1632,90 @@ for a,j in [(0x1157327,171195),(0x115737f,172293),(0x1157391,172286),(0x115739f,
     direct(a,ms,j)
 assert read('<d',pe.get_data(0x115738f+read('<i',op(0x1157387).bytes,4)[0],8))[0] == 1.0
 print('AP 5, waktu dan batas cocok')
+
+# A37: pemeriksaan riwayat, jadwal dan tahap tambahan.
+def branches(*cases):
+    for site,kind,target in cases:
+        u = op(site)
+        assert u.mnemonic == kind and int(u.op_str,16) == target,hex(site)
+assert field(3374,11887) == ('histories',16)
+assert field(3374,11890) == ('additionalStages',40)
+assert field(17610,77615) == ('openScheduleExcelTables',64)
+for a,j in [(0x23302ae,116982),(0x23302c9,21465),(0x23302e4,21466),
+            (0x2330340,143143),(0x2330405,143143),(0x2330421,116982),(0x2330431,143139),
+            (0x23304a6,21498),(0x23304c8,91362),(0x129985a,91356),(0x233053b,116987),
+            (0x1c02e01,143262),(0x1c02e13,143261),(0x2330548,143140),(0x233056b,143139)]:
+    direct(a,ba,j)
+direct(0x1299880,ms,171157)
+branches((0x23302b5,'je',0x23302ef),(0x23302d0,'je',0x23302ed),
+         (0x2330428,'je',0x2330479),(0x2330473,'je',0x233058f),
+         (0x2330560,'jne',0x233058b),(0x2330589,'je',0x233058f))
+dictionary(0x2330462,181952,3052)
+assert params(3052) == [25363,13712] and name(typ(13712)[0]) == 'WeekDungeonStageHistoryDB'
+assert ref(0x1c00a68,1) == typ(17603)[2] and method(117004)[1] == 17603
+assert operands(0x1c00aaa,0x1c02f78,0x1c02f7b,0x1c02dc0) == [
+    'dword ptr [rbx + 0x2c], esi','eax, dword ptr [rsi + 0x2c]',
+    'dword ptr [rdi + 0x28], eax','edx, dword ptr [rsi + 0x28]']
+dictionary(0x1c02dc7,181965,3466)
+assert [name(typ(i)[0]) for i in params(3466)] == ['WeekDay','WeekDungeonOpenScheduleExcel']
+assert spec(ref(0x233054d,6)) == (238027,-1,8243) and params(8243) == [10293]
+assert spec(ref(0x2330575,6)) == (182099,458,-1) and params(458) == [25363]
+assert name(method(238027)[0]) == name(method(182099)[0]) == 'Contains'
+assert operands(0x233058b,0x233058f) == ['al, 1','eax, eax']
+
+# A38: tabel biaya dan dua perbandingan.
+assert field(17610,77617) == ('enterCostTables',80)
+for a,j in [(0x1bfe9ef,116977),(0x1bfeef8,143145),(0x1bfef0f,143144),(0x1bfef21,143144),
+            (0x1bfef32,143147),(0x1bfef43,143150),(0x1bfef77,85112),(0x1bff060,143139),
+            (0x1187e70,116997),(0x1187e83,84672),(0x117bfc9,84671),
+            (0x2330649,143140),(0x2330661,116978),(0x2330677,143139),(0x2330725,143139),
+            (0x233068c,84855),(0x2330737,84855),(0x2330712,8313),(0x233076d,8313)]:
+    direct(a,ba,j)
+assert operands(0x1bff057,0x1c02752) == ['rsi, qword ptr [rax + 0x50]','rcx, qword ptr [rsi + 0x50]']
+dictionary(0x1bff06a,181947,2732)
+dictionary(0x1c0275b,181965,2732)
+dictionary(0x117bff1,181955)
+assert operands(0x117bfc2,0x117c033,0x117c038,0x117c03c) == [
+    'qword ptr [rsi], 0','dword ptr [rbp - 0x50], edi','rax, qword ptr [rbp - 0x48]','qword ptr [rsi], rax']
+assert op(0x117c03c).mnemonic == 'add'
+for i,label in enumerate('None ChaserA ChaserB ChaserC FindGift Blood ChaserD ChaserE'.split()):
+    enum_value(10293,45255+i,label,i)
+for j,label,v in [(46845,'WeekDungeonFindGiftTicket',10),(46846,'WeekDungeonBloodTicket',11),
+                  (46857,'ChaserTotalTicket',22)]:
+    enum_value(10436,j,label,v)
+assert entry(116978) == 0x1c00040
+assert operands(0x1c00040,0x1c00043,0x1c00048,0x1c0004d,0x1c00053) == [
+    'ecx, [rdx - 1]','ecx, 7','eax, 0x16','r8d, 0x67','r8d, ecx']
+branches((0x1c00046,'jae',0x1c00059),(0x1c00057,'jb',0x1c00071))
+assert operands(0x1c00059,0x1c0005b,0x1c0005e,0x1c00066,0x1c00069) == [
+    'eax, eax','edx, 5','ecx, 0xb','edx, 4','eax, 0xa']
+assert [op(a).mnemonic for a in (0x1c00053,0x1c00063,0x1c0006e)] == ['bt','cmovne','cmovne']
+assert operands(0x233066e,0x2330684,0x233070a,0x2330732,0x2330768) == [
+    'edi, eax','edx, 5','edx, 5','edx, edi','edx, edi']
+branches((0x2330668,'je',0x233077a),(0x2330693,'je',0x233077a),
+         (0x233071c,'jl',0x233077a),(0x233073e,'je',0x233077a))
+assert operands(0x2330717,0x2330772) == ['rax, qword ptr [rsp + 0x30]','rax, qword ptr [rsp + 0x28]']
+assert op(0x2330777).mnemonic == 'setge' and op(0x233077a).op_str == 'eax, ebx'
+
+# A39: bandingkan pemanggil antarmuka dengan CanPlayStage.
+enum_value(10433,46792,'Currency',2)
+backing(13368,60272,'Key',16)
+backing(13368,60273,'Amount',32)
+assert field_type(60272) == 13370 and field_type(60273) == 25363
+backing(13370,60279,'Type',16)
+backing(13370,60280,'Id',24)
+for a,j in [(0xd5a2c0,116997),(0xd5a382,8333),(0x19a00e7,8334),(0x19a020a,8311),
+            (0xd5a661,54615),(0xd5a4a7,21464),(0xd64abf,21464),(0x2330879,21465)]:
+    direct(a,ba,j)
+direct(0x19a02ba,ba,84930,'jmp')
+assert operands(0x19a012e,0x19a0201,0x19a0204,0x19a020f,0x19a02ae) == [
+    'ecx, -2','esi, dword ptr [rsi + 8]','ebx, [rsi - 2]','ebx, 2','edx, esi']
+assert operands(0xd5a3ac,0xd5a3cf,0xd5a3ea,0xd5a400) == [
+    'r15d, 2','r15, 5','r14, qword ptr [rbx + 0x20]','r14, r14']
+branches((0x19a0131,'je',0x19a01db),(0x19a0212,'ja',0x19a02a6),
+         (0xd5a3d3,'jne',0xd5a400),(0xd5a3ee,'jge',0xd5a31a),
+         (0xd5a3f4,'jmp',0xd5a65f),(0xd5a403,'jg',0xd5a31a))
+print('riwayat, jadwal, biaya AP dan tiket cocok')
 '@ | python -
 ```
 

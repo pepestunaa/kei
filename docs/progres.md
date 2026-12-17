@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 17 Desember 2026 · dua jalur pemeriksaan biaya
+
+**[Bab 21](21-biaya-masuk.md).** A37–A39 lulus pemeriksaan statis
+setelah `5e6fcae`. Saya menemukan dua pemanggil langsung 21464,
+tetapi tidak menemukan pemanggil langsung 21463 dalam batas pencarian.
+Jalur jendela masuk dan `CanPlayStage` berbeda ketika menguji mata
+uang selain AP. Saya memeriksa fungsi 116978 dari alamat metode sampai
+`ret` karena direktori pengecualian tidak memberi batas. Berikutnya
+saya mengikuti asal riwayat, tahap tambahan, hasil dan jalur parcel.
+
 ## 17 Desember 2026 · saldo AP
 
 **[Bab 20](20-saldo-ap.md).** Dari `fc8493f` saya memeriksa kunci 5
