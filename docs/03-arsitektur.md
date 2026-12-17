@@ -2,12 +2,12 @@
 
 ## 1. Pertanyaan dan hasil
 
-**Katalog, jejak dan konfigurasi dapat diuji mandiri.** Ketiganya
+**Katalog, jejak dan konfigurasi dapat diuji mandiri.** Semua pemeriksa
 mempunyai masukan dan pembanding sendiri. [U01](temuan.md) masih
 terbuka: saya belum bisa menetapkan kapan balasan server pertama
 dibutuhkan. Pertanyaan ini membatasi kontrak startup dan uji menyeluruh
 dengan klien. **Arisu** adalah nama calon proyek integrasi sisi klien.
-Saya belum menemukan kebutuhan Arisu untuk ketiga pemeriksa.
+Saya belum menemukan kebutuhan Arisu untuk pemeriksaan luring.
 
 ## 2. Kondisi awal
 
@@ -52,6 +52,7 @@ flowchart LR
         K[kei-katalog] -->|baca saja| L
         J[kei-jejak] -->|baca satu berkas| H[Log Steam atau log klien pilihan]
         Cfg[kei-konfig] -->|baca saja| P
+        W[kei-ccdb] -->|bandingkan| D[Katalog Windows dan salinan profil]
         B -. kontrak startup terbuka .-> V[Kei: calon layanan lokal]
         B -. kebutuhan belum terbukti .-> A[Arisu: opsi integrasi]
     end
@@ -126,7 +127,7 @@ penentuan kebutuhan Arisu masih bergantung pada transaksi pembanding.
 ### Jalur pemeriksaan mandiri
 
 **Keputusan desain lokal · build `27374523`.** Di [build.zig](../build.zig)
-saya memakai satu modul akar per program. Ketiganya memakai Zig 0.17.1
+saya memakai satu modul akar per program. Semua memakai Zig 0.17.1
 dan diikutkan dalam `build test`. Nomor kontrak menandai urutan pekerjaan,
 bukan rantai pemanggilan. Saya dapat menguji K-03 tanpa memasang game,
 memuat katalog, memiliki log atau mengetahui alamat layanan.
@@ -136,6 +137,7 @@ memuat katalog, memiliki log atau mengetahui alamat layanan.
 | [K-01](kontrak/katalog-lokal.md) · `kei-katalog` | Direktori `Resource` → [pembaca format](../src/catalog.zig) dan [pemeriksa berkas](../src/main.zig) → hitungan, XXH32 dan kecocokan CRC. | [B05](lampiran.md#katalog). Nama ZIP dan CRC tidak menetapkan aturan permainan atau kepemilikan Student. |
 | [K-02](kontrak/jejak-startup.md) · `kei-jejak` | Satu log pilihan → [pencocokan awal dan akhir sesi atau pencarian penanda](../src/trace.zig) → waktu dan baris Steam, atau label tetap. | [B10](lampiran.md#sesi-steam), [B11](08-sesi-diagnostik.md). Kaitan log dengan proses harus diperiksa terpisah. |
 | [K-03](kontrak/prioritas-konfigurasi.md) · `kei-konfig` | Dua JSON → [validasi dan penggabungan](../src/config.zig) → hitungan serta keadaan dua kunci. | [B14, A18–A19](09-konfigurasi-startup.md). Hasil bersyarat tepat sesudah penggabungan, bukan keadaan saat login. |
+| [K-04](kontrak/katalog-windows.md) · `kei-ccdb` | Dua katalog dan dua penanda → [validasi indeks dan perbandingan](../src/ccdb.zig) → hitungan dan tiga status kesamaan. | [B15 dan A20–A22](11-katalog-windows.md). Alamat `RemoteCatalogURL` bisa berupa `file://`. Kesamaan tidak menentukan asal. |
 
 Contoh menggabungkan **bukti**, bukan keluaran program: K-02 menempatkan
 sesi 6 pada `22:10:56–22:12:11`. Waktu tulis konfigurasi lokal
@@ -231,7 +233,7 @@ $LASTEXITCODE
 
 Hasil 0 tanpa daftar perubahan untuk delapan berkas pada dua revisi
 tersebut. Untuk memeriksa pemisahan di Kei, lihat [pengujian tanpa
-instalasi](10-prioritas-dan-regresi.md#6-verifikasi-dan-cara-mengulang).
+instalasi](12-pemeriksa-ccdb.md#6-verifikasi-dan-cara-mengulang).
 Setiap program mendapat direktori sementara sendiri.
 
 ## 7. Batas kesimpulan

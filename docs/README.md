@@ -7,7 +7,7 @@ dimuat, nilai lokal menggantikan nilai global untuk kunci yang sama.
 Ketika `Data` kosong, ada jalur yang menunggu pengambilan informasi
 server. Pada sesi keenam SDK mencatat galat negara dan pengguna mencapai
 lobi. Saya belum melihat kapan `Data` terisi atau balasan mana yang wajib.
-U01 tetap terbuka. [Tiga pemeriksa](10-prioritas-dan-regresi.md)
+U01 tetap terbuka. [Empat pemeriksa](12-pemeriksa-ccdb.md)
 dapat diuji tanpa game dengan masukan sintetis.
 
 | Urutan | Bab | Yang dapat diulang |
@@ -27,6 +27,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 10 | [Prioritas dan regresi tiga pemeriksa](10-prioritas-dan-regresi.md) | Uji `kei-konfig`, bandingkan dengan B14 dan ulangi [35 kasus CLI sintetis](../tests/regresi_cli.py) tanpa instalasi. |
 | 11 | [Katalog Windows dan salinan profil](11-katalog-windows.md) | Ikuti `file://`, penulisan `.hash` dan pembacaan empat blok CCDB hingga satu daftar dependensi. |
 | K-04 | [Kontrak perbandingan CCDB](kontrak/katalog-windows.md) | Pisahkan perubahan byte, penanda teks dan akhir baris. |
+| 12 | [Menguji `kei-ccdb`](12-pemeriksa-ccdb.md) | Bandingkan dua katalog, uji dependensi dan reproduksi 25 kasus CLI tambahan. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

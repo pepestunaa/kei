@@ -22,7 +22,7 @@
 - [x] Petakan ketergantungan fitur dan pekerjaan mandiri di arsitektur, roadmap dan bab pengujian.
 - [x] Wajibkan pemeriksaan roadmap dan kelanjutan mandiri setelah setiap tahap.
 - [x] Telusuri pembaca dan kandidat penulis katalog Windows, ukur struktur B15 dan tetapkan K-04.
-- [ ] Uji K-04 pada dua katalog, perubahan isi, penanda, akhir baris dan rujukan rusak.
+- [x] Uji K-04 pada dua katalog, perubahan isi, penanda, akhir baris dan rujukan rusak.
 - [ ] Hubungkan satu rujukan Includes B05 dengan pembaca dan pemakai definisi lokal.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.
 - [ ] Bandingkan kelanjutan startup ketika hasil informasi server tidak tersedia.

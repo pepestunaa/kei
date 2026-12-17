@@ -1,5 +1,19 @@
 # Progres Kei
 
+## 17 Desember 2026 · K-04 teruji
+
+**[Bab 12](12-pemeriksa-ccdb.md).** `8c358fa` → `4047e41` → `d6818d8`.
+`kei-ccdb` cocok dengan B15. Katalog sama, penanda mentah berbeda,
+teks sama. Empat SHA-256 masukan tetap. Data sintetis membedakan
+perubahan isi berukuran sama dari perubahan penanda. Setelah koreksi
+`**` dan tipe indeks opsional, format lulus. Lima tes K-04 lulus
+per mode, 20 tes sebelumnya dari cache. Build ReleaseSafe 9/9 langkah,
+60 kasus CLI lulus. Pemeriksaan ini tidak membutuhkan Arisu.
+
+Saya melanjutkan [jalur definisi lokal](roadmap.md#dapat-dilanjutkan-tanpa-u01)
+dengan `DefaultCharacterExcelTable`. Saya memeriksa penghubung generik,
+penggunaan `Level` dan batas pembuktian dari nama ZIP. U01 tetap terbuka.
+
 ## 17 Desember 2026 · katalog Windows sesudah `68fef94`
 
 **[Bab 11](11-katalog-windows.md).** Saya mencatat kelanjutan mandiri

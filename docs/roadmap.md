@@ -16,17 +16,16 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 02–03 · K-02 | [Empat sesi awal](07-jejak-startup.md) lalu [enam sesi dan 19 label](08-sesi-diagnostik.md). | Satu log per pemeriksaan. Periksa asal log dan proses terpisah sebelum mengaitkannya dengan sebuah sesi. |
 | 02–03 · K-03 | [Prioritas per kunci](10-prioritas-dan-regresi.md) cocok dengan B14 dan kasus khusus global sintetis. | Dua JSON valid; [A18–A19](09-konfigurasi-startup.md) membatasi arti hasilnya. |
 | 01 · Katalog Windows | [B15 dan A20–A22](11-katalog-windows.md) memperlihatkan cabang lokal, pembacaan, kandidat penulis dan indeks CCDB. | Profil sesudah sesi 6, katalog instalasi, metadata dan DLL. |
-| 03 · Regresi | [20 tes per mode dan 35 kasus CLI sintetis](10-prioritas-dan-regresi.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
+| 02–03 · K-04 | [Perbandingan CCDB](12-pemeriksa-ccdb.md) cocok dengan B15. | Dua pasang berkas `.bytes` dan `.hash` untuk membandingkan instalasi dengan profil. |
+| 03 · Regresi | [25 tes per mode dan 60 kasus CLI sintetis](12-pemeriksa-ccdb.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Katalog Windows dan salinan profil.** Implementasikan [K-04](kontrak/katalog-windows.md)
-   dan bandingkan hasilnya dengan [pengukuran B15](lampiran.md#pasangan-ccdb).
-2. **Sumber definisi lokal.** Mulai dari nama anggota `Includes` yang
+1. **Sumber definisi lokal.** Mulai dari nama anggota `Includes` yang
    cocok dengan direktori ZIP B05. Pilih satu rujukan, telusuri pembaca
    dan pemakai nilainya. Utamakan definisi Student atau item jika ada
    bukti. Jangan menetapkan format isi atau data pemain dari nama.
-3. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
+2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks
    dan progres. Pertahankan pengukuran lama beserta koreksinya.
@@ -54,7 +53,7 @@ menyediakan pembanding untuk fitur-fitur ini.
 | 01 · Menetapkan titik wajib balasan | Hubungkan [logo dan negara](06-pemicu-dan-region.md) dengan keadaan awal [`Data`](02-alur-awal.md), sumber hasil, flag cache aktual bila ada unduhan, pemakaian grup dan layar berikutnya. Bandingkan dengan hasil tidak tersedia pada cache yang diketahui. |
 | 02 · Kontrak jaringan startup | Satu transaksi berlabel build, pemicu, contoh permintaan dan hasil tersamarkan, field yang benar-benar dipakai serta kegagalan yang dapat dibedakan. |
 | 03 · Implementasi startup dan uji menyeluruh | Tunggu kontrak di atas; uji format, hasil dan konsistensi secara lokal sebelum membandingkan dengan klien. |
-| [Keputusan Arisu](03-arsitektur.md#keputusan-desain-lokal-jika-integrasi-kelak-diperlukan) | Setelah ada transaksi pembanding, tentukan apakah ada kendala khusus klien. Bila terbukti, baru buat proyek, kontrak dan tes sendiri. K-01–K-03 tidak memerlukannya. |
+| [Keputusan Arisu](03-arsitektur.md#keputusan-desain-lokal-jika-integrasi-kelak-diperlukan) | Setelah ada transaksi pembanding, tentukan apakah ada kendala khusus klien. Bila terbukti, baru buat proyek, kontrak dan tes sendiri. Pemeriksa luring tidak memerlukannya. |
 
 Sesi 6 mencapai lobi meski ada galat negara. `LastServer` bisa berubah
 setelah dimuat. Keduanya belum mengungkap asal `Data`. Ikuti
