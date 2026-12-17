@@ -334,34 +334,39 @@ def konfig(root):
         assert (global_file.read_bytes(), local_file.read_bytes()) == (valid, data)
 
 
-def ccdb(root):
-    win = root / "Catalog/Windows/catalog_Windows"
-    cache = root / "catalog_Remote"
-    win.parent.mkdir(parents=True)
-    marker = b"0123456789abcdef" * 2
-    provider = b"UnityEngine.ResourceManagement.ResourceProviders."
+def block(data):
+    return pack("<i", len(data)) + data
 
+
+def ccdb_bytes(ids, keys, buckets, rows, extra):
     def text(value):
         n = len(value)
         size = bytes([n]) if n < 128 else bytes([128 | (n & 127), n >> 7])
         return size + value
 
-    def block(data):
-        return pack("<i", len(data)) + data
+    provider = b"UnityEngine.ResourceManagement.ResourceProviders."
+    header = (b"CCDB\x01" + text(b"AddressablesMainContentCatalog") + text(b"{}") * 2
+              + pack("<i", 1) + text(b"{}") + pack("<i", 2)
+              + text(provider + b"AssetBundleProvider") + text(provider + b"BundledAssetProvider")
+              + pack("<i", len(ids)) + b"".join(map(text, ids)))
+    return (header + block(keys) + block(buckets) + block(rows) + block(extra)
+            + pack("<i", 1) + text(b"{}") + bytes(4))
+
+
+def ccdb(root):
+    win = root / "Catalog/Windows/catalog_Windows"
+    cache = root / "catalog_Remote"
+    win.parent.mkdir(parents=True)
+    marker = b"0123456789abcdef" * 2
 
     def catalog(*, asset=PRIVATE.encode(), primary=1, dep=0, offset=10, refs=(1,),
                 extra_offset=0, key_tag=0, count=2, tail=b"", extra_tag=7):
-        header = (b"CCDB\x01" + text(b"AddressablesMainContentCatalog") + text(b"{}") * 2
-                  + pack("<i", 1) + text(b"{}") + pack("<i", 2)
-                  + text(provider + b"AssetBundleProvider") + text(provider + b"BundledAssetProvider")
-                  + pack("<i", 2) + text(b"b" * 130) + text(asset))
         keys = pack("<iB", 2, key_tag) + block(b"a") + b"\0" + block(b"b")
         buckets = pack("<6i", 2, 4, 1, 0, offset, len(refs)) + pack(f"<{len(refs)}i", *refs)
         rows = (pack("<i", count) + pack("<7i", 0, 0, -1, 0, extra_offset, 0, 0)
                 + pack("<7i", 1, 1, dep, 0, -1, primary, 0))
         extra = bytes([extra_tag]) + b"\x01a\x01b" + block("{}".encode("utf-16le"))
-        return (header + block(keys) + block(buckets) + block(rows) + block(extra)
-                + pack("<i", 1) + text(b"{}") + bytes(4) + tail)
+        return ccdb_bytes([b"b" * 130, asset], keys, buckets, rows, extra) + tail
 
     check("ccdb", 2, root)
     check("ccdb", 1, root, root, error="FileNotFound")
@@ -407,13 +412,104 @@ def ccdb(root):
     assert win.with_suffix(".hash").read_bytes() == marker
 
 
+def bundle(root):
+    win = root / "Catalog/Windows/catalog_Windows.bytes"
+    win.parent.mkdir(parents=True)
+    marker = win.with_suffix(".hash")
+    marker.write_bytes(b"a" * 32)
+    pre, game = root / "Preload/Windows", root / "GameData/Windows"
+    p = "{PlatformUtils.AddressablePreLoadPath}\\"
+    g = "{PlatformUtils.AddressableLoadPath}\\"
+    assembly = b"Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null"
+    cls = b"UnityEngine.ResourceManagement.ResourceProviders.AssetBundleRequestOptions"
+    first = p + "a.bundle"
+    size = '{"m_BundleSize":3}'
+
+    def catalog(*items, asm=assembly, typ=cls, key_offset=4):
+        # Balik urutan ID saja agar indeks lokasi tidak bisa menggantikan indeks ID.
+        ids = [name.encode() for name, _ in reversed(items)]
+        n = len(ids)
+        keys = buckets = rows = pack("<i", n)
+        extra = b""
+        for i, (_, options) in enumerate(items):
+            keys += pack("<Bi", 4, i)
+            buckets += pack("<iii", key_offset + i * 5, 1, i)
+            rows += pack("<7i", n-1-i, 0, -1, 0, len(extra), i, 0)
+            raw = options.encode("utf-16le") if isinstance(options, str) else options
+            extra += b"\x07" + bytes([len(asm)]) + asm + bytes([len(typ)]) + typ + block(raw)
+        return ccdb_bytes(ids, keys, buckets, rows, extra)
+
+    def fail(error):
+        check("ccdb", 1, "bundle", root, error=error)
+
+    check("ccdb", 2, "bundle")
+    check("ccdb", 2, "bundle", root, root)
+    fail("FileNotFound")
+    good = catalog((first, size))
+    win.write_bytes(good)
+    fail("FileNotFound")
+    pre.mkdir(parents=True)
+    fail("FileNotFound")
+    game.mkdir(parents=True)
+    (pre / "a.bundle").write_bytes(b"ab")
+    (game / "a.bundle").write_bytes(b"abc")
+    assert check("ccdb", 0, "bundle", root) == [
+        "Bundle: Preload=1, GameData=0, byte-Preload=3, byte-GameData=0",
+        "Berkas: cocok=0, berbeda=1, hilang=0, sisa=1",
+    ]
+    special = f"{PRIVATE}_x.y'2.bundle"
+    (game / special).write_bytes(b"x")
+    (game / "extra.txt").touch()
+    (game / "nested").mkdir()
+    (game / "nested/absent.bundle").touch()
+    mixed = catalog((first, '{"m_BundleSize":2}'), (g + "a.bundle", size),
+                    (g + special, '{"lain":"雪","m_BundleSize":1}'),
+                    (g + "absent.bundle", '{"m_BundleSize":4294967296}'),
+                    (p + "A.bundle", size))
+    win.write_bytes(mixed)
+    assert check("ccdb", 0, "bundle", root) == [
+        "Bundle: Preload=2, GameData=3, byte-Preload=5, byte-GameData=4294967300",
+        "Berkas: cocok=3, berbeda=0, hilang=2, sisa=1",
+    ]
+    # Paksa beberapa halaman direktori, termasuk nama di luar alfabet katalog.
+    for i in range(300):
+        (game / f"é-{i:03}-{'x' * 90}").touch()
+    assert check("ccdb", 0, "bundle", root)[1] == (
+        "Berkas: cocok=3, berbeda=0, hilang=2, sisa=301")
+    assert win.read_bytes() == mixed and (pre / "a.bundle").read_bytes() == b"ab"
+    for value in ("0", "-1", "true", "null", '"3"', "3.0", "3e0", str(2**63)):
+        win.write_bytes(catalog((first, '{"m_BundleSize":' + value + '}')))
+        fail("InvalidBundleSize")
+    for data, error in (
+        (catalog((first, "{}")), "MissingField"),
+        (catalog((first, '{"m_BundleSize":2,"m_BundleSize":3}')), "DuplicateField"),
+        (catalog((first, b"\x00\xd8")), "DanglingSurrogateHalf"),
+        (catalog((first, size), typ=cls + b"x"), "InvalidOptionsType"),
+        (catalog((first, size), asm=b"x"), "InvalidOptionsType"),
+        (catalog((first, size), key_offset=5), "InvalidKeyOffset"),
+        (catalog((p + "x.bundle", size), (p + "x.bundle", size)), "DuplicateBundle"),
+        (catalog(("{X}\\a.bundle", size)), "InvalidBundlePath"),
+        (catalog((g + "../x.bundle", size)), "InvalidBundleName"),
+        (catalog((g + "x\\y.bundle", size)), "InvalidBundleName"),
+        (catalog((g + "x.BUNDLE", size)), "InvalidBundleName"),
+        (good[:-1], "Truncated"),
+    ):
+        win.write_bytes(data)
+        fail(error)
+    win.write_bytes(good)
+    marker.write_bytes(b"x" * 32)
+    fail("InvalidMarker")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Jalankan tanpa -O agar pemeriksaan aktif.")
     tmp = ROOT / ".opencode" / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    for test in (katalog, anggota, media, jejak, konfig, ccdb):
+    for test in (katalog, anggota, media, jejak, konfig, ccdb, bundle):
         with TemporaryDirectory(dir=tmp, prefix=f"{PRIVATE} ") as folder:
             test(Path(folder))
         name = ("katalog " if test in (anggota, media) else "") + test.__name__
+        if test is bundle:
+            name = "ccdb bundle"
         print(f"kei-{name}: lulus")
