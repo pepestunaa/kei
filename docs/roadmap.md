@@ -27,13 +27,14 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · AP | [A34–A36](20-saldo-ap.md) menghubungkan kunci 5, jam klien dan batas pengisian. | DLL dan metadata. Nilai saldo belum teruji. |
 | 01 · Biaya masuk | [A37–A39](21-biaya-masuk.md) membedakan pemeriksaan jadwal dan dua pemakai biaya. | DLL dan metadata. Harga dan hasil aktual belum diketahui. |
 | 01 · Balasan WeekDungeon | [A40–A42](22-balasan-weekdungeon.md) menghubungkan tiga penangan dengan riwayat, parcel dan awal pertempuran. | DLL dan metadata. B11 tidak memberikan pembanding transaksi. |
+| 01 · Koleksi Student | [A43–A45](23-inventaris-student.md) membedakan dua mode sinkronisasi dan dua ID. | DLL dan metadata. Kepemilikan aktual belum teruji. |
 | 03 · Regresi | [35 tes per mode dan 143 kasus CLI sintetis](18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Koleksi Student.** Bandingkan pemanggilan `CharacterInventoryObject.Sync`
-   dari sinkronisasi akun A31 dan hasil A42. Telusuri kunci pencarian
-   serta perbedaannya dari definisi bawaan A25.
+1. **Formasi.** Ikuti `EchelonListResponse` dari A31. Bandingkan
+   indeks penulisan dan pembacaan tim, kapasitas lokal serta ID
+   yang diperiksa ketika mencari anggota.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks

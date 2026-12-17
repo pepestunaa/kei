@@ -1080,8 +1080,9 @@ angka yang menentukan kesimpulan. Saya memakai pemetaan DLL yang sama
 untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
 dan [A26–A28](15-jalur-media.md) setelah baris kedua. Sesudah itu
 saya memeriksa [A29–A30](17-bundle-windows.md),
-[A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md)
-[A37–A39](21-biaya-masuk.md) dan [A40–A42](22-balasan-weekdungeon.md).
+[A31–A33](19-sinkronisasi-akun.md), [A34–A36](20-saldo-ap.md),
+[A37–A39](21-biaya-masuk.md), [A40–A42](22-balasan-weekdungeon.md)
+dan [A43–A45](23-inventaris-student.md).
 Saya memakai kembali fungsi
 pembaca metadata di awal blok untuk semua pemeriksaan ini.
 Posisi modul dihitung dari awal
@@ -1826,6 +1827,110 @@ assert operands(0x2330c11,0x2330c27,0x2330c2e) == [
     'r14d, ebp','rcx, qword ptr [rcx + 0x18]','qword ptr [rdx + 0x50], rcx']
 branches((0x2330c18,'je',0x2330c2e),(0x228c336,'je',0x228c380))
 print('WeekDungeon 23000, 23001 dan 23002 cocok')
+
+# A43: bedakan daftar akun dan pembaruan setelah pertempuran.
+assert responses[2000] == (56259,12336,0x70)
+backing(12122,56259,'CharacterListResponse',112)
+assert field(1314,6077) == ('CharacterInventory',72) and field_type(6077) == 920
+for j,label,off,i in [(57301,'CharacterDBs',88,13460),(57302,'TSSCharacterDBs',96,13460),
+                      (57303,'WeaponDBs',104,13709),(57304,'CostumeDBs',112,13507)]:
+    backing(12336,j,label,off)
+    assert generic_type(read('<I',b,h[24]+12*j+4)[0]) == (26730,[i])
+assert operands(0x21d97be,0x21d983a,0x21d9847,0x21d984b,0x228c304,0x228c315) == [
+    'rdi, qword ptr [rsi + 0x70]','rcx, qword ptr [rax + 0x48]','rdx, qword ptr [rdi + 0x58]',
+    'r8b, 1','rcx, qword ptr [rax + 0x48]','r8d, r8d']
+branches((0x21d97c5,'je',0x21d996c))
+assert op(0x228c315).mnemonic == 'xor'
+assert operands(0x21d98d2,0x21d995d) == ['rdx, qword ptr [rdi + 0x68]','rdx, qword ptr [rdi + 0x70]']
+for a,j in [(0x21d9851,6020),(0x21d98dc,11158),(0x21d9967,10739)]:
+    direct(a,ba,j)
+def arguments(j):
+    m = method(j)
+    return [(name(n),k) for n,_,k in (read('<3I',b,h[22]+12*i) for i in range(m[4],m[4]+m[10]))]
+assert arguments(6020) == [('list',23235),('bClear',40068)]
+assert generic_type(23235) == (26730,[13460]) and generic_type(typ(920)[4]) == (1302,[928])
+assert params(5525) == [25363,928] and params(7577) == [13460]
+backing(920,4683,'NeedResync',48)
+assert operands(0x10de610,0x10de67d,0x10de681,0x10de69a,0x10de73e) == [
+    'ebx, r8d','bl, bl','rcx, qword ptr [rdi + 0x18]','byte ptr [rdi + 0x30], 0','bl, bl']
+assert spec(ref(0x10de69e,6)) == (89014,-1,7577) and name(method(89014)[0]) == 'IsNullOrEmpty'
+assert operands(0x10de6ad,0x10de6b2,0x10de6b5) == ['al, 1','eax, [rax + rax*2]','eax, 3']
+for a,j in [(0x10de68e,181951),(0x10de72b,181952),(0x10de6e0,181947),
+            (0x10de82f,181952),(0x10de84c,181945),(0x10df060,181947)]:
+    dictionary(a,j,5525)
+branches((0x10de67f,'je',0x10de69e),(0x10de6b8,'jne',0x10de7bf),
+         (0x10de73c,'je',0x10de760),(0x10de740,'jne',0x10de6f5),
+         (0x10de7b4,'jne',0x10de6e0),(0x10de83d,'je',0x10de8af))
+assert operands(0x10de727,0x10de77a,0x10de6ea,0x10de82b) == [
+    'rdx, qword ptr [rax + 0x10]','r15, qword ptr [rax + 0x10]','rdx, r15','rdx, qword ptr [rdi + 0x10]']
+for a,j in [(0x10de759,6021),(0x10de7ac,6208),(0x10de866,6213),(0x10df04e,6208)]:
+    direct(a,ba,j)
+direct(0x10de8bc,ba,6023,'jmp')
+
+# A44: ikuti penyalinan ID, level dan pengalaman.
+direct(0x10dea38,ba,6211,'jmp')
+assert typ(928)[4] == typ(1289)[2]
+for label,j,k,source,dest,t,wrapped,call,ctor in [
+        ('ServerId',60786,6028,16,16,25363,3948,0x10e62dc,24514),
+        ('UniqueId',60787,6029,24,24,25363,3948,0x10e6319,24514),
+        ('Level',60789,6033,36,56,25362,3949,0x10e6dee,24528),
+        ('Exp',60790,6034,40,64,25363,3948,0x10e6e28,24514)]:
+    backing(13460,j,label,source)
+    backing(1289,k,label,dest)
+    assert field_type(j) == t and field_type(k) == method(ctor)[1] == wrapped
+    direct(call,ba,ctor)
+assert operands(0x10e62b7,0x10e62e5,0x10e62f4,0x10e6322) == [
+    'rbx, qword ptr [rsi + 0x10]','qword ptr [rdi + 0x10], r14',
+    'r15, qword ptr [rsi + 0x18]','qword ptr [rdi + 0x18], r14']
+assert operands(0x10e6dcb,0x10e6df7,0x10e6e03,0x10e6e31) == [
+    'ebp, dword ptr [rdi + 0x24]','qword ptr [rsi + 0x38], rbx',
+    'r14, qword ptr [rdi + 0x28]','qword ptr [rsi + 0x40], rbx']
+backing(13424,60639,'AssistCharacterServerId',136)
+assert ref(0x10e653d,1) == typ(13424)[2]
+assert operands(0x10e62e1,0x10e657f,0x10e65a8,0x10dea71) == [
+    'rbx, [rdi + 0x10]','r15, qword ptr [rsi + 0x88]','qword ptr [rbx], r14','rax, qword ptr [rdi + 0x10]']
+branches((0x10e6567,'jne',0x10e65b6),(0x10dea75,'jne',0x10deac2))
+direct(0x10e65a3,ba,24514)
+direct(0x10e65bc,ba,6215)
+direct(0x10dea9c,ba,6215)
+
+# A45: pemeriksaan kepemilikan pada layar detail.
+for i,label in enumerate(['Owned','DefaultInfo','ExchangeCharacterByGoods'],1):
+    enum_value(5376,21779+i,label,i)
+for j,label,off in [(21785,'OwnedCharacterIds',16),(21786,'NotOwnedCharacterIds',24),(21790,'State',56)]:
+    backing(5377,j,label,off)
+assert field(5377,21788) == ('_showCharacterId',40) and field_type(21790) == 5376
+assert [n for n,k in arguments(33448)] == ['showIds','showCharacterId','listAll','isDefaultInfo']
+assert operands(0x2679e36,0x2679eb8,0x2679ec5,0x2679ed3,0x2679eee,0x2679ef3,0x2679efa) == [
+    'eax, 2','rcx, qword ptr [rax + 0x48]','rdx, qword ptr [r14 + 0x28]','qword ptr [rax + 0x1a8]',
+    'al, 1','eax, [rax*2 + 1]','dword ptr [rcx + 0x38], eax']
+assert op(0x2679eee).mnemonic == 'xor'
+branches((0x2679e44,'jmp',0x2679efa),(0x2679ffd,'je',0x267a050))
+assert operands(0x2679da2,0x2679ddc,0x2679ff5,0x2679fff,0x267a050,0x267ad60,0x267ad73) == [
+    'rsi, [r14 + 0x10]','rdi, [r14 + 0x18]','qword ptr [rax + 0x1a8]','rcx, qword ptr [rsi]',
+    'rcx, qword ptr [rdi]','r9, qword ptr [rax + 0x1a8]','r9']
+assert spec(ref(0x267a00b,6)) == spec(ref(0x267a05c,6)) == (182090,458,-1)
+assert slot(920,7) == 6033 and name(method(6033)[0]) == 'HasObjectWithSameUniqueId'
+direct(0x10e015c,ba,113337)
+direct(0x10e016c,ba,121154)
+branches((0x10e0163,'je',0x10e0178))
+assert op(0x10e0174).mnemonic == 'cmovg' and operands(0x10e0171,0x10e0174) == ['rax, rax','rsi, rax']
+assert spec(ref(0x10e0178,6)) == (8255,369,-1) and params(369) == [928]
+for row,j,addr in [(226253,8255,0x5d3de20),(6578,8279,0x4c1c980)]:
+    shared,code = read('<ii',d,ptr(0xc98ec58)+16*row)
+    assert spec(shared) == (j,122,-1) and read('<Q',d,ptr(0xb217f00)+8*code)[0]-base == addr
+branches((0x10e0185,'call',0x5d3de20),(0x4c1c9a0,'jne',0x4c1c9bf))
+assert read('<3I',d,ptr(0xb3c2d28)+10*12) == (typ(1302)[25],179,80)
+for i,j,a in [(12,181942,0x5d3de94),(13,8279,0x5d3ded6),(16,238023,0x5d3def3)]:
+    p = ptr(0xb3c2d38)+16*(179+i)
+    assert read('<Q',d,p)[0] == 3 and spec(read('<I',d,ptr(p+8))[0])[0] == j
+    assert op(a).op_str.endswith(f'[rax + {8*i:#x}]')
+direct(0x4c1c997,ba,24515)
+assert operands(0x4c1c991,0x4c1c99c,0x4c1c9a5,0x4c1c9bf) == [
+    'rcx, qword ptr [rdx + 0x18]','rax, qword ptr [rdi + 0x10]','r8, qword ptr [rax + 0x1d8]','eax, eax']
+assert slot(928,10) == 6237 and entry(6237) == 0x10e8450
+assert op(0x10e8450).op_str == 'al, 1' and op(0x10e8452).mnemonic == 'ret'
+print('dua mode sinkronisasi, ServerId dan UniqueId cocok')
 '@ | python -
 ```
 

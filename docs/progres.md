@@ -1,5 +1,15 @@
 # Progres Kei
 
+## 17 Desember 2026 · dua ID Student
+
+**[Bab 23](23-inventaris-student.md).** Dari `8b073fd`, A43–A45
+lulus pemeriksaan statis. Pada 6020, daftar akun mengaktifkan
+`bClear`, hasil WeekDungeon tidak. Kunci `ServerId` diambil sebelum
+konstruktor yang dapat mengganti ID objek bantuan. Pemeriksaan
+kepemilikan di detail memakai `UniqueId` dan dapat memilih ID gaya
+utama. B11 tidak memuat empat nama yang dicari. Belum ada pembanding
+perubahan level atau daftar aktual. Saya lanjutkan ke formasi.
+
 ## 17 Desember 2026 · tiga penangan WeekDungeon
 
 **[Bab 22](22-balasan-weekdungeon.md).** Dari `7c1cb08`, setelah
