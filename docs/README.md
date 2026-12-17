@@ -36,6 +36,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 16 | [Menghitung jalur dan berkas media](16-inventaris-media.md) | Bedakan 75.461 rujukan dari 1.180 nama kandidat dan uji kasus ambigu. |
 | 17 | [Dari ID katalog ke ukuran bundle Windows](17-bundle-windows.md) | Ikuti dua akar properti dan cocokkan 27.567 nama dan ukuran. |
 | K-07 | [Kontrak pasangan bundle](kontrak/bundle-windows.md) | Bedakan berkas hilang, ukuran berbeda dan berkas sisa. |
+| 18 | [Memeriksa bundle tanpa membuka isinya](18-inventaris-bundle.md) | Uji indeks ID terbalik, opsi JSON dan pergantian halaman direktori Windows. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

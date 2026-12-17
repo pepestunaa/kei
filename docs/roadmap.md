@@ -22,12 +22,13 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Jalur media | [B17 dan A26–A28](15-jalur-media.md) menjelaskan lokasi, jenis dan nama kandidat. | Katalog media, empat direktori, DLL dan metadata. |
 | 02–03 · K-06 | [Inventaris per lokasi](16-inventaris-media.md) cocok dengan B17. | Katalog media, penanda dan empat direktori di bawah `StreamingAssets`. |
 | 01 · Bundle Windows | [B18 dan A29–A30](17-bundle-windows.md) menghubungkan ID internal dan ukuran fisik. | Katalog Windows, DLL, metadata dan dua direktori bundle. |
-| 03 · Regresi | [32 tes per mode dan 114 kasus CLI sintetis](16-inventaris-media.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
+| 02–03 · K-07 | [27.567 ukuran cocok](18-inventaris-bundle.md) dengan B18. | Katalog dan penanda instalasi serta dua direktori Windows. |
+| 03 · Regresi | [35 tes per mode dan 143 kasus CLI sintetis](18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Bundle Windows.** Implementasikan [K-07](kontrak/bundle-windows.md),
-   uji selisih nama dan ukuran, lalu cocokkan dengan B18.
+1. **AP dan biaya masuk.** Telusuri sumber nilai AP, waktu dan pembaca
+   batas level sampai perbandingan biaya dalam `WeekDungeonTask`.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks

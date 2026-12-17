@@ -28,7 +28,8 @@
 - [x] Hubungkan dua bilangan MediaCatalog B05 dengan metadata, video A08 dan jalur di disk.
 - [x] Implementasikan K-06 dan bandingkan inventaris beserta kasus ambigu dengan B17.
 - [x] Cocokkan ID internal dan ukuran bundle B15 dengan lokasi fisik Windows serta pembaca opsi.
-- [ ] Implementasikan K-07 dan uji selisih nama dan ukuran terhadap B18.
+- [x] Implementasikan K-07 dan uji selisih nama dan ukuran terhadap B18.
+- [ ] Telusuri AP dari data akun dan waktu hingga pemeriksaan biaya WeekDungeonTask.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.

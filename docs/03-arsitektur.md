@@ -53,6 +53,7 @@ flowchart LR
         J[kei-jejak] -->|baca satu berkas| H[Log Steam atau log klien pilihan]
         Cfg[kei-konfig] -->|baca saja| P
         W[kei-ccdb] -->|bandingkan| D[Katalog Windows dan salinan profil]
+        W -->|bundle| BND[Katalog Windows dan panjang berkas per grup]
         B -. kontrak startup terbuka .-> V[Kei: calon layanan lokal]
         B -. kebutuhan belum terbukti .-> A[Arisu: opsi integrasi]
     end
@@ -140,6 +141,7 @@ memuat katalog, memiliki log atau mengetahui alamat layanan.
 | [K-04](kontrak/katalog-windows.md) · `kei-ccdb` | Dua katalog dan dua penanda → [validasi indeks dan perbandingan](../src/ccdb.zig) → hitungan dan tiga status kesamaan. | [B15 dan A20–A22](11-katalog-windows.md). Alamat `RemoteCatalogURL` bisa berupa `file://`. Kesamaan tidak menentukan asal. |
 | [K-05](kontrak/anggota-tabel.md) · `kei-katalog anggota` | Katalog tabel dan direktori ZIP → [pasangan nama per arsip](../src/members.zig) → hitungan anggota menurut lokasi. | [B16 dan A23](13-definisi-karakter.md). Berbagi pembaca tabel dengan K-01. Tidak memerlukan berkas media, isi basis data atau profil. |
 | [K-06](kontrak/jalur-media.md) · `kei-katalog media` | `StreamingAssets` → [inventaris per lokasi](../src/media.zig) → kecocokan nama, kandidat unik dan sisa. | [B17 dan A26–A28](15-jalur-media.md). Berbagi pembaca media dengan K-01. Isi paket dan pemilihan aktual belum diketahui. |
+| [K-07](kontrak/bundle-windows.md) · `kei-ccdb bundle` | Katalog instalasi dan dua direktori → [pasangan nama dan ukuran](../src/bundles.zig) → hitungan per grup dan selisih. | [B18 dan A29–A30](17-bundle-windows.md). Berbagi pembaca CCDB dengan K-04 tanpa memerlukan profil atau Arisu. |
 
 Contoh menggabungkan **bukti**, bukan keluaran program: K-02 menempatkan
 sesi 6 pada `22:10:56–22:12:11`. Waktu tulis konfigurasi lokal
@@ -235,7 +237,7 @@ $LASTEXITCODE
 
 Hasil 0 tanpa daftar perubahan untuk delapan berkas pada dua revisi
 tersebut. Untuk memeriksa pemisahan di Kei, lihat [pengujian tanpa
-instalasi](16-inventaris-media.md#6-verifikasi-dan-cara-mengulang).
+instalasi](18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang).
 Setiap kelompok pengujian CLI mendapat direktori sementara sendiri.
 
 ## 7. Batas kesimpulan

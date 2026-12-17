@@ -4,7 +4,7 @@ Proyek penelitian emulator server lokal Blue Archive Steam Windows.
 Empat pemeriksa luring dapat diuji tanpa menjalankan game: `kei-katalog`
 untuk katalog, CRC basis data, anggota ZIP dan jalur media, `kei-jejak` untuk sesi Steam dan
 penanda log, `kei-konfig` untuk prioritas konfigurasi dan `kei-ccdb`
-untuk membandingkan katalog Windows dengan salinan profil. U01 tentang
+untuk membandingkan katalog Windows dengan profil atau mengukur bundle. U01 tentang
 titik wajib balasan server masih terbuka.
 
 ## Menjalankan pemeriksa
@@ -20,7 +20,7 @@ PowerShell, Windows x64, dari akar proyek:
 `setup` memasang Zig 0.17.1 ke `.tools` tanpa mengubah PATH.
 Tes unit memakai data sintetis. Untuk menguji hasil build tanpa
 instalasi game, jalankan `python .\tests\regresi_cli.py` dengan Python
-3.12 dan `xxhash` 4.0.2. Lihat [regresi CLI](docs/16-inventaris-media.md#6-verifikasi-dan-cara-mengulang).
+3.12 dan `xxhash` 4.0.2. Lihat [regresi CLI](docs/18-inventaris-bundle.md#6-verifikasi-dan-cara-mengulang).
 
 Contoh dengan berkas asli sesudah game ditutup (App ID `3557620`,
 build `27374523`). Setiap perintah dapat dijalankan sendiri:
@@ -35,6 +35,7 @@ $resource = "$assets\PUB\Resource"
 $profil = Join-Path $HOME 'AppData\LocalLow\Nexon Games\Blue Archive'
 .\zig-out\bin\kei-konfig.exe $profil
 .\zig-out\bin\kei-ccdb.exe $resource $profil
+.\zig-out\bin\kei-ccdb.exe bundle $resource
 ```
 
 [Bab 07](docs/07-jejak-startup.md) menjelaskan cara memeriksa pembanding
@@ -49,6 +50,8 @@ nama anggota tiap ZIP tanpa mengekstrak berkas.
 [K-06](docs/kontrak/jalur-media.md) menghitung jalur langsung dan
 kandidat `.molru` dari `StreamingAssets`. Periksa `keduanya`, `tanpa`
 dan `sisa` meskipun statusnya 0.
+[K-07](docs/kontrak/bundle-windows.md) mencocokkan nama dan ukuran bundle
+per grup tanpa profil. Selisih dilaporkan di baris `Berkas` dengan status 0.
 
 - [Buku teknis dan langkah reproduksi](docs/README.md)
 - [Progres](docs/progres.md) · [Roadmap](docs/roadmap.md) · [Bukti](docs/temuan.md)

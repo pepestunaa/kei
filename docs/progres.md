@@ -1,5 +1,19 @@
 # Progres Kei
 
+## 17 Desember 2026 · K-07 teruji
+
+**[Bab 18](18-inventaris-bundle.md).** `ef71fd8` → `1f19794` → `6881d3e`.
+Sesudah 19 hash acuan cocok, saya mendapat 27.567 pasangan seperti B18.
+K-04 tetap sesuai B15, empat hash tetap. Pembacaan satu berkas per
+`statFile` melewati 120 detik. Pemasangan sempat gagal `AccessDenied`
+selama versi lama aktif. Pembacaan per halaman selesai dalam 492 ms
+pada percobaan berikutnya. Format, 35 tes per mode termasuk cache,
+build ReleaseSafe 9/9 langkah dan 143 kasus CLI lulus.
+
+Saya lanjutkan jalur statis AP dan biaya masuk. Saya belum mempunyai
+contoh saldo, perubahan akun atau hasil transaksi. U01 dan keputusan
+Arisu tetap terbuka.
+
 ## 17 Desember 2026 · nama dan ukuran bundle
 
 **[Bab 17](17-bundle-windows.md).** Saya mengikuti B15 dari dua lokasi
