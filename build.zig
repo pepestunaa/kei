@@ -29,8 +29,15 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(b.addExecutable(.{ .name = "kei-konfig", .root_module = config }));
 
-    const test_step = b.step("test", "Uji pemeriksa katalog, jejak startup dan konfigurasi");
-    for ([_]*std.Build.Module{ module, trace, config }) |root| {
+    const ccdb = b.createModule(.{
+        .root_source_file = b.path("src/ccdb.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(b.addExecutable(.{ .name = "kei-ccdb", .root_module = ccdb }));
+
+    const test_step = b.step("test", "Uji semua pemeriksa luring");
+    for ([_]*std.Build.Module{ module, trace, config, ccdb }) |root| {
         const tests = b.addTest(.{ .root_module = root });
         test_step.dependOn(&b.addRunArtifact(tests).step);
     }
