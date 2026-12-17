@@ -20,6 +20,16 @@ pub const Table = struct {
     preload: bool,
     crc: ?u32,
     includes: u32,
+    members: Members = .{ .cursor = .{ .rest = "" } },
+};
+
+pub const Members = struct {
+    cursor: Cursor,
+
+    pub fn next(self: *Members) !?[]const u8 {
+        if (self.cursor.rest.len == 0) return null;
+        return try self.cursor.text();
+    }
 };
 
 // K-01 hanya mencakup bentuk MemoryPack yang teramati di dua katalog ini.
@@ -88,6 +98,7 @@ pub const Tables = struct {
             else => return error.InvalidFlag,
         };
         const n = try c.int(i32);
+        const start = c.rest;
         if (std.mem.endsWith(u8, name, ".db")) {
             if (n != -1 or !preload or crc == 0 or crc > std.math.maxInt(u32))
                 return error.InvalidDatabase;
@@ -101,6 +112,7 @@ pub const Tables = struct {
             .preload = preload,
             .crc = if (n == -1) @intCast(crc) else null,
             .includes = if (n == -1) 0 else @intCast(n),
+            .members = .{ .cursor = .{ .rest = start[0 .. start.len - c.rest.len] } },
         };
     }
 };
@@ -148,6 +160,16 @@ test "basis data tanpa Includes diikuti arsip dengan satu anggota" {
     const archive = (try it.next()).?;
     try expect(!archive.preload and archive.crc == null and archive.includes == 1);
     try expect(try it.next() == null);
+}
+
+test "iterator anggota hanya membaca rentang satu entri meski katalog sudah maju" {
+    var it = try Tables.init("\x02\x02\x00\x00\x00" ++ zip_entry ++ db_entry ++ end);
+    var members = (try it.next()).?.members;
+    var empty = (try it.next()).?.members;
+    try expect(try it.next() == null);
+    try expect(try empty.next() == null);
+    try std.testing.expectEqualStrings("a.db", (try members.next()).?);
+    try expect(try members.next() == null);
 }
 
 fn consume(data: []const u8) !void {

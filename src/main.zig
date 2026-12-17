@@ -1,6 +1,7 @@
 const std = @import("std");
 const Io = std.Io;
 const catalog = @import("catalog.zig");
+const members = @import("members.zig");
 
 const Pair = struct {
     data: []const u8,
@@ -31,12 +32,13 @@ fn checkFile(dir: Io.Dir, io: Io, table: catalog.Table) !void {
     if (offset != stat.size or crc.final() != expected) return error.CrcMismatch;
 }
 
-fn inspect(init: std.process.Init, path: []const u8) !void {
+fn inspect(init: std.process.Init, path: []const u8, check_members: bool) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const root = try Io.Dir.cwd().openDir(io, path, .{});
     defer root.close(io);
     const tables = try Pair.read(root, io, arena, "Catalog/TableBundles/TableCatalog");
+    if (check_members) return members.inspect(root, io, arena, tables.data);
     const media = try Pair.read(root, io, arena, "Catalog/MediaResources/MediaCatalog");
     const media_count = try catalog.mediaCount(media.data);
     var it = try catalog.Tables.init(tables.data);
@@ -72,15 +74,30 @@ fn inspect(init: std.process.Init, path: []const u8) !void {
 
 pub fn main(init: std.process.Init) !u8 {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
-    if (args.len != 2) {
-        std.debug.print("Penggunaan: kei-katalog <direktori Resource>\n", .{});
+    const check_members = args.len > 1 and std.mem.eql(u8, args[1], "anggota");
+    const path_index: usize = if (check_members) 2 else 1;
+    if (args.len != path_index + 1) {
+        std.debug.print("Penggunaan: kei-katalog [anggota] <direktori Resource>\n", .{});
         return 2;
     }
-    inspect(init, args[1]) catch |err| {
+    inspect(init, args[path_index], check_members) catch |err| {
         std.log.err("Pemeriksaan katalog gagal: {t}", .{err});
         return 1;
     };
     return 0;
+}
+
+test "mode anggota memeriksa ekor katalog sebelum menyimpulkan tidak ada ZIP" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.createDirPath(io, "Preload/TableBundles");
+    try tmp.dir.createDirPath(io, "GameData/TableBundles");
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const empty = "\x02\x00\x00\x00\x00\x00\x00\x00\x00";
+    try std.testing.expectError(error.UnexpectedTail, members.inspect(tmp.dir, io, arena.allocator(), empty ++ "x"));
+    try std.testing.expectError(error.NoArchives, members.inspect(tmp.dir, io, arena.allocator(), empty));
 }
 
 test "CRC membaca lebih dari satu blok, mendeteksi perubahan dan berkas hilang" {
