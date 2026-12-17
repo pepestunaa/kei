@@ -9,6 +9,15 @@ menggunakan hasil lama. Pertahankan catatan koreksi lintas build.
 - Kerjakan mandiri sampai batas bukti dan alat. Tanyakan hanya penghambat
   nyata setelah memeriksa sumber lokal. Jangan menunggu latihan atau
   persetujuan untuk langkah rutin. Perbarui progres sepanjang pekerjaan.
+- Selesainya satu tahap bukan alasan untuk mengakhiri pekerjaan. Jadikan
+  laporan tiap tahap sebagai pembaruan progres selama pekerjaan berlangsung.
+  Setelah setiap tahap, periksa `docs/roadmap.md` dan `.opencode/todos.md`,
+  lalu langsung kerjakan pekerjaan mandiri berikutnya yang memenuhi
+  prasyarat tanpa menunggu instruksi "lanjut".
+- Jika satu jalur terhambat, catat bukti yang kurang dan teruskan jalur
+  lain yang memiliki cukup bukti. Jangan mengulang pemeriksaan yang
+  sudah selesai tanpa alasan teknis. Dokumentasikan setiap tahap dan
+  buat commit terpisah untuk pekerjaan yang sudah terverifikasi.
 - Lanjutkan dari bukti dan revisi terakhir. Ulangi pekerjaan terverifikasi
   hanya untuk memeriksa identitas, perubahan, kegagalan atau pertentangan
   baru. Jika satu jalur buntu, periksa sumber bukti lain dan tuntaskan
