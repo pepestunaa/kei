@@ -40,7 +40,7 @@ const Session = struct {
 };
 
 fn steam(data: []const u8) !Session {
-    // Pilih batas pembaruan dahulu agar sesi dari build lama tidak terbawa.
+    // Find the update boundary first to exclude sessions from older builds.
     var lines = mem.splitScalar(u8, data, '\n');
     var number: usize = 0;
     var boundary: ?usize = null;
@@ -133,7 +133,7 @@ fn client(data: []const u8, out: *Io.Writer) !void {
     while (lines.next()) |line| {
         number += 1;
         if (line.len == 0) continue;
-        // Hanya label tetap yang boleh dicetak, termasuk bila baris memuat data akun.
+        // Print only fixed labels because a log line may contain account data.
         if (std.ascii.findIgnoreCase(line, "loadLocatedCountry result(failed):") != null) {
             try out.print("{d} GalatNegara\n", .{number});
             hits += 1;

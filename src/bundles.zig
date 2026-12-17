@@ -12,7 +12,7 @@ pub const Options = struct {
             !std.mem.eql(u8, self.class, "UnityEngine.ResourceManagement.ResourceProviders.AssetBundleRequestOptions"))
             return error.InvalidOptionsType;
 
-        // Offset JSON dalam blok tidak selalu sejajar untuk u16.
+        // The JSON offset in the block may not be aligned for u16.
         if (self.json.len % 2 != 0) return error.InvalidLength;
         const words = try scratch.alloc(u16, self.json.len / 2);
         @memcpy(std.mem.sliceAsBytes(words), self.json);
@@ -48,7 +48,7 @@ const Group = struct {
         const Info = w.FILE_DIRECTORY_INFORMATION;
         const dir = try root.openDir(io, path, .{ .iterate = true, .follow_symlinks = false });
         defer dir.close(io);
-        // Ambil panjang logis bersama nama. statFile Windows membuka tiap bundle lagi.
+        // Read the logical size with the name. On Windows, statFile reopens each bundle.
         var buf: [64 * 1024]u8 align(@alignOf(Info)) = undefined;
         var name: [Io.Dir.max_name_bytes]u8 = undefined;
         while (true) {
@@ -99,7 +99,7 @@ pub const Inventory = struct {
         self.scratch.deinit();
     }
 
-    // Nama tetap meminjam byte katalog. Alokasi konversi hanya hidup satu rekaman.
+    // Names borrow catalog bytes. Conversion storage lasts for one record.
     pub fn add(self: *Inventory, id: []const u8, options: Options) !void {
         const sep = std.mem.findScalar(u8, id, '\\') orelse return error.InvalidBundlePath;
         const group = if (std.mem.eql(u8, id[0..sep], "{PlatformUtils.AddressablePreLoadPath}"))

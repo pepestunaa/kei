@@ -32,7 +32,7 @@ pub const Members = struct {
     }
 };
 
-// K-01 hanya mencakup bentuk MemoryPack yang teramati di dua katalog ini.
+// K-01 covers only the MemoryPack layouts observed in these two catalogs.
 const Cursor = struct {
     rest: []const u8,
 
@@ -86,7 +86,7 @@ pub const Tables = struct {
         if (try c.int(u8) != 4) return error.UnsupportedTable;
         const name = try c.text();
         if (!std.mem.eql(u8, name, key)) return error.KeyMismatch;
-        // Hanya nama tunggal boleh diteruskan ke sistem berkas.
+        // Pass only a single file name to the filesystem.
         for (name) |ch| {
             if (!std.ascii.isAlphanumeric(ch) and ch != '_' and ch != '-' and ch != '.')
                 return error.InvalidName;

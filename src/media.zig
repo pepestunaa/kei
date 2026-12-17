@@ -16,7 +16,7 @@ const Group = struct {
             if (entry.kind != .file) continue;
             const name = try std.mem.concat(arena, u8, &.{ prefix, entry.path });
             std.mem.replaceScalar(u8, name, '\\', '/');
-            // Simpan nama induk agar pencarian per entri tidak membentuk string baru.
+            // Save the parent name so each lookup can reuse it without building a string.
             if (std.mem.cutSuffix(u8, name, ".molru")) |parent| {
                 try self.packages.put(arena, parent, false);
             } else {
@@ -112,7 +112,7 @@ pub fn measure(root: Io.Dir, io: Io, arena: Allocator, data: []const u8) !Summar
         if ((try keys.getOrPut(arena, row.key)).found_existing) return error.DuplicateMediaKey;
         result.record(&groups[@intCast(row.storage - 1)], row, parent);
     }
-    // Kunci unik memastikan setiap jalur langsung terhitung paling banyak sekali.
+    // Unique keys let us count each direct path at most once.
     for (&groups) |*group| result.unused += group.files.count() + group.packages.count();
     result.unused -= result.direct + result.both + result.unique;
     return result;

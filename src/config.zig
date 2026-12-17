@@ -11,7 +11,7 @@ const Config = struct {
 
     fn parse(arena: Allocator, bytes: []const u8) !Config {
         const data = std.mem.cutPrefix(u8, bytes, "\xef\xbb\xbf") orelse bytes;
-        // Baca angka dari token aslinya agar tidak melewati pembulatan f64.
+        // Parse the original number token to avoid rounding through f64.
         const cfg = try json.parseFromSliceLeaky(Config, arena, data, .{ .parse_numbers = false });
         for (cfg.StringTable.map.values()) |value| {
             if (value != .string) return error.ExpectedString;
@@ -41,7 +41,7 @@ const Merge = struct {
     different: usize = 0,
 
     fn apply(arena: Allocator, global: Table, local: Table) !Merge {
-        // Simpan kedua sumber utuh agar laporan membedakan absen dari nilai kosong.
+        // Keep both inputs intact so the report can distinguish missing and empty values.
         var result = Merge{ .values = try global.map.clone(arena) };
         for (local.map.keys(), local.map.values()) |key, value| {
             const old = try result.values.fetchPut(arena, key, value) orelse continue;

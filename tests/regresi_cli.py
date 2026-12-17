@@ -1,4 +1,4 @@
-"""Pembanding CLI sintetis untuk Windows, terpisah dari pengujian Zig."""
+"""Check the Windows CLI with synthetic inputs independently of the Zig tests."""
 
 import json
 from io import BytesIO
@@ -187,7 +187,7 @@ def media(root):
     ]
     assert all(file.read_bytes() == PRIVATE.encode() for file in files)
 
-    # Lokasi lain, beda kapital, leluhur jauh dan ekstensi ganda tidak cocok.
+    # Reject another location, a case change, a distant ancestor or a double extension.
     (game / "Video").mkdir()
     (game / "Video/hilang.mp4.mp4").touch()
     for row in (entry("Audio/B/x.ogg", 3, 1), entry("Video/A.MP4", 1, 2),
@@ -426,7 +426,7 @@ def bundle(root):
     size = '{"m_BundleSize":3}'
 
     def catalog(*items, asm=assembly, typ=cls, key_offset=4):
-        # Balik urutan ID saja agar indeks lokasi tidak bisa menggantikan indeks ID.
+        # Reverse only the IDs to expose a lookup that uses the location index instead.
         ids = [name.encode() for name, _ in reversed(items)]
         n = len(ids)
         keys = buckets = rows = pack("<i", n)
@@ -471,7 +471,7 @@ def bundle(root):
         "Bundle: Preload=2, GameData=3, byte-Preload=5, byte-GameData=4294967300",
         "Berkas: cocok=3, berbeda=0, hilang=2, sisa=1",
     ]
-    # Paksa beberapa halaman direktori, termasuk nama di luar alfabet katalog.
+    # Force several directory pages and include names outside the catalog alphabet.
     for i in range(300):
         (game / f"é-{i:03}-{'x' * 90}").touch()
     assert check("ccdb", 0, "bundle", root)[1] == (

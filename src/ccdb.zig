@@ -51,7 +51,7 @@ const Cursor = struct {
             if (i == 4 and b > 7) return error.InvalidLength;
             n |= @as(u32, b & 0x7f) << @intCast(i * 7);
             if (b < 128) {
-                // Semua teks luar K-04 tidak kosong dan panjangnya ditulis sesingkat mungkin.
+                // K-04 requires nonempty outer strings and the shortest length encoding.
                 if (b == 0) return error.InvalidLength;
                 const s = try c.take(n);
                 if (!std.unicode.utf8ValidateSlice(s)) return error.InvalidText;
@@ -137,7 +137,7 @@ fn parseCatalog(allocator: Allocator, data: []const u8, inventory: ?*bundles.Inv
         !eql(u8, try c.text(), prefix ++ "BundledAssetProvider")) return error.UnsupportedProviders;
     const ids = try c.natural();
     if (ids == 0) return error.EmptyList;
-    // Setiap ID membutuhkan setidaknya satu byte panjang dan satu byte teks.
+    // Each ID needs at least one length byte and one text byte.
     if (ids > (c.data.len - c.pos) / 2) return error.Truncated;
     const offsets = if (inventory != null) try allocator.alloc(u32, ids) else null;
     defer if (offsets) |list| allocator.free(list);
@@ -155,7 +155,7 @@ fn parseCatalog(allocator: Allocator, data: []const u8, inventory: ?*bundles.Inv
 
     const count = try keys.natural();
     const total = try rows.natural();
-    // Batasi alokasi dari ukuran fisik blok, sebelum memakai hitungan masukan.
+    // Bound allocations by the block size before trusting the input count.
     if (count == 0 or count != try buckets.natural() or count > (buckets.data.len - 4) / 12)
         return error.InvalidBucketCount;
     if (total == 0 or @as(u64, total) * 28 != rows.data.len - 4) return error.InvalidLocationCount;
@@ -190,7 +190,7 @@ fn parseCatalog(allocator: Allocator, data: []const u8, inventory: ?*bundles.Inv
     }
     try extra.finish();
 
-    // Daftar kunci dibaca sekali, termasuk jika banyak lokasi berbagi dependensi.
+    // Read each key list once even when several locations share dependencies.
     for (dependencies, 0..) |is_dependency, number| {
         const i: u32 = @intCast(number);
         if (try buckets.natural() != keys.pos) return error.InvalidKeyOffset;
@@ -240,7 +240,7 @@ const Pair = struct {
         if (stat.size > limit) return error.StreamTooLong;
         const file = try dir.openFile(io, name, .{});
         defer file.close(io);
-        // Satu byte tambahan mendeteksi pertumbuhan berkas sejak stat.
+        // One extra byte detects growth since the file size check.
         const buf = try arena.alloc(u8, @as(usize, @intCast(stat.size)) + 1);
         const n = try file.readPositionalAll(io, buf, 0);
         if (n != stat.size) return error.SizeChanged;

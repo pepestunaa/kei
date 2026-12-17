@@ -96,8 +96,8 @@ pub fn inspect(root: Io.Dir, io: Io, arena: std.mem.Allocator, data: []const u8)
         if (table.crc != null) continue;
         const archive = try std.ascii.allocLowerString(arena, table.name);
         if ((try archives.getOrPut(arena, archive)).found_existing) return error.DuplicateArchive;
-        // Setiap ZIP harus menghabiskan tepat nama yang baru didaftarkan.
-        // Nama ZIP sebelumnya tetap ditandai agar tidak bisa dipakai kembali.
+        // Each ZIP must consume exactly the names just registered.
+        // Keep earlier ZIP names marked so they cannot be reused.
         var members = table.members;
         while (try members.next()) |path| {
             const entry = try names.getOrPut(arena, try basename(path));

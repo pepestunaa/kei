@@ -41,7 +41,7 @@ const Counts = struct {
         const styles = try length(i32, row.get("CombatStyleIndex") orelse return error.MissingField);
         _ = try length(i64, row.get("MulliganUniqueIds") orelse return error.MissingField);
 
-        // B19 membedakan kunci absen dari nilai JSON null.
+        // B19 distinguishes a missing key from an explicit JSON null.
         const apc = row.get("ApcUniqueIds");
         if (row.count() != @as(usize, 10) + @intFromBool(apc != null)) return error.UnknownField;
         if (apc) |value| {
@@ -64,7 +64,7 @@ const Counts = struct {
     fn measure(group: Kind, data: Group) !Counts {
         const rows = data.EchelonPresetDBs.map;
         var counts: Counts = .{};
-        // Mencari setiap kunci yang diharapkan menolak celah dan nol di depan.
+        // Looking up every expected key rejects gaps and leading zeros.
         for (0..rows.count()) |i| {
             var buf: [20]u8 = undefined;
             const key = try std.fmt.bufPrint(&buf, "{d}", .{i});
