@@ -20,13 +20,13 @@ dan [progres terbaru](progres.md). Acuan: Steam Windows `3557620`, build
 | 01 · Definisi karakter | [B16 dan A23–A25](13-definisi-karakter.md) menghubungkan `Includes`, pembaca dan pemakaian `Level` secara statis. | Katalog, direktori ZIP, metadata dan DLL build yang sama. |
 | 02–03 · K-05 | [6.976 pasangan nama](14-anggota-tabel.md) cocok dengan B16. | Katalog tabel beserta penanda dan direktori pusat ZIP. |
 | 01 · Jalur media | [B17 dan A26–A28](15-jalur-media.md) menjelaskan lokasi, jenis dan nama kandidat. | Katalog media, empat direktori, DLL dan metadata. |
-| 03 · Regresi | [29 tes per mode dan 85 kasus CLI sintetis](14-anggota-tabel.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
+| 02–03 · K-06 | [Inventaris per lokasi](16-inventaris-media.md) cocok dengan B17. | Katalog media, penanda dan empat direktori di bawah `StreamingAssets`. |
+| 03 · Regresi | [32 tes per mode dan 114 kasus CLI sintetis](16-inventaris-media.md#6-verifikasi-dan-cara-mengulang). | Zig 0.17.1 untuk tes unit. Tambahkan Python dan `xxhash` untuk pembanding CLI. Tidak perlu instalasi atau profil. |
 
 ## Dapat dilanjutkan tanpa U01
 
-1. **Inventaris media.** Implementasikan [K-06](kontrak/jalur-media.md)
-   dan bandingkan nama per lokasi dengan B17. Uji dua kecocokan,
-   direktori tanpa pasangan dan pemisahan dua induk bernama sama.
+1. **Bundle Windows.** Hubungkan blok tambahan B15 dengan berkas
+   lokal berdasarkan lokasi, nama dan ukuran.
 2. **Regresi dan buku teknis.** Bila ada perubahan alat atau contoh
    berbeda, rekam perbedaan pertama, bentuk kasus sintetis lalu
    bandingkan lagi. Perbarui [daftar bukti](temuan.md), bab, indeks

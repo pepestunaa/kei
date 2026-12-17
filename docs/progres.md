@@ -1,5 +1,20 @@
 # Progres Kei
 
+## 17 Desember 2026 · K-06 teruji
+
+**[Bab 16](16-inventaris-media.md).** `f5e146a` → `c07f545` → `8bedf44`.
+Build, 19 hash acuan, `Excel.zip` dan tiga sampel B17 cocok. Saya
+mendapat 505 jalur langsung, 75.461 rujukan ke 1.180 nama kandidat
+serta delapan berkas sisa. K-01 dan K-05 tetap cocok. Format lulus,
+32 tes per mode termasuk cache, build ReleaseSafe 9/9 langkah dan 114
+kasus CLI lulus. Uji leluhur jauh, kapital, lokasi berbeda dan akhiran
+ganda membedakan entri tanpa pasangan dari katalog rusak.
+
+Saya lanjutkan B15. Jumlah berkas di dua direktori Windows sama
+dengan jumlah lokasi bundle. Saya menguji pasangan ID dan ukuran
+sendiri karena pemeriksaan pendamping mencapai batas penggunaan.
+U01 dan keputusan Arisu tetap memerlukan bukti transaksi.
+
 ## 17 Desember 2026 · lokasi dan jenis media
 
 **[Bab 15](15-jalur-media.md).** Setelah `0da7267` saya mencocokkan

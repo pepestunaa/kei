@@ -7,7 +7,7 @@ dimuat, nilai lokal menggantikan nilai global untuk kunci yang sama.
 Ketika `Data` kosong, ada jalur yang menunggu pengambilan informasi
 server. Pada sesi keenam SDK mencatat galat negara dan pengguna mencapai
 lobi. Saya belum melihat kapan `Data` terisi atau balasan mana yang wajib.
-U01 tetap terbuka. [Empat pemeriksa](14-anggota-tabel.md)
+U01 tetap terbuka. [Empat pemeriksa](16-inventaris-media.md)
 dapat diuji tanpa game dengan masukan sintetis.
 
 | Urutan | Bab | Yang dapat diulang |
@@ -33,6 +33,7 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 14 | [Memeriksa pasangan nama di setiap ZIP](14-anggota-tabel.md) | Uji anggota tertukar, nama ambigu, struktur rusak dan 6.976 kecocokan di instalasi. |
 | 15 | [Lokasi dan jenis media](15-jalur-media.md) | Telusuri kedua enum, kecocokan nama logo dan pembentukan nama `.molru`. |
 | K-06 | [Kontrak inventaris media](kontrak/jalur-media.md) | Hitung jalur langsung, kandidat dalam lokasi yang sama dan berkas sisa. |
+| 16 | [Menghitung jalur dan berkas media](16-inventaris-media.md) | Bedakan 75.461 rujukan dari 1.180 nama kandidat dan uji kasus ambigu. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)
