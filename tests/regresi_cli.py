@@ -150,6 +150,83 @@ def anggota(root):
     assert pre.read_bytes() == first
 
 
+def media(root):
+    resource = root / "PUB/Resource"
+    stem = "MediaResources/MediaCatalog"
+    pre = resource / "Preload/MediaResources"
+    game = resource / "GameData/MediaResources"
+
+    def entry(path, storage, kind, key=None):
+        if key is None:
+            key = path.rsplit(".", 1)[0].lower()
+        return text(key.encode()) + b"\x03" + text(path.encode()) + pack("<ii", storage, kind)
+
+    def fail(error):
+        check("katalog", 1, "media", root, error=error)
+
+    check("katalog", 2, "media")
+    check("katalog", 2, "media", root, root)
+    fail("FileNotFound")
+    logo = entry("Video/a.mp4", 1, 2)
+    x = entry("Audio/B/x.ogg", 2, 1)
+    y = entry("Audio/B/y.ogg", 2, 1)
+    image = entry("UIs/p.PNG", 3, 3)
+    missing = entry("Video/hilang.mp4", 3, 2)
+    pair(resource, stem, logo, x, y, image, missing)
+    for folder in (root / "Audio", root / "Video", pre / "Audio", game / "UIs"):
+        fail("FileNotFound")
+        folder.mkdir(parents=True)
+    files = [root / "Video/a.mp4", pre / "Audio/B.molru", game / "UIs/p.PNG",
+             game / "UIs.molru", game / "lain.bin"]
+    for file in files:
+        file.write_bytes(PRIVATE.encode())
+    assert check("katalog", 0, "media", root) == [
+        "Media: entri=5, InBuild=1, Preload=2, GameData=2",
+        "Jenis: Audio=2, Video=2, Texture=1",
+        "Jalur: langsung=1, kandidat=2, keduanya=1, tanpa=1, molru-unik=2, sisa=1",
+    ]
+    assert all(file.read_bytes() == PRIVATE.encode() for file in files)
+
+    # Lokasi lain, beda kapital, leluhur jauh dan ekstensi ganda tidak cocok.
+    (game / "Video").mkdir()
+    (game / "Video/hilang.mp4.mp4").touch()
+    for row in (entry("Audio/B/x.ogg", 3, 1), entry("Video/A.MP4", 1, 2),
+                entry("Audio/B/C/y.ogg", 2, 1), missing):
+        pair(resource, stem, row)
+        assert check("katalog", 0, "media", root)[2] == (
+            "Jalur: langsung=0, kandidat=0, keduanya=0, tanpa=1, molru-unik=0, sisa=6")
+    (game / "Audio").mkdir()
+    (game / "Audio/B.molru").touch()
+    (game / "Audio/C.molru").touch()
+    pair(resource, stem, x, entry("Audio/B/y.ogg", 3, 1), entry("Audio/C/x.ogg", 3, 1))
+    assert check("katalog", 0, "media", root)[2] == (
+        "Jalur: langsung=0, kandidat=3, keduanya=0, tanpa=0, molru-unik=3, sisa=5")
+
+    for bad, error in (
+        (entry("Video/a.MP4", 3, 2), "DuplicateMediaKey"),
+        (entry("Video/b.mp4", 1, 2, PRIVATE), "KeyMismatch"),
+        (entry("UIs/b.jpg", 1, 3), "InvalidMediaPath"),
+        (entry("Audio/../b.ogg", 2, 1), "InvalidMediaPath"),
+        (entry("Video/b.mp4.mp4", 3, 2), "InvalidMediaPath"),
+        (entry("Video/b.mp4", 0, 2), "InvalidStorage"),
+        (entry("Video/b.mp4", 4, 2), "InvalidStorage"),
+        (entry("Video/b.mp4", 2, -1), "InvalidMediaType"),
+        (entry("Video/b.mp4", 2, 4), "InvalidMediaType"),
+        (entry("Video/b.mp4", 1, 1), "MediaTypeMismatch"),
+        (entry("UIs/b.gif", 3, 3), "MediaTypeMismatch"),
+        (text(b"x") + b"\x04", "UnsupportedMedia"),
+        (x[:-5], "Truncated"),
+        (x + b"!", "UnexpectedTail"),
+    ):
+        pair(resource, stem, logo, bad)
+        fail(error)
+    pair(resource, stem)
+    fail("EmptyMedia")
+    pair(resource, stem, logo)
+    (resource / "Catalog" / stem).with_suffix(".hash").write_bytes(b"0")
+    fail("HashMismatch")
+
+
 def jejak(root):
     p = root / f"{PRIVATE}.txt"
     check("jejak", 2)
@@ -335,8 +412,8 @@ if __name__ == "__main__":
         raise SystemExit("Jalankan tanpa -O agar pemeriksaan aktif.")
     tmp = ROOT / ".opencode" / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    for test in (katalog, anggota, jejak, konfig, ccdb):
+    for test in (katalog, anggota, media, jejak, konfig, ccdb):
         with TemporaryDirectory(dir=tmp, prefix=f"{PRIVATE} ") as folder:
             test(Path(folder))
-        name = "katalog anggota" if test is anggota else test.__name__
+        name = ("katalog " if test in (anggota, media) else "") + test.__name__
         print(f"kei-{name}: lulus")
