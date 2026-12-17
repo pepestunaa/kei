@@ -1077,7 +1077,8 @@ nilai permintaan dari proses.
 
 Untuk [A20–A22](11-katalog-windows.md), saya periksa kembali bagian
 angka yang menentukan kesimpulan. Saya memakai pemetaan DLL yang sama
-untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama.
+untuk [A23–A25](13-definisi-karakter.md) setelah baris `print` pertama
+dan [A26–A28](15-jalur-media.md) setelah baris kedua.
 Posisi modul dihitung dari awal
 berkas DLL. `site` adalah RVA. Saya memeriksa tujuan langsung dan
 entri tabel fungsi secara terpisah.
@@ -1299,6 +1300,77 @@ for ins in md.disasm(pe.get_data(start,end-start),start):
         assert all(17176 not in params(j) for j in (cls,arg) if j >= 0)
 assert tasks == {'CreateLoadTask':116,'CreateLoadDataFromAssetTask':6}
 print('nama, pembaca, CharacterId dan Level cocok')
+
+mp,core = 0xcb11860,0xcb8ed40
+for mod,dll in [(mp,b'MemoryPack.dll'),(core,b'UnityEngine.CoreModule.dll')]:
+    assert pe.get_string_at_rva(read('<Q',d,mod)[0]-base) == dll
+def field_type(i):
+    entry = read('<I',b,h[24]+12*i+4)[0]
+    return read('<Q',d,ptr(ptr(0xc98ec68)+8*entry))[0]
+def operands(*sites):
+    return [op(site).op_str for site in sites]
+for i,first,values in [(11040,52636,'None InBuild Preload GameData'),
+                       (11041,52641,'None Audio Video Texture')]:
+    assert typ(i)[8] == first-1 and field_type(first-1) == 25362
+    for j,label in enumerate(values.split()):
+        assert name(read('<I',b,h[24]+12*(first+j))[0]) == label
+        assert defaults[first+j] == 2*j
+assert [name(typ(i)[0]) for i in (25362,25246,11040,11041)] == ['Int32','String','StorageType','MediaType']
+assert [field_type(j) for j in (52645,52646,52647)] == [25246,11040,11041]
+assert [field(11043,j)[1] for j in (52645,52646,52647)] == [16,24,28]
+assert operands(0xfc40b4,0xfc46bb,0xfc44ad) == ['ebx, 3','0xfc4499','0x448d0']
+direct(0xfc46b3,mp,255592)
+assert spec(ref(0xfc4499,6)) == (255618,-1,34689)
+assert spec(ref(0xfc3d63,6)) == (255720,-1,34689)
+assert params(34689) == [11040,11041]
+assert operands(0x448d9,0x448dc,0x44932,0x44934,0x44936,0x44939) == [
+    'rdi, r8','rbx, rdx','ecx, dword ptr [rax]','dword ptr [rbx], ecx',
+    'eax, dword ptr [rax + 4]','dword ptr [rdi], eax']
+assert operands(0xfc44a0,0xfc44a5,0xfc4681,0xfc4685,0xfc4688,0xfc468c) == [
+    'rdx, [rsp + 0x2c]','r8, [rsp + 0x28]','eax, dword ptr [rsp + 0x2c]',
+    'dword ptr [rdi + 0x18], eax','eax, dword ptr [rsp + 0x28]','dword ptr [rdi + 0x1c], eax']
+direct(0x1633978,ba,105602)
+assert field(16051,71998) == ('<_media>k__BackingField',48)
+assert ref(0x1630805,6) == 612054 and op(0x163081a).op_str == 'byte ptr [rax + 0x20], 1'
+assert [literal(a) for a in (0x1630874,0x163089a)] == [b'MediaCatalog.bytes',b'MediaCatalog.hash']
+assert spec(ref(0x16314b2,6)) == (20147,-1,9217) and params(9217) == [11045]
+assert op(0x16314b9).op_str == '0x2ead1c0'
+direct(0x2ead21e,ba,20140)
+direct(0xfc50ca,ms,170295)
+assert spec(ref(0xfc50d4,6)) == (181965,3262,-1) and params(3262) == [25246,11043]
+assert [field(16031,j)[1] for j in (71953,71954,71955)] == [80,88,96]
+assert operands(0x16308b9,0x16308be,0x16308db,0x16308e0) == ['ecx, 2','edx, 1','ecx, 3','edx, 1']
+for a in (0x1630846,0x16308c6,0x16308e8):
+    direct(a,ba,26307)
+direct(0x1630cce,core,222156)
+direct(0x24875f5,ba,26305)
+direct(0x2487407,ba,26303)
+assert [literal(a) for a in (0x248935b,0x2489384,0x2487664)] == [b'Preload',b'GameData',b'MediaResources']
+assert operands(0x248725f,0x2487264,0x2487269,0x24872b7,0x24872e0) == [
+    'esi','0x24872bd','0x2487294','rax, 8','rax, 0x10']
+assert [field(4277,i) for i in (16036,16037)] == [('PreloadGroupName',8),('GameDataGroupName',16)]
+direct(0x16343d4,ba,105618)
+direct(0x1631307,ba,70666)
+assert operands(0x163133a,0x163133f) == ['edx, dword ptr [rdi + 0x18]','rdi, qword ptr [rdi + 0x10]']
+assert op(0x163133d).mnemonic == 'dec'
+assert operands(0x1631350,0x1631353,0x1631355,0x1631358,0x163135a,0x163135c) == [
+    'edx, 2','0x163137b','edx, 1','0x16313a3','edx, edx','0x163137b']
+assert operands(0x163135e,0x16313a3,0x163137b) == [
+    'rsi, qword ptr [rsi + 0x60]','rsi, qword ptr [rsi + 0x50]','rsi, qword ptr [rsi + 0x58]']
+direct(0x1631391,ms,183449)
+assert [literal(a) for a in (0xe20bc4,0xe20c13)] == [b'/Video/logo.mp4',b'/Video/logo_kr.mp4']
+direct(0xfa33b0,ba,105716,'jmp')
+for a,j in [(0xfc0ee7,70583),(0xfc0f21,70057),(0xfc0f50,70592),(0xfa4f73,70062),
+            (0xfc29bd,70583),(0xfc2a33,70062),(0xf89ddf,70060),(0xf8c8cd,70060)]:
+    direct(a,ba,j)
+assert operands(0xfc0eec,0xfc0f19,0xfc0f47,0xfc29c2,0xfc2a28) == [
+    'rsi, rax','rcx, rsi','rcx, rsi','rsi, rax','rcx, rsi']
+assert ref(0xfc29f4,6) == 612054 and op(0xfc2a09).op_str == 'byte ptr [rax + 0x20], 1'
+direct(0xf8a318,ms,183451)
+assert literal(0xf8a31d) == b'.molru' and op(0xf8a324).op_str == 'rcx, rax'
+direct(0xf8a32a,ms,170249)
+assert literal(0xfa2e5e) == b'.zip'
+print('tipe, jalur dan nama berkas media cocok')
 '@ | python -
 ```
 
@@ -1487,3 +1559,99 @@ print(dict(summary))
 Hasil: `6461 6976 22749 325 0`, lalu Preload 84 anggota dalam 16 ZIP
 dan GameData 6.892 anggota dalam 6.445 ZIP. Nol terakhir menghitung
 arsip dengan urutan nama yang berbeda.
+
+## Jalur katalog media
+
+Untuk B17 saya memakai `StreamingAssets` sebagai akar. Saya mencatat
+nama fisik dari direktori terlebih dahulu. Perbandingan memakai ejaan
+jalur yang persis sama, termasuk huruf besar. Hanya kunci katalog
+yang saya bandingkan dengan jalur tanpa ekstensi dalam huruf kecil.
+
+```powershell
+@'
+from collections import Counter
+from hashlib import file_digest
+from pathlib import Path
+from struct import unpack_from
+import xxhash
+
+assets = Path('D:/SteamLibrary/steamapps/common/BlueArchive/BlueArchive_Data/StreamingAssets')
+root = assets/'PUB/Resource'
+catalog = root/'Catalog/MediaResources/MediaCatalog.bytes'
+data = catalog.read_bytes()
+assert xxhash.xxh32(data).intdigest() == int(catalog.with_suffix('.hash').read_bytes()) == 3487696740
+folders = [(1,assets,'Audio'),(1,assets,'Video'),
+           (2,root/'Preload/MediaResources',''),(3,root/'GameData/MediaResources','')]
+files = {}
+for location,base,sub in folders:
+    assert (base/sub).is_dir()
+    for path in (base/sub).rglob('*'):
+        if path.is_file():
+            files[location,path.relative_to(base).as_posix()] = path
+assert all(not f.is_symlink() and not f.is_junction() for f in files.values())
+for (_,name),path in files.items():
+    if name.endswith('.molru'):
+        with path.open('rb') as f:
+            assert f.read(5) == bytes.fromhex('34 74 2b 24 01')
+
+tag,count = unpack_from('<Bi',data)
+assert (tag,count) == (2,75966)
+p = 5
+def text():
+    global p
+    inv,n = unpack_from('<ii',data,p)
+    assert inv == ~n and 0 < n <= len(data)-p-8
+    p += 8+n
+    return data[p-n:p].decode('ascii')
+
+keys,ends,used,packed = set(),set(),set(),set()
+summary,kinds = Counter(),Counter()
+multiple = 0
+for i in range(count):
+    start = p
+    key = text()
+    assert data[p] == 3
+    p += 1
+    path = text()
+    loc,kind = unpack_from('<II',data,p)
+    p += 8
+    stem,ext = path.rsplit('.',1)
+    assert stem.lower() == key and key not in keys
+    assert all(part not in ('','.','..') for part in path.split('/'))
+    assert kind == {'ogg':1,'mp4':2,'png':3,'jpg':3}[ext.lower()]
+    if i == 75485:
+        assert (start,key,path,loc,kind) == (8434080,'video/logo','Video/logo.mp4',1,2)
+    keys.add(key)
+    ends.add(path.rsplit('/',1)[-1].lower())
+    kinds[kind] += 1
+    direct = loc,path
+    candidate = loc,path.rsplit('/',1)[0]+'.molru'
+    a,b = direct in files,candidate in files
+    summary[loc,a,b] += 1
+    if a:
+        used.add(direct)
+    if b:
+        used.add(candidate)
+        packed.add(candidate)
+        multiple += any((loc,path[:j]+'.molru') in files
+                        for j,c in enumerate(path) if c == '/' and j < path.rfind('/'))
+assert data[p:] == bytes(4)
+extra = files.keys()-used
+print(len(keys),len(ends),sorted(kinds.items()))
+print(sorted(summary.items()))
+print(len(files),len(packed),multiple,len(extra))
+for loc,name in extra:
+    assert loc == 3 and name.endswith('.mp4.mp4') and (loc,name[:-4]) in used
+    with files[loc,name].open('rb') as a, files[loc,name[:-4]].open('rb') as b:
+        assert file_digest(a,'sha256').digest() == file_digest(b,'sha256').digest()
+'@ | python -
+```
+
+Setiap kunci `summary` menunjukkan kode lokasi, kecocokan jalur langsung
+dan kecocokan nama kandidat dalam kelompok yang sama. Hasil pembanding:
+
+```text
+75966 51895 [(1, 72566), (2, 388), (3, 3012)]
+[((1, True, False), 6), ((2, False, True), 1380), ((2, True, False), 11), ((3, False, True), 74081), ((3, True, False), 488)]
+1693 1180 23795 8
+```

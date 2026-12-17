@@ -1,5 +1,23 @@
 # Progres Kei
 
+## 17 Desember 2026 · lokasi dan jenis media
+
+**[Bab 15](15-jalur-media.md).** Setelah `0da7267` saya mencocokkan
+dua bilangan A26 dengan tipe `StorageType` dan `MediaType`. A27
+menjelaskan pemilihan direktori dan A28 memperlihatkan pembentukan nama
+`.molru`. Pemeriksa instruksi dan [pembanding B17](lampiran.md#jalur-katalog-media)
+lulus. Pencarian jalur langsung hanya memberi 505 nama. Mencoba seluruh
+leluhur menghasilkan kandidat ganda pada 23.795 rujukan. Membatasi
+pencarian ke induk langsung dan lokasi yang sesuai memberi 75.461
+kecocokan nama tambahan. Delapan berkas `.mp4.mp4` yang tersisa memiliki
+SHA-256 yang sama dengan pasangan `.mp4`.
+
+Saya belum menemukan jumlah anggota yang bisa dibaca langsung pada
+posisi 4–28 semua berkas `.molru`. Saya lanjutkan [K-06](kontrak/jalur-media.md)
+sebagai inventaris nama saja. Kecocokan kedua logo dengan A08 tidak
+menentukan penerima aktual, asal `Data` atau jawaban U01. Pemeriksaan
+ini belum memberi alasan untuk memulai Arisu.
+
 ## 17 Desember 2026 · K-05 teruji
 
 **[Bab 14](14-anggota-tabel.md).** `3c29d4b` → `4b46cf1` → `3078939`.

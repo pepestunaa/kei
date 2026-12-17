@@ -31,6 +31,8 @@ dapat diuji tanpa game dengan masukan sintetis.
 | 13 | [Dari `Includes` sampai `CharacterDB.Level`](13-definisi-karakter.md) | Ikuti nama, konteks generik, pembaca tabel serta pemakaian `CharacterId` dan `Level`. |
 | K-05 | [Kontrak anggota tabel](kontrak/anggota-tabel.md) | Cocokkan nama setiap ZIP tanpa membaca isi anggota. |
 | 14 | [Memeriksa pasangan nama di setiap ZIP](14-anggota-tabel.md) | Uji anggota tertukar, nama ambigu, struktur rusak dan 6.976 kecocokan di instalasi. |
+| 15 | [Lokasi dan jenis media](15-jalur-media.md) | Telusuri kedua enum, kecocokan nama logo dan pembentukan nama `.molru`. |
+| K-06 | [Kontrak inventaris media](kontrak/jalur-media.md) | Hitung jalur langsung, kandidat dalam lokasi yang sama dan berkas sisa. |
 | Lampiran | [Pemeriksaan independen](lampiran.md) | Ulangi uji depot, scene, panggilan, tipe, kunci popup, ZIP, log, cache HTTP dan rekaman galat. |
 
 Mulai sesi lanjutan dari [progres](progres.md), [daftar bukti](temuan.md)

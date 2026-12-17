@@ -25,7 +25,8 @@
 - [x] Uji K-04 pada dua katalog, perubahan isi, penanda, akhir baris dan rujukan rusak.
 - [x] Hubungkan satu rujukan Includes B05 dengan pembaca dan pemakai definisi lokal.
 - [x] Implementasikan K-05 dan uji pasangan nama B16 beserta contoh ZIP sintetis.
-- [ ] Hubungkan dua bilangan MediaCatalog B05 dengan metadata, video A08 dan jalur di disk.
+- [x] Hubungkan dua bilangan MediaCatalog B05 dengan metadata, video A08 dan jalur di disk.
+- [ ] Implementasikan K-06 dan bandingkan inventaris beserta kasus ambigu dengan B17.
 - [ ] Bila ada bukti penerima dan baris pembanding, uji pemuatan DefaultSettingData.
 - [ ] Bila ada jejak pilihan dan penulisan, tentukan sumber katalog profil dalam sesi yang sama.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.
