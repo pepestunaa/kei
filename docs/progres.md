@@ -1,5 +1,21 @@
 # Progres Kei
 
+## 17 Desember 2026 · jalur luring sesudah `9fd96fe`
+
+**U01 tetap terbuka.** Saya mencocokkan App ID `3557620`, BuildID dan
+TargetBuildID `27374523`, manifest `3683023932222267880`, 19/19 SHA-256,
+B06 dan B11. Pembanding Python memberi lagi angka B14, enam sesi Steam,
+18 frame dan galat baris LF 250, serta 6.465 tabel, 6.461 ZIP, 6.976
+anggota dan 75.966 entri media. Saya memakai PowerShell 5.1 secara
+eksplisit karena terminal pembungkus membuka Bash. Zig lokal `0.17.1`.
+
+Saya menetapkan [K-03](kontrak/prioritas-konfigurasi.md) untuk menguji
+prioritas per kunci tanpa menunggu jejak jaringan. Kedua berkas profil
+memiliki tepat tiga tabel, berukuran 539 dan 1.234 byte. Tidak ada
+kunci khusus global pada sampel ini. Saya akan memakai contoh sintetis
+untuk membedakan penggabungan dari penggantian seluruh tabel, menguji
+kembali K-01/K-02 dan mencatat ketergantungan fitur di [roadmap](roadmap.md).
+
 ## 16 Desember 2026 · prioritas konfigurasi sesudah `d38e74e`
 
 **[Bab 09](09-konfigurasi-startup.md) · U01 masih terbuka.** Sesudah

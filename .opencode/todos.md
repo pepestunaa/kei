@@ -16,6 +16,10 @@
 - [x] Cocokkan galat negara, pencatatan Unity dan jalur penyimpanan terakhir dengan sesi keenam.
 - [x] Dokumentasikan sesi kelima dan keenam, jalur cache HTTP dan pembanding tersamarkan.
 - [x] Periksa prioritas LastServer dan LastRegion saat konfigurasi global dan lokal berbeda.
+- [x] Cocokkan build, B06, B11 dan pembanding B14; tetapkan kontrak luring K-03.
+- [ ] Implementasikan pemeriksa prioritas K-03 dan uji data sintetis serta dua konfigurasi profil.
+- [ ] Kunci kasus regresi K-01 dan K-02; periksa kedua mode build, CLI dan pembanding asli.
+- [ ] Petakan ketergantungan fitur dan pekerjaan mandiri di arsitektur, roadmap dan bab pengujian.
 - [ ] Kaitkan penerima logo, asal Data, flag cache dan pemakaian grup dalam satu jejak build yang sama.
 - [ ] Bandingkan kelanjutan startup ketika hasil informasi server tidak tersedia.
 - [ ] Susun kontrak jaringan bila pemicu, hasil dan kriteria gagal sudah terbukti; evaluasi ulang Arisu.
