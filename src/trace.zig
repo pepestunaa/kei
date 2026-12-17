@@ -223,6 +223,18 @@ test "rotasi, pembaruan berbeda dan sesi parsial tidak menghidupkan hasil lama" 
     try std.testing.expectError(error.UnknownState, steam(current ++ "[2026-12-15 20:00:00] " ++ state ++ "App Running,"));
 }
 
+test "pembaruan valid kedua pada build yang sama juga mengatur ulang hitungan" {
+    const again = current ++ begin ++ end ++
+        "[2026-12-16 00:00:01] " ++ update ++ ", 1 mounted depots (BuildID 27374523)\n";
+    try std.testing.expectError(error.NoSession, steam(again));
+    const session = try steam(again ++
+        "[2026-12-16 00:01:00] " ++ running ++ "\n" ++
+        "[2026-12-16 00:02:00] " ++ installed);
+    try std.testing.expectEqual(1, session.count);
+    try std.testing.expectEqual(5, session.start.line);
+    try std.testing.expectEqual(6, session.end.line);
+}
+
 test "waktu log terbalik dan tanggal atau jam mustahil ditolak" {
     try std.testing.expectError(error.TimeReversed, steam(current ++ end ++ begin));
     try std.testing.expectError(error.InvalidTimestamp, steam(current ++ "[2027-02-29 12:10:32] " ++ running));
@@ -240,6 +252,19 @@ test "penanda disaring per baris tanpa menyertakan data di sisinya" {
     try std.testing.expectEqualStrings(
         "2 GalatNegara\n3 InitApp\n4 GameMain\n4 InitGameData\n" ++
             "Penanda teks=4 (sesi dan build belum dikaitkan)\n",
+        out.buffered(),
+    );
+}
+
+test "CR tunggal tidak menggeser baris LF galat negara atau menambah label" {
+    var buffer: [256]u8 = undefined;
+    var out = Io.Writer.fixed(&buffer);
+    try report(.klien, "a\rb\rExecuteGetCountry\r\n" ++
+        "<CoInitalize>d__2:MoveNext()\rCoInitalize\r\n" ++
+        "loadLocatedCountry result(failed): contoh-privat\r\n" ++
+        "<loadLocatedCountry>b__0(NXPToyCountryResult)\nGetAppDetails", &out);
+    try std.testing.expectEqualStrings(
+        "2 CoInitalize\n3 GalatNegara\nPenanda teks=2 (sesi dan build belum dikaitkan)\n",
         out.buffered(),
     );
 }

@@ -125,9 +125,14 @@ const expectError = std.testing.expectError;
 const one = "\x02\x01\x00\x00\x00";
 const end = "\x00\x00\x00\x00";
 const db = "\xfb\xff\xff\xff\x04\x00\x00\x00a.db";
-const db_entry = db ++ "\x04" ++ db ++ "\x26\x39\xf4\xcb" ++ end ++ "\x01\xff\xff\xff\xff";
+const db_header = db ++ "\x04" ++ db;
+const db_crc = "\x26\x39\xf4\xcb";
+const no_list = "\xff\xff\xff\xff";
+const db_entry = db_header ++ db_crc ++ end ++ "\x01" ++ no_list;
 const zip = "\xfa\xff\xff\xff\x05\x00\x00\x00a.zip";
-const zip_entry = zip ++ "\x04" ++ zip ++ end ++ end ++ "\x00\x01\x00\x00\x00" ++ db;
+const zip_header = zip ++ "\x04" ++ zip;
+const one_member = "\x01\x00\x00\x00" ++ db;
+const zip_entry = zip_header ++ end ++ end ++ "\x00" ++ one_member;
 
 test "checksum desimal dibandingkan dengan vektor XXH32 independen" {
     try expect(try verifyHash("123456789", "2474356071\r\n") == 2474356071);
@@ -148,6 +153,25 @@ test "basis data tanpa Includes diikuti arsip dengan satu anggota" {
 fn consume(data: []const u8) !void {
     var it = try Tables.init(data);
     while (try it.next() != null) {}
+}
+
+test "basis data mensyaratkan CRC u32 bukan nol, Preload dan tanpa daftar" {
+    const prefix = one ++ db_header;
+    const suffix = "\x01" ++ no_list ++ end;
+    try expectError(error.InvalidDatabase, consume(prefix ++ end ++ end ++ suffix));
+    try expectError(error.InvalidDatabase, consume(prefix ++ db_crc ++ "\x01\x00\x00\x00" ++ suffix));
+    try expectError(error.InvalidDatabase, consume(prefix ++ db_crc ++ end ++ "\x00" ++ no_list ++ end));
+    try expectError(error.InvalidDatabase, consume(prefix ++ db_crc ++ end ++ "\x01" ++ end ++ end));
+}
+
+test "ZIP Preload tetap memakai daftar anggota dan CRC nol" {
+    const prefix = one ++ zip_header;
+    var it = try Tables.init(prefix ++ end ++ end ++ "\x01" ++ one_member ++ end);
+    const archive = (try it.next()).?;
+    try expect(archive.preload and archive.crc == null and archive.includes == 1);
+    try expect(try it.next() == null);
+    try expectError(error.InvalidArchive, consume(prefix ++ db_crc ++ end ++ "\x01" ++ one_member ++ end));
+    try expectError(error.InvalidArchive, consume(prefix ++ end ++ end ++ "\x01" ++ no_list ++ end));
 }
 
 test "setiap potongan awalan arsip ditolak dan ekor harus persis" {
